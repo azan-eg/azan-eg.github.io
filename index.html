@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>مواقيت الصلاة في مصر</title>
+<meta name="description" content="مواقيت الصلاة في 22 مدينة مصرية، مع تنبيه وقت كل صلاة، وعداد تسبيح، وأذكار الصباح والمساء." />
+<meta name="theme-color" content="#0b5d4b" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="مواقيت الصلاة" />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+<main class="page">
+
+  <header class="hero">
+    <span class="credit">made by Ahmed Gamal</span>
+    <h1>مواقيت الصلاة في مصر</h1>
+    <p class="hijri" id="hijri"></p>
+    <p class="intro">مواقيت الصلاة بتاعت النهاردة حسب المدينة اللي تختارها، على طريقة حساب الهيئة المصرية العامة للمساحة. المواقيت بتتحدث أول بأول كل يوم لوحدها، وتقدر تشغّل تنبيه وقت كل صلاة وتحطّها على الشاشة الرئيسية.</p>
+  </header>
+
+  <figure class="photo">
+    <img src="photos/mosque.jpg" alt="منظر للقاهرة وقلعتها ومسجد محمد علي والمآذن فوق المدينة" width="1200" height="800" />
+    <figcaption>مسجد محمد علي فوق القاهرة. تصوير <bdi>Vyacheslav Argenberg</bdi>، رخصة <bdi>CC BY 4.0</bdi>، عبر ويكيميديا كومنز.</figcaption>
+  </figure>
+
+  <section class="block">
+    <h2 class="label">اختار مدينتك</h2>
+    <div class="city-picker">
+      <label for="city">المدينة</label>
+      <select id="city"></select>
+    </div>
+  </section>
+
+  <p class="status" id="status" role="status"></p>
+
+  <section class="block" id="prayers" hidden>
+    <div class="next">
+      <span class="next-label" id="next-label"></span>
+      <span class="next-value" id="next-value"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="block">
+    <h2 class="section-title">تنبيه وقت الصلاة</h2>
+    <div class="panel">
+      <div class="panel-head">
+        <span class="pill" id="alert-pill"><span class="dot"></span><span id="alert-pill-text">التنبيه مقفول</span></span>
+      </div>
+      <p class="panel-text" id="alert-text"></p>
+      <div class="panel-actions">
+        <button type="button" class="btn btn-primary" id="alert-toggle">شغّل التنبيه</button>
+        <button type="button" class="btn" id="alert-sound" hidden>شغّل الصوت</button>
+        <button type="button" class="btn" id="alert-test" hidden>جرّب التنبيه</button>
+      </div>
+      <p class="panel-note">الصوت نغمة من المتصفح، مش أذان مسجّل. التنبيه بيشتغل طول ما الصفحة مفتوحة؛ لو الموبايل قفل أو الصفحة قعدت في الخلفية مدة طويلة، ممكن يتأخر أو ميجيش.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="section-title">زي تطبيق على الموبايل</h2>
+    <div class="panel">
+      <div id="install-ready" hidden>
+        <p class="panel-text">تقدر تحطّها على الشاشة الرئيسية وتفتحها زي أي تطبيق، من غير شرايط المتصفح.</p>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-primary" id="install-btn">ثبّتها على الشاشة الرئيسية</button>
+        </div>
+      </div>
+      <p class="panel-text" id="install-installed" hidden>الصفحة دي متثبتة على الشاشة الرئيسية. افتحها من الأيقونة في أي وقت.</p>
+      <div id="install-steps">
+        <p class="panel-text">اختار موبايلك واعمل الخطوات، وهتلاقي أيقونة للمواقيت على الشاشة الرئيسية.</p>
+        <div class="tabs" id="install-tabs">
+          <button type="button" class="tab" data-platform="ios">آيفون (سفاري)</button>
+          <button type="button" class="tab" data-platform="android">أندرويد (كروم)</button>
+        </div>
+        <ol class="steps" id="install-steps-list"></ol>
+      </div>
+      <div class="callout">
+        <strong>قبل ما تبدأ</strong>
+        <p>لو اللينك جالك على واتساب أو فيسبوك، دوس «فتح في المتصفح» الأول، لأن الإضافة بتتعمل من المتصفح نفسه.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="section-title">عداد التسبيح</h2>
+    <div class="tasbeeh">
+      <div class="phrases" id="phrases"></div>
+      <button type="button" class="big-btn" id="tasbeeh-tap" aria-label="سجل التسبيح">
+        <span class="big-phrase" id="big-phrase">سبحان الله</span>
+        <span class="big-count" id="big-count" dir="ltr">0</span>
+        <span class="big-hint">دوس عشان تسجّل</span>
+      </button>
+      <div class="tasbeeh-meta">
+        <span class="progress" id="tasbeeh-progress"></span>
+        <span id="tasbeeh-total"></span>
+        <button type="button" class="reset-btn" id="tasbeeh-reset">إعادة من الأول</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="section-title">أذكار الصباح والمساء</h2>
+    <div class="tabs" id="adhkar-tabs">
+      <button type="button" class="tab" data-tab="morning">أذكار الصباح</button>
+      <button type="button" class="tab" data-tab="evening">أذكار المساء</button>
+    </div>
+    <div id="adhkar-list"></div>
+    <div class="tasbeeh-meta">
+      <button type="button" class="reset-btn" id="adhkar-reset">ابدأ الأذكار من الأول</button>
+    </div>
+    <p class="caption">نصوص الأذكار من كتاب حصن المسلم، بابي أذكار الصباح وأذكار المساء.</p>
+  </section>
+
+  <footer class="closing">الحساب بطريقة الهيئة المصرية العامة للمساحة، والمواقيت من Aladhan API. الشروق معروض للعلم بس، ومش محسوب ضمن الصلوات.</footer>
+</main>
+
+<dialog id="adhan-dialog" class="adhan-dialog" aria-label="تنبيه وقت الصلاة">
+  <div class="adhan-body">
+    <span class="adhan-kicker" id="adhan-kicker">حان الآن وقت صلاة</span>
+    <span class="adhan-name" id="adhan-name"></span>
+    <span class="adhan-time" id="adhan-time"></span>
+    <button type="button" class="adhan-dismiss" id="adhan-dismiss">تمام</button>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
