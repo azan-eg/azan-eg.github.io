@@ -1841,3 +1841,5 @@ html.mf-open, html.mf-open body { overflow: hidden; }
 [data-theme="paper"] .duatop { color: #1F6F78; }
 [data-theme="navy"] .duatop { color: #7FD0E6; }
 [data-theme="gold"] .duatop { color: #8FC9B8; }
+
+.credit { margin: 12px auto 0; font-size: 10.5px; padding: 2px 8px; }
