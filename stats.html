@@ -43,6 +43,7 @@ h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
 <div class="cards" style="grid-template-columns:repeat(2,1fr)">
  <div class="card"><b id="tw">–</b><span>زيارات الموقع (متصفح)</span></div>
  <div class="card"><b id="ta">–</b><span>زيارات التطبيق</span></div>
+ <div class="card"><b id="te">–</b><span>مشاهدات من مصر</span></div>
  <div class="card"><b id="tv">–</b><span>زيارات (الكل)</span></div>
  <div class="card"><b id="tp">–</b><span>مشاهدات (الكل)</span></div>
  <div class="card"><b id="td">–</b><span>أيام مسجلة</span></div>
@@ -54,7 +55,7 @@ h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
 <div id="apk"></div>
 <h2>الدول</h2>
 <div id="countries"></div>
-<div class="note">"زيارات التطبيق" هي اللي جاية من جوه تطبيق الأندرويد (بيتعرف عليها من نوع الـWebView)، و"الموقع" هي اللي من المتصفح. التقسيم بدأ من يوم 28 نوفمبر، وقبل كده الأرقام مش مقسّمة. الأرقام من Cloudflare وبتتحدّث أوتوماتيك كل نص ساعة تقريباً (ممكن تتأخر شوية لو GitHub مزدحم). اليوم بيتحسب بتوقيت UTC. الأرقام أقل من الحقيقي بـ10 لـ20% بسبب مانعات الإعلانات، ومستخدمي التطبيق بيتعدوا لما يكون في نت. تحميلات التطبيق من صفحات GitHub، وعدد التحميلات الكلي لحظي (الجديد في الجدول اليومي = الفرق عن اليوم اللي قبله، وأول يوم بيتحسب أساس). السجل بدأ من <span id="st"></span>.</div>
+<div class="note">"زيارات التطبيق" هي اللي جاية من جوه تطبيق الأندرويد (بيتعرف عليها من نوع الـWebView)، و"الموقع" هي اللي من المتصفح. التقسيم بدأ من يوم 28 نوفمبر، وقبل كده الأرقام مش مقسّمة. "مشاهدات من مصر" عدد مشاهدات الصفحة من مستخدمين في مصر بس، وهي الأقرب للمستخدمين الحقيقيين. زياراتي الاختبارية من المطوّر مستثناة من النهارده. الأرقام من Cloudflare وبتتحدّث أوتوماتيك كل نص ساعة تقريباً (ممكن تتأخر شوية لو GitHub مزدحم). اليوم بيتحسب بتوقيت UTC. الأرقام أقل من الحقيقي بـ10 لـ20% بسبب مانعات الإعلانات، ومستخدمي التطبيق بيتعدوا لما يكون في نت. تحميلات التطبيق من صفحات GitHub، وعدد التحميلات الكلي لحظي (الجديد في الجدول اليومي = الفرق عن اليوم اللي قبله، وأول يوم بيتحسب أساس). السجل بدأ من <span id="st"></span>.</div>
 <script>
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var AR=function(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})};
@@ -62,7 +63,7 @@ fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(functi
  var days=D.days||{},keys=Object.keys(days).sort(),tv=0,tp=0,cc={};
  var ta=0;keys.forEach(function(k){var d=days[k];ta+=(d.a?d.a.v:0);tv+=d.v;tp+=d.pv;for(var c in d.c)cc[c]=(cc[c]||0)+d.c[c]});
  document.getElementById("tv").textContent=AR(tv);document.getElementById("ta").textContent=AR(ta);document.getElementById("tw").textContent=AR(tv-ta);
- document.getElementById("tp").textContent=AR(tp);
+ document.getElementById("tp").textContent=AR(tp);document.getElementById("te").textContent=AR(cc.EG||0);
  document.getElementById("td").textContent=AR(keys.length);
  document.getElementById("st").textContent=D.start||keys[0]||"";
  var u=D.updated?new Date(D.updated):null;
