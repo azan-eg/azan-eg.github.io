@@ -1224,9 +1224,9 @@ html[data-theme="paper"] {
     --ink: #2a241c;
     --ink-2: #6d6153;
     --hairline: #e3d8c4;
-    --brand-1: #7d5f28;
-    --brand-2: #9a7734;
-    --brand-3: #b8934a;
+    --brand-1: #45320f;
+    --brand-2: #6a4f1f;
+    --brand-3: #8a6a2f;
     --on-brand: #fdf8ee;
     --on-brand-soft: rgba(125, 95, 40, 0.12);
     --on-brand-line: rgba(125, 95, 40, 0.26);
@@ -1241,6 +1241,11 @@ html[data-theme="paper"] {
     --chip-ink: #6d6153;
     --shadow: rgba(72, 55, 24, 0.10);
     --dial: #f7f0e2;
+}
+
+html[data-theme="paper"] .hero-note,
+html[data-theme="paper"] .credit {
+    color: #f4e7c9;
 }
 
 html[data-theme="paper"] .status.error { color: #9c3b25; }
