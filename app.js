@@ -1237,6 +1237,8 @@
         } catch (e) { /* ignore */ }
     }
 
+    var WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
     /* ---------- wiring ---------- */
 
     $('alert-toggle').addEventListener('click', function () {
@@ -1278,7 +1280,6 @@
 
 
     /* ---------- تنبيهات أذكار الصباح والمساء ---------- */
-    var WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
     var adhkarAlert = {
         morning: read('adhkar-alert-morning.v1', true) !== false,
