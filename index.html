@@ -4,38 +4,53 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>مواقيت الصلاة في مصر</title>
-<meta name="description" content="مواقيت الصلاة في 22 مدينة مصرية، مع تنبيه وقت كل صلاة، وعداد تسبيح، وأذكار الصباح والمساء." />
-<meta name="theme-color" content="#0b5d4b" />
+<meta name="description" content="مواقيت الصلاة في مدن مصر، مع اتجاه القبلة، وتنبيه وقت كل صلاة، وعداد تسبيح، وأذكار الصباح والمساء." />
+<meta name="theme-color" content="#0b5d4b" id="theme-color" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="مواقيت الصلاة" />
+<script>
+/* theme before paint */
+(function () {
+    try {
+        var t = String(localStorage.getItem('theme.v1') || '').replace(/"/g, '');
+        if (t === 'dark' || t === 'gold') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+})();
+</script>
 <link rel="stylesheet" href="app.css" />
 </head>
 <body>
 <main class="page">
 
   <header class="hero">
-    <span class="credit">made by Ahmed Gamal</span>
+    <div class="hero-top">
+      <span class="flag"><span class="flag-mark" aria-hidden="true"></span> مصر</span>
+      <div class="themes" id="themes" role="group" aria-label="شكل الألوان">
+        <button type="button" class="theme-dot" data-theme="green" aria-label="الأخضر" aria-pressed="true"></button>
+        <button type="button" class="theme-dot" data-theme="dark" aria-label="الداكن" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme="gold" aria-label="الذهبي" aria-pressed="false"></button>
+      </div>
+    </div>
+
     <h1>مواقيت الصلاة في مصر</h1>
     <p class="hijri" id="hijri"></p>
-    <p class="intro">مواقيت الصلاة بتاعت النهاردة حسب المدينة اللي تختارها، على طريقة حساب الهيئة المصرية العامة للمساحة. المواقيت بتتحدث أول بأول كل يوم لوحدها، وتقدر تشغّل تنبيه وقت كل صلاة وتحطّها على الشاشة الرئيسية.</p>
-  </header>
 
-  <figure class="photo">
-    <img src="photos/mosque.jpg" alt="منظر للقاهرة وقلعتها ومسجد محمد علي والمآذن فوق المدينة" width="1200" height="800" />
-    <figcaption>مسجد محمد علي فوق القاهرة. تصوير <bdi>Vyacheslav Argenberg</bdi>، رخصة <bdi>CC BY 4.0</bdi>، عبر ويكيميديا كومنز.</figcaption>
-  </figure>
+    <div class="hero-rule" aria-hidden="true"></div>
 
-  <section class="block">
-    <h2 class="label">اختار مدينتك</h2>
+    <p class="hero-lead">اختر مدينتك لمعرفة مواقيت الصلاة اليومية، مع إمكانية تفعيل التنبيهات لكل صلاة.</p>
+
     <div class="city-picker">
-      <label for="city">المدينة</label>
-      <select id="city"></select>
+      <select id="city" aria-label="المدينة"></select>
     </div>
-  </section>
+
+    <p class="hero-note">المواقيت حسب الهيئة المصرية العامة للمساحة</p>
+    <span class="credit">made by Ahmed Gamal</span>
+  </header>
 
   <p class="status" id="status" role="status"></p>
 
@@ -46,6 +61,34 @@
     </div>
     <div class="grid" id="grid"></div>
   </section>
+
+  <section class="block">
+    <h2 class="section-title">اتجاه القبلة</h2>
+    <div class="panel qibla-panel">
+      <div class="compass" id="compass">
+        <span class="compass-letter compass-n">ش</span>
+        <span class="compass-letter compass-e">ق</span>
+        <span class="compass-letter compass-s">ج</span>
+        <span class="compass-letter compass-w">غ</span>
+        <span class="compass-tick compass-tick-n"></span>
+        <span class="compass-tick compass-tick-e"></span>
+        <span class="compass-tick compass-tick-s"></span>
+        <span class="compass-tick compass-tick-w"></span>
+        <span class="needle" id="needle"><span class="needle-head"></span></span>
+        <span class="compass-hub"></span>
+      </div>
+      <p class="qibla-value"><span id="qibla-deg">—</span> <span class="qibla-side" id="qibla-side"></span></p>
+      <p class="panel-note" id="qibla-note">اتجاه القبلة محسوب من المدينة اللي مختارها، من الشمال مع عقارب الساعة.</p>
+      <div class="panel-actions">
+        <button type="button" class="btn" id="compass-btn" hidden>شغّل البوصلة</button>
+      </div>
+    </div>
+  </section>
+
+  <figure class="photo">
+    <img src="photos/mosque.jpg" alt="منظر للقاهرة وقلعتها ومسجد محمد علي والمآذن فوق المدينة" width="1200" height="800" loading="lazy" />
+    <figcaption>مسجد محمد علي فوق القاهرة. تصوير <bdi>Vyacheslav Argenberg</bdi>، رخصة <bdi>CC BY 4.0</bdi>، عبر ويكيميديا كومنز.</figcaption>
+  </figure>
 
   <section class="block">
     <h2 class="section-title">تنبيه وقت الصلاة</h2>
@@ -59,7 +102,7 @@
         <button type="button" class="btn" id="alert-sound" hidden>شغّل الصوت</button>
         <button type="button" class="btn" id="alert-test" hidden>جرّب التنبيه</button>
       </div>
-      <p class="panel-note">الصوت نغمة من المتصفح، مش أذان مسجّل. التنبيه بيشتغل طول ما الصفحة مفتوحة؛ لو الموبايل قفل أو الصفحة قعدت في الخلفية مدة طويلة، ممكن يتأخر أو ميجيش.</p>
+      <p class="panel-note" id="alert-note">التنبيه بيشغّل أذان مسجّل، ولو المتصفح رفض الصوت هيظهرلك التنبيه من غير صوت. التنبيه بيشتغل طول ما الصفحة مفتوحة؛ لو الموبايل قفل أو الصفحة قعدت في الخلفية مدة طويلة، ممكن يتأخر أو ميجيش.</p>
     </div>
   </section>
 
@@ -118,7 +161,7 @@
     <p class="caption">نصوص الأذكار من كتاب حصن المسلم، بابي أذكار الصباح وأذكار المساء.</p>
   </section>
 
-  <footer class="closing">الحساب بطريقة الهيئة المصرية العامة للمساحة، والمواقيت من Aladhan API. الشروق معروض للعلم بس، ومش محسوب ضمن الصلوات.</footer>
+  <footer class="closing">المواقيت من Aladhan API. الشروق معروض للعلم بس، ومش محسوب ضمن الصلوات.<br />صوت الأذان: <bdi>Beautiful adhan</bdi> من ويكيميديا كومنز، رخصة <bdi>CC0</bdi>.</footer>
 </main>
 
 <dialog id="adhan-dialog" class="adhan-dialog" aria-label="تنبيه وقت الصلاة">
@@ -129,6 +172,8 @@
     <button type="button" class="adhan-dismiss" id="adhan-dismiss">تمام</button>
   </div>
 </dialog>
+
+<audio id="adhan-audio" src="audio/adhan.mp3" preload="none"></audio>
 
 <script src="data.js"></script>
 <script src="app.js"></script>
