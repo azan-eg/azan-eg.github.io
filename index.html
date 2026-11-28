@@ -25,7 +25,7 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=29" />
+<link rel="stylesheet" href="app.css?v=30" />
 </head>
 <body>
 <main class="page">
@@ -97,7 +97,11 @@
   </section>
 
   <section class="block" data-view="home" id="qibla-short">
-    <button type="button" class="qshort-btn" id="qshort"><span class="qshort-t">🧭 اتجاه القبلة</span><span class="qshort-s">افتح البوصلة</span></button>
+    <button type="button" class="qshort-btn" id="qshort" aria-label="افتح بوصلة القبلة">
+      <span class="qshort-dial" aria-hidden="true"><span class="qshort-n">N</span><span class="qshort-arrow" id="qshort-arrow">&#10148;</span></span>
+      <span class="qshort-txt"><span class="qshort-t">اتجاه القبلة</span><span class="qshort-s"><b id="qshort-deg">—</b> <span id="qshort-side"></span></span></span>
+      <span class="qshort-go">البوصلة &#8249;</span>
+    </button>
   </section>
 
   <section class="block" data-view="home" id="friday" hidden>
@@ -405,7 +409,7 @@
 
 <script src="data.js?v=3"></script>
 <script src="hadith.js?v=1"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "195eeda8e90249619caa609f4f99bacb"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
