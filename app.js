@@ -1757,12 +1757,12 @@ function setSrc(n, done) {
         mgr.innerHTML = '<p class="ls-off-info" id="ls-off-info"></p><div class="ls-off-btns"><select id="ls-off-sel" class="ls-sel" aria-label="حمّل للأوفلاين"></select><button type="button" class="ls-off-del" id="ls-off-all">امسح كل المحفوظ</button></div>';
         var tgl = document.createElement('div');
         tgl.className = 'switch-row ls-off-row';
-        tgl.innerHTML = '<span class="switch-label" id="ls-off-l">تحميل للأوفلاين</span><button type="button" class="switch" id="ls-off-sw" role="switch" aria-checked="false" aria-labelledby="ls-off-l"><span class="switch-knob"></span></button>';
+        tgl.innerHTML = '<span class="ls-off-txt"><span class="switch-label" id="ls-off-l">⬇ تحميل للأوفلاين</span><small>اسمع من غير نت</small></span><button type="button" class="switch" id="ls-off-sw" role="switch" aria-checked="false" aria-labelledby="ls-off-l"><span class="switch-knob"></span></button>';
         mgr.hidden = true;
         var tsw = tgl.querySelector('#ls-off-sw');
         tsw.addEventListener('click', function () {
             var open = mgr.hidden; mgr.hidden = !open;
-            tsw.setAttribute('aria-checked', open ? 'true' : 'false'); tsw.classList.toggle('on', open);
+            tsw.setAttribute('aria-checked', open ? 'true' : 'false'); tsw.classList.toggle('on', open); tgl.classList.toggle('open', open);
         });
         list.parentNode.insertBefore(tgl, list);
         list.parentNode.insertBefore(mgr, list);
