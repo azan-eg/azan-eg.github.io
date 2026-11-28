@@ -352,6 +352,7 @@
         renderPlog();
         renderOccasions();
         renderWird();
+        renderHadith();
         renderAch();
         renderAdhkarAlert();
     }
@@ -1777,6 +1778,114 @@
             $('goal-minus').addEventListener('click', function () { wird.goal = Math.max(1, (wird.goal || 5) - 1); store('wird.v1', wird); renderWird(); });
         }
     } catch (e) { /* no wird */ }
+
+
+    /* ---------- حديث النهارده ---------- */
+    var hadithShift = 0;
+
+    function hadithIndex() {
+        var list = window.HADITH || [];
+        if (!list.length) return -1;
+        var n = new Date();
+        var day = Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 86400000);
+        return (day + hadithShift) % list.length;
+    }
+
+    function renderHadith() {
+        var el = $('hadith-text');
+        var i = hadithIndex();
+        if (!el) return;
+        var sec = $('hadith');
+        if (i < 0) { if (sec) sec.hidden = true; return; }
+        var h = window.HADITH[i];
+        el.textContent = h.t;
+        $('hadith-src').textContent = 'الأربعين النووية، حديث رقم ' + h.n + ' · ' + h.s;
+        var g = $('hadith-grade');
+        g.textContent = h.g;
+        g.hidden = !h.g;
+    }
+
+    function wrapLines(ctx, text, maxW) {
+        var words = text.split(' '), lines = [], cur = '';
+        words.forEach(function (w) {
+            var test = cur ? cur + ' ' + w : w;
+            if (cur && ctx.measureText(test).width > maxW) { lines.push(cur); cur = w; } else cur = test;
+        });
+        if (cur) lines.push(cur);
+        return lines;
+    }
+
+    function hadithImage() {
+        var h = window.HADITH[hadithIndex()];
+        var cs = getComputedStyle(document.documentElement);
+        function v(n, d) { var x = cs.getPropertyValue(n).trim(); return x || d; }
+        var bg = v('--page-bg', '#08120f'), ink = v('--ink', '#eef4f1'), ink2 = v('--ink-2', '#9db2aa'), acc = v('--accent', '#e8c96f');
+        var W = 1080, pad = 90, maxW = W - pad * 2;
+        var c = document.createElement('canvas');
+        c.width = W; c.height = 1350;
+        var ctx = c.getContext('2d');
+        ctx.direction = 'rtl'; ctx.textAlign = 'right';
+        var size = 54, lines, lh;
+        do {
+            ctx.font = size + 'px Amiri, serif';
+            lines = wrapLines(ctx, h.t, maxW);
+            lh = size * 1.85;
+            size -= 2;
+        } while (lines.length * lh > 820 && size > 30);
+        var H = Math.max(1350, 360 + lines.length * lh + 300);
+        c.height = H;
+        ctx = c.getContext('2d');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = acc; ctx.globalAlpha = 0.5; ctx.lineWidth = 3;
+        ctx.strokeRect(36, 36, W - 72, H - 72); ctx.globalAlpha = 1;
+        ctx.direction = 'rtl'; ctx.textAlign = 'center';
+        ctx.fillStyle = acc; ctx.font = '40px Amiri, serif';
+        ctx.fillText('حديث شريف', W / 2, 150);
+        ctx.fillRect(W / 2 - 60, 185, 120, 4);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = ink; ctx.font = (size + 2) + 'px Amiri, serif';
+        var y = 290;
+        lines.forEach(function (l) { ctx.fillText(l, W - pad, y); y += lh; });
+        ctx.textAlign = 'center';
+        ctx.fillStyle = acc; ctx.font = '36px Cairo, sans-serif';
+        ctx.fillText('الأربعين النووية، حديث رقم ' + h.n, W / 2, y + 40);
+        ctx.fillStyle = ink2; ctx.font = '32px Cairo, sans-serif';
+        ctx.fillText(h.s + (h.g ? ' · ' + h.g : ''), W / 2, y + 100);
+        ctx.fillStyle = ink2; ctx.font = '28px Cairo, sans-serif'; ctx.globalAlpha = 0.8;
+        ctx.fillText('made by Ahmed Gamal', W / 2, H - 80); ctx.globalAlpha = 1;
+        return c;
+    }
+
+    function shareHadith() {
+        var btn = $('hadith-share');
+        var ready = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('40px Amiri', 'حديث'), document.fonts.load('32px Cairo', 'حديث')]) : Promise.resolve();
+        ready.catch(function () {}).then(function () {
+            var c = hadithImage();
+            c.toBlob(function (blob) {
+                if (!blob) return;
+                var file;
+                try { file = new File([blob], 'hadith.png', { type: 'image/png' }); } catch (e) { file = null; }
+                if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                    navigator.share({ files: [file] }).catch(function () {});
+                    return;
+                }
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'hadith.png';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+                if (btn) { btn.textContent = 'اتحفظت الصورة'; setTimeout(function () { btn.textContent = 'شارك كصورة'; }, 2000); }
+            }, 'image/png');
+        });
+    }
+
+    try {
+        if ($('hadith-next')) {
+            $('hadith-next').addEventListener('click', function () { hadithShift++; renderHadith(); });
+            $('hadith-share').addEventListener('click', shareHadith);
+        }
+    } catch (e) { /* no hadith */ }
 
     /* ---------- المناسبات الإسلامية ---------- */
     var OCCASIONS = [
