@@ -1217,42 +1217,39 @@ html[data-theme="navy"] .status.warn {
     font-family: "Amiri", "Cairo", "Noto Naskh Arabic", serif;
 }
 
-/* ---------- الشكل الفاتح ---------- */
-html[data-theme="paper"] {
-    --page-bg: #f2ebdd;
-    --surface: #fbf6ec;
-    --ink: #2a241c;
-    --ink-2: #6d6153;
-    --hairline: #e3d8c4;
-    --brand-1: #45320f;
-    --brand-2: #6a4f1f;
-    --brand-3: #8a6a2f;
-    --on-brand: #fdf8ee;
-    --on-brand-soft: rgba(125, 95, 40, 0.12);
-    --on-brand-line: rgba(125, 95, 40, 0.26);
-    --accent: #b8934a;
-    --accent-ink: #2a241c;
-    --brand-ink: #7d5f28;
-    --panel: #f7f0e2;
-    --panel-line: #e6dbc7;
-    --soft: #efe3cd;
-    --soft-2: #f7f0e2;
-    --chip: #efe6d5;
-    --chip-ink: #6d6153;
-    --shadow: rgba(72, 55, 24, 0.10);
-    --dial: #f7f0e2;
+/* ---------- الشكل الوردي (بناتي، وردي على أسود) ---------- */
+html[data-theme="rose"] {
+    --page-bg: #0a0608;
+    --surface: #140b0f;
+    --ink: #f8e9ef;
+    --ink-2: #cba5b4;
+    --hairline: #2e1a22;
+    --brand-1: #21101a;
+    --brand-2: #d6457f;
+    --brand-3: #ff7eb0;
+    --on-brand: #ffffff;
+    --on-brand-soft: rgba(255, 126, 176, 0.14);
+    --on-brand-line: rgba(255, 126, 176, 0.34);
+    --accent: #ff8fba;
+    --accent-ink: #21101a;
+    --brand-ink: #ff8fba;
+    --panel: #1a0e14;
+    --panel-line: #36212b;
+    --soft: #2a1520;
+    --soft-2: #20111a;
+    --chip: #2a1520;
+    --chip-ink: #cba5b4;
+    --shadow: rgba(0, 0, 0, 0.5);
+    --dial: #1e1017;
 }
 
-html[data-theme="paper"] .hero-note,
-html[data-theme="paper"] .credit {
-    color: #f4e7c9;
-}
+html[data-theme="rose"] .hero-note,
+html[data-theme="rose"] .credit { color: #ffd6e5; }
+html[data-theme="rose"] .status.error { color: #ff9a9a; }
+html[data-theme="rose"] .status.warn { color: #ffc27d; }
 
-html[data-theme="paper"] .status.error { color: #9c3b25; }
-html[data-theme="paper"] .status.warn { color: #8a6a2f; }
-
-.theme-dot[data-theme="paper"] {
-    background: linear-gradient(135deg, #fdf8ee, #c9ab6d);
+.theme-dot[data-theme="rose"] {
+    background: linear-gradient(135deg, #ff8fba, #14090e);
 }
 
 /* ---------- انتقالات ناعمة ---------- */
@@ -1542,10 +1539,10 @@ button, input, select, textarea { font-family: inherit; font-weight: 600; }
 .dhikr-text, .dua-text, .big-phrase { font-weight: 400; line-height: 2.1; }
 
 /* الشكل الفاتح: نص الهيدر الذهبي أوضح */
-html[data-theme="paper"] .hijri,
-html[data-theme="paper"] .next-value { color: #f3dc9c; }
-html[data-theme="paper"] .hero-note { color: #f6ecd2; }
-html[data-theme="paper"] .credit { border-color: rgba(246, 236, 210, 0.5); color: #f6ecd2; }
+html[data-theme="rose"] .hijri,
+html[data-theme="rose"] .next-value { color: #ffc2da; }
+html[data-theme="rose"] .hero-note { color: #ffd6e5; }
+html[data-theme="rose"] .credit { border-color: rgba(255, 214, 229, 0.5); color: #ffd6e5; }
 
 /* ---------- الشاشة الأولى: الصلاة الجاية ---------- */
 .hero { padding: 14px 18px 16px; margin-bottom: 14px; }
@@ -1581,8 +1578,8 @@ html[data-theme="paper"] .credit { border-color: rgba(246, 236, 210, 0.5); color
     position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0;
 }
-html[data-theme="paper"] .next-at { color: #f3dc9c; }
-html[data-theme="paper"] .next-name, html[data-theme="paper"] .next-count { color: #fdf8ee; }
+html[data-theme="rose"] .next-at { color: #ffc2da; }
+html[data-theme="rose"] .next-name, html[data-theme="rose"] .next-count { color: #ffffff; }
 
 /* ---------- تحميل (هيكل) ---------- */
 .skeleton { margin-bottom: 14px; }
@@ -1838,7 +1835,7 @@ html.mf-open, html.mf-open body { overflow: hidden; }
 .upd-x { font: inherit; font-size: 20px; line-height: 1; padding: 2px 8px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
 
 .duatop { margin: 0; padding: 14px 16px; text-align: center; font-family: "Amiri", "Cairo", serif; font-size: 21px; line-height: 1.8; color: #6FC3C9; background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 16px; }
-[data-theme="paper"] .duatop { color: #1F6F78; }
+[data-theme="rose"] .duatop { color: #ff9cc4; }
 [data-theme="navy"] .duatop { color: #7FD0E6; }
 [data-theme="gold"] .duatop { color: #8FC9B8; }
 
