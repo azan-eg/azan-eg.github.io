@@ -7,6 +7,8 @@
         { name: 'الإسكندرية', lat: 31.2001, lng: 29.9187 },
         { name: 'الجيزة', lat: 30.0131, lng: 31.2089 },
         { name: 'المنصورة', lat: 31.0409, lng: 31.3785 },
+        { name: 'المنزلة (الدقهلية)', lat: 31.1594, lng: 31.9365 },
+        { name: 'المطرية (الدقهلية)', lat: 31.1940, lng: 32.0307 },
         { name: 'طنطا', lat: 30.7865, lng: 31.0004 },
         { name: 'الزقازيق', lat: 30.5877, lng: 31.5020 },
         { name: 'دمياط', lat: 31.4165, lng: 31.8133 },
@@ -117,6 +119,7 @@
         state.today = null;
         state.tomorrow = null;
         load();
+        renderQibla();
     });
 
     /* ---------- data ---------- */
@@ -335,9 +338,9 @@
         if (state.notifPerm === 'granted') notifLine = ' وكمان هيوصلك إشعار على الموبايل.';
 
         if (!state.alertOn) {
-            text.textContent = 'لو شغّلته، هتسمع نغمة وتظهرلك رسالة باسم الصلاة أول ما يدخل وقتها، طول ما الصفحة مفتوحة.';
+            text.textContent = 'لو شغّلته، هتسمع الأذان وتظهرلك رسالة باسم الصلاة أول ما يدخل وقتها، طول ما الصفحة مفتوحة.';
         } else if (state.sound === 'ready') {
-            text.textContent = 'هتسمع النغمة دي وتظهرلك رسالة باسم الصلاة أول ما يدخل وقتها، طول ما الصفحة مفتوحة.' + notifLine;
+            text.textContent = 'هيشتغل الأذان وتظهرلك رسالة باسم الصلاة أول ما يدخل وقتها، طول ما الصفحة مفتوحة.' + notifLine;
         } else if (state.sound === 'blocked') {
             text.textContent = 'التنبيه شغال، بس المتصفح مش بيسمح بالصوت هنا، فالرسالة هتظهر من غير نغمة.';
         } else {
@@ -355,6 +358,7 @@
 
         if (!audioCtx) audioCtx = makeAudio();
         var ringing = ring();
+        var arming = armAdhan();
 
         var permPromise = null;
         if (typeof Notification !== 'undefined') {
@@ -365,8 +369,8 @@
             }
         }
 
-        ringing.then(function (ok) {
-            state.sound = ok ? 'ready' : 'blocked';
+        Promise.all([ringing, arming]).then(function (r) {
+            state.sound = (r[0] || r[1]) ? 'ready' : 'blocked';
             state.alertOn = true;
             store('alert.v1', true);
             renderAlert();
@@ -417,7 +421,9 @@
 
     function fire(name, when, isTest) {
         showDialog(name, when, isTest);
-        if (state.sound === 'ready') ring();
+        playAdhan().then(function (ok) {
+            if (!ok && state.sound === 'ready') ring();
+        });
         if (typeof navigator.vibrate === 'function') navigator.vibrate([220, 140, 220, 140, 400]);
         if (!isTest) notify(name, when);
     }
@@ -650,11 +656,171 @@
         renderAdhkar();
     });
 
+    /* ---------- qibla ---------- */
+
+    var KAABA = { lat: 21.4225, lng: 39.8262 };
+    var SIDES = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+
+    function qiblaBearing(from) {
+        var toRad = Math.PI / 180;
+        var dLng = (KAABA.lng - from.lng) * toRad;
+        var lat1 = from.lat * toRad;
+        var lat2 = KAABA.lat * toRad;
+        var y = Math.sin(dLng);
+        var x = Math.cos(lat1) * Math.tan(lat2) - Math.sin(lat1) * Math.cos(dLng);
+        var deg = Math.atan2(y, x) / toRad;
+        return (deg + 360) % 360;
+    }
+
+    function sideName(deg) {
+        return SIDES[Math.round(deg / 45) % 8];
+    }
+
+    var compassHeading = null;
+    var qiblaDeg = 0;
+
+    function drawNeedle() {
+        var angle = compassHeading === null ? qiblaDeg : qiblaDeg - compassHeading;
+        $('needle').style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
+    }
+
+    function renderQibla() {
+        qiblaDeg = qiblaBearing(city);
+        $('qibla-deg').textContent = Math.round(qiblaDeg) + '°';
+        $('qibla-side').textContent = sideName(qiblaDeg);
+        $('qibla-note').textContent = 'اتجاه القبلة من ' + city.name + '، الدرجة محسوبة من الشمال مع عقارب الساعة.';
+        drawNeedle();
+    }
+
+    /* ---------- phone compass ---------- */
+
+    var compassOn = false;
+    var compassBtn = $('compass-btn');
+
+    function onOrient(e) {
+        var heading = null;
+        if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+            heading = e.webkitCompassHeading;
+        } else if (typeof e.alpha === 'number' && e.alpha !== null && (e.absolute === true || e.type === 'deviceorientationabsolute')) {
+            heading = 360 - e.alpha;
+        }
+        if (heading === null) return;
+        compassHeading = heading;
+        drawNeedle();
+    }
+
+    function attachCompass() {
+        compassOn = true;
+        compassBtn.textContent = 'البوصلة شغالة';
+        compassBtn.classList.add('on');
+        window.addEventListener('deviceorientationabsolute', onOrient, true);
+        window.addEventListener('deviceorientation', onOrient, true);
+    }
+
+    function startCompass() {
+        if (compassOn) return;
+        var DOE = window.DeviceOrientationEvent;
+        if (DOE && typeof DOE.requestPermission === 'function') {
+            DOE.requestPermission().then(function (res) {
+                if (res === 'granted') attachCompass();
+                else compassBtn.textContent = 'المتصفح رفض البوصلة';
+            }).catch(function () {
+                compassBtn.textContent = 'المتصفح رفض البوصلة';
+            });
+        } else {
+            attachCompass();
+        }
+    }
+
+    var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+    if (typeof window.DeviceOrientationEvent === 'undefined' || !isTouch) {
+        compassBtn.hidden = true;
+    } else {
+        compassBtn.hidden = false;
+        compassBtn.addEventListener('click', startCompass);
+    }
+
+    /* ---------- themes ---------- */
+
+    var THEME_COLORS = { green: '#0b5d4b', dark: '#0b1512', gold: '#8a6a1f' };
+    var themeBtns = Array.prototype.slice.call(document.querySelectorAll('#themes .theme-dot'));
+
+    function applyTheme(name, save) {
+        if (name !== 'dark' && name !== 'gold') name = 'green';
+        if (name === 'green') document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', name);
+        var meta = $('theme-color');
+        if (meta) meta.setAttribute('content', THEME_COLORS[name]);
+        themeBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', b.dataset.theme === name ? 'true' : 'false');
+        });
+        if (save) {
+            try { localStorage.setItem('theme.v1', name); } catch (e) { /* private mode */ }
+        }
+    }
+
+    themeBtns.forEach(function (b) {
+        b.addEventListener('click', function () { applyTheme(b.dataset.theme, true); });
+    });
+
+    /* ---------- adhan audio ---------- */
+
+    var adhanEl = $('adhan-audio');
+
+    function armAdhan() {
+        if (!adhanEl) return Promise.resolve(false);
+        try {
+            adhanEl.volume = 0.02;
+            var p = adhanEl.play();
+            if (!p || typeof p.then !== 'function') {
+                adhanEl.pause();
+                adhanEl.currentTime = 0;
+                adhanEl.volume = 1;
+                return Promise.resolve(true);
+            }
+            return p.then(function () {
+                adhanEl.pause();
+                adhanEl.currentTime = 0;
+                adhanEl.volume = 1;
+                return true;
+            }).catch(function () {
+                adhanEl.volume = 1;
+                return false;
+            });
+        } catch (e) {
+            return Promise.resolve(false);
+        }
+    }
+
+    function playAdhan() {
+        if (!adhanEl) return Promise.resolve(false);
+        try {
+            adhanEl.volume = 1;
+            adhanEl.currentTime = 0;
+            var p = adhanEl.play();
+            if (!p || typeof p.then !== 'function') return Promise.resolve(true);
+            return p.then(function () { return true; }).catch(function () { return false; });
+        } catch (e) {
+            return Promise.resolve(false);
+        }
+    }
+
+    function stopAdhan() {
+        if (!adhanEl) return;
+        try {
+            adhanEl.pause();
+            adhanEl.currentTime = 0;
+        } catch (e) { /* ignore */ }
+    }
+
     /* ---------- wiring ---------- */
 
     $('alert-toggle').addEventListener('click', toggleAlert);
     $('alert-sound').addEventListener('click', function () {
-        armSound().then(renderAlert);
+        Promise.all([armSound(), armAdhan()]).then(function (r) {
+            if (r[1]) state.sound = 'ready';
+            renderAlert();
+        });
     });
     $('alert-test').addEventListener('click', function () {
         var np = nextPrayer(new Date());
@@ -664,8 +830,13 @@
     $('adhan-dismiss').addEventListener('click', function () {
         var d = $('adhan-dialog');
         if (d.open) d.close();
+        stopAdhan();
     });
 
+    var savedTheme = 'green';
+    try { savedTheme = String(localStorage.getItem('theme.v1') || 'green').replace(/"/g, ''); } catch (e) { /* private mode */ }
+    applyTheme(savedTheme, false);
+    renderQibla();
     renderAlert();
     renderInstall();
     renderTasbeeh();
