@@ -2,32 +2,98 @@
 (function () {
     'use strict';
 
-    var CITIES = [
-        { name: 'القاهرة', lat: 30.0444, lng: 31.2357 },
-        { name: 'الإسكندرية', lat: 31.2001, lng: 29.9187 },
-        { name: 'الجيزة', lat: 30.0131, lng: 31.2089 },
-        { name: 'المنصورة', lat: 31.0409, lng: 31.3785 },
-        { name: 'المنزلة (الدقهلية)', lat: 31.1594, lng: 31.9365 },
-        { name: 'المطرية (الدقهلية)', lat: 31.1940, lng: 32.0307 },
-        { name: 'طنطا', lat: 30.7865, lng: 31.0004 },
-        { name: 'الزقازيق', lat: 30.5877, lng: 31.5020 },
-        { name: 'دمياط', lat: 31.4165, lng: 31.8133 },
-        { name: 'بورسعيد', lat: 31.2653, lng: 32.3019 },
-        { name: 'الإسماعيلية', lat: 30.5965, lng: 32.2715 },
-        { name: 'السويس', lat: 29.9668, lng: 32.5498 },
-        { name: 'الفيوم', lat: 29.3084, lng: 30.8428 },
-        { name: 'بني سويف', lat: 29.0661, lng: 31.0994 },
-        { name: 'المنيا', lat: 28.1099, lng: 30.7503 },
-        { name: 'أسيوط', lat: 27.1809, lng: 31.1837 },
-        { name: 'سوهاج', lat: 26.5569, lng: 31.6948 },
-        { name: 'قنا', lat: 26.1642, lng: 32.7267 },
-        { name: 'الأقصر', lat: 25.6872, lng: 32.6396 },
-        { name: 'أسوان', lat: 24.0889, lng: 32.8998 },
-        { name: 'الغردقة', lat: 27.2579, lng: 33.8116 },
-        { name: 'شرم الشيخ', lat: 27.9158, lng: 34.3299 },
-        { name: 'مرسى مطروح', lat: 31.3525, lng: 27.2373 },
-        { name: 'العريش', lat: 31.1316, lng: 33.7984 }
+    var CITY_GROUPS = [
+        {
+            label: 'الدقهلية',
+            cities: [
+                { name: 'المنزلة', lat: 31.1594, lng: 31.9365 },
+                { name: 'المطرية', lat: 31.1940, lng: 32.0307 },
+                { name: 'المنصورة', lat: 31.0409, lng: 31.3785 }
+            ]
+        },
+        {
+            label: 'القاهرة الكبرى',
+            cities: [
+                { name: 'القاهرة', lat: 30.0444, lng: 31.2357 },
+                { name: 'القاهرة الجديدة', lat: 30.0278, lng: 31.4757 },
+                { name: 'الجيزة', lat: 30.0131, lng: 31.2089 },
+                { name: '6 أكتوبر', lat: 29.9723, lng: 30.9409 },
+                { name: 'شبرا الخيمة', lat: 30.1286, lng: 31.2422 }
+            ]
+        },
+        {
+            label: 'الدلتا',
+            cities: [
+                { name: 'طنطا', lat: 30.7865, lng: 31.0004 },
+                { name: 'المحلة الكبرى', lat: 30.9724, lng: 31.1683 },
+                { name: 'دسوق', lat: 31.1282, lng: 30.6462 },
+                { name: 'كفر الشيخ', lat: 31.3815, lng: 30.8514 },
+                { name: 'دمنهور', lat: 31.0375, lng: 30.4711 },
+                { name: 'الزقازيق', lat: 30.5877, lng: 31.5020 },
+                { name: 'بنها', lat: 30.4625, lng: 31.1841 },
+                { name: 'شبين الكوم', lat: 30.5545, lng: 31.0098 },
+                { name: 'دمياط', lat: 31.4165, lng: 31.8133 },
+                { name: 'العاشر من رمضان', lat: 30.2975, lng: 31.7465 },
+                { name: 'مدينة السادات', lat: 30.3653, lng: 30.5076 }
+            ]
+        },
+        {
+            label: 'الإسكندرية والساحل',
+            cities: [
+                { name: 'الإسكندرية', lat: 31.2001, lng: 29.9187 },
+                { name: 'برج العرب', lat: 30.8981, lng: 29.5424 },
+                { name: 'العلمين', lat: 30.8339, lng: 28.9493 },
+                { name: 'مرسى مطروح', lat: 31.3525, lng: 27.2373 },
+                { name: 'سيوة', lat: 29.2035, lng: 25.5192 }
+            ]
+        },
+        {
+            label: 'القناة',
+            cities: [
+                { name: 'بورسعيد', lat: 31.2653, lng: 32.3019 },
+                { name: 'الإسماعيلية', lat: 30.5965, lng: 32.2715 },
+                { name: 'السويس', lat: 29.9668, lng: 32.5498 }
+            ]
+        },
+        {
+            label: 'سيناء',
+            cities: [
+                { name: 'العريش', lat: 31.1316, lng: 33.7984 },
+                { name: 'الطور', lat: 28.2417, lng: 33.6236 },
+                { name: 'شرم الشيخ', lat: 27.9158, lng: 34.3299 },
+                { name: 'دهب', lat: 28.4964, lng: 34.5146 }
+            ]
+        },
+        {
+            label: 'الصعيد',
+            cities: [
+                { name: 'الفيوم', lat: 29.3084, lng: 30.8428 },
+                { name: 'بني سويف', lat: 29.0661, lng: 31.0994 },
+                { name: 'المنيا', lat: 28.1099, lng: 30.7503 },
+                { name: 'ملوي', lat: 27.7319, lng: 30.8411 },
+                { name: 'أسيوط', lat: 27.1809, lng: 31.1837 },
+                { name: 'سوهاج', lat: 26.5569, lng: 31.6948 },
+                { name: 'قنا', lat: 26.1642, lng: 32.7267 },
+                { name: 'الأقصر', lat: 25.6872, lng: 32.6396 },
+                { name: 'أسوان', lat: 24.0889, lng: 32.8998 },
+                { name: 'أبو سمبل', lat: 22.3371, lng: 31.6258 }
+            ]
+        },
+        {
+            label: 'البحر الأحمر والواحات',
+            cities: [
+                { name: 'الغردقة', lat: 27.2579, lng: 33.8116 },
+                { name: 'سفاجا', lat: 26.7633, lng: 33.9384 },
+                { name: 'مرسى علم', lat: 25.0700, lng: 34.8938 },
+                { name: 'الخارجة', lat: 25.4419, lng: 30.5581 }
+            ]
+        }
     ];
+
+    var CITIES = [];
+    CITY_GROUPS.forEach(function (g) {
+        g.cities.forEach(function (c) { CITIES.push(c); });
+    });
 
     var PRAYERS = [
         { key: 'Fajr', name: 'الفجر' },
@@ -87,7 +153,7 @@
     }
 
     var state = {
-        cityName: read('city.v1', 'القاهرة'),
+        cityName: read('city.v1', 'المنزلة'),
         today: null,
         tomorrow: null,
         alertOn: (function () { var v = read('alert.v1', null); return v === null ? true : v === true; })(),
@@ -105,11 +171,16 @@
     /* ---------- city picker ---------- */
 
     var citySelect = $('city');
-    CITIES.forEach(function (c) {
-        var opt = document.createElement('option');
-        opt.value = c.name;
-        opt.textContent = c.name;
-        citySelect.appendChild(opt);
+    CITY_GROUPS.forEach(function (g) {
+        var group = document.createElement('optgroup');
+        group.label = g.label;
+        g.cities.forEach(function (c) {
+            var opt = document.createElement('option');
+            opt.value = c.name;
+            opt.textContent = c.name;
+            group.appendChild(opt);
+        });
+        citySelect.appendChild(group);
     });
     citySelect.value = city.name;
     citySelect.addEventListener('change', function () {
@@ -617,6 +688,11 @@
         counts: read('tasbeeh-counts.v1', {})
     };
     var tasbeehMuted = read('tasbeeh-mute.v1', false) === true;
+    var tasbeehTotal = read('tasbeeh-total.v1', null);
+    if (typeof tasbeehTotal !== 'number') {
+        tasbeehTotal = 0;
+        Object.keys(tasbeeh.counts).forEach(function (k) { tasbeehTotal += tasbeeh.counts[k] || 0; });
+    }
 
     function clickTick(strong) {
         if (tasbeehMuted) return;
@@ -674,8 +750,7 @@
     function renderTasbeeh() {
         var phrase = PHRASES[tasbeeh.phrase];
         var count = tasbeeh.counts[phrase] || 0;
-        var total = 0;
-        Object.keys(tasbeeh.counts).forEach(function (k) { total += tasbeeh.counts[k] || 0; });
+        var total = tasbeehTotal;
 
         $('big-phrase').textContent = phrase;
         $('big-count').textContent = String(count);
@@ -700,13 +775,39 @@
         $('phrases').appendChild(btn);
     });
 
+    var advanceTimer = null;
+
+    function advanceCycle() {
+        var wasLast = tasbeeh.phrase >= PHRASES.length - 1;
+        var nextIndex = wasLast ? 0 : tasbeeh.phrase + 1;
+
+        tasbeeh.phrase = nextIndex;
+        tasbeeh.counts[PHRASES[nextIndex]] = 0;
+        store('tasbeeh-phrase.v1', nextIndex);
+        store('tasbeeh-counts.v1', tasbeeh.counts);
+        renderTasbeeh();
+        replayClass($('big-phrase'), 'pop', 360);
+
+        if (wasLast) {
+            $('tasbeeh-progress').textContent = 'خلّصت الدورة كاملة — ربنا يتقبل';
+            replayClass($('tasbeeh-progress'), 'milestone', 2000);
+        }
+    }
+
     $('tasbeeh-tap').addEventListener('click', function () {
+        if (advanceTimer) {
+            clearTimeout(advanceTimer);
+            advanceTimer = null;
+        }
+
         var phrase = PHRASES[tasbeeh.phrase];
         var next = (tasbeeh.counts[phrase] || 0) + 1;
-        var milestone = (next === 33 || next === 99);
+        var milestone = (next === 33);
 
         tasbeeh.counts[phrase] = next;
+        tasbeehTotal += 1;
         store('tasbeeh-counts.v1', tasbeeh.counts);
+        store('tasbeeh-total.v1', tasbeehTotal);
 
         replayClass($('tasbeeh-tap'), 'tap', 320);
         replayClass($('big-count'), 'pop', 340);
@@ -719,6 +820,10 @@
             replayClass($('big-count'), 'milestone', 1500);
             replayClass($('tasbeeh-tap'), 'milestone', 1500);
             replayClass($('tasbeeh-progress'), 'milestone', 1500);
+            advanceTimer = setTimeout(function () {
+                advanceTimer = null;
+                advanceCycle();
+            }, 1400);
         }
     });
 
@@ -739,8 +844,14 @@
     }
 
     $('tasbeeh-reset').addEventListener('click', function () {
-        tasbeeh.counts[PHRASES[tasbeeh.phrase]] = 0;
+        if (advanceTimer) {
+            clearTimeout(advanceTimer);
+            advanceTimer = null;
+        }
+        tasbeeh.counts = {};
+        tasbeeh.phrase = 0;
         store('tasbeeh-counts.v1', tasbeeh.counts);
+        store('tasbeeh-phrase.v1', 0);
         renderTasbeeh();
     });
 
