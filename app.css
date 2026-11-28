@@ -1726,3 +1726,5 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 .hadith-grade[hidden] { display: none; }
 .hadith-actions { display: flex; gap: 10px; margin: 14px 0 6px; flex-wrap: wrap; }
 .hadith-actions .btn { flex: 1; min-height: 48px; }
+
+.plog-day.future { opacity: .45; }
