@@ -1140,6 +1140,11 @@
         qiblaDeg = qiblaBearing(city);
         $('qibla-deg').textContent = Math.round(qiblaDeg) + '°';
         $('qibla-side').textContent = sideName(qiblaDeg);
+        try {
+            $('qshort-deg').textContent = Math.round(qiblaDeg) + '°';
+            $('qshort-side').textContent = sideName(qiblaDeg);
+            $('qshort-arrow').style.transform = 'rotate(' + Math.round(qiblaDeg - 90) + 'deg)';
+        } catch (e) { /* shortcut */ }
         $('qibla-note').textContent = 'السهم بيشاور على الكعبة من ' + city.name + '، والدرجة محسوبة من الشمال مع عقارب الساعة.';
         drawNeedle();
     }
