@@ -1407,10 +1407,19 @@
     /* ---------- سجل التسبيح اليومي ---------- */
     var tasbeehDays = read('tasbeeh-days.v1', {}) || {};
 
+    function tasbeehSum() {
+        var s = 0, d = read('tasbeeh-days.v1', {}) || {};
+        Object.keys(d).forEach(function (k) { s += Number(d[k]) || 0; });
+        return s;
+    }
+
     function logTasbeeh() {
         if (!tasbeehDays || typeof tasbeehDays !== 'object') tasbeehDays = read('tasbeeh-days.v1', {}) || {};
         var key = stampOf(new Date());
         tasbeehDays[key] = (tasbeehDays[key] || 0) + 1;
+        var tt0 = Number(read('tasbeeh-total.v1', 0)) || 0;
+        if (tt0 < tasbeehSum()) tt0 = tasbeehSum() - 1;
+        store('tasbeeh-total.v1', tt0 + 1);
         var keys = Object.keys(tasbeehDays).sort();
         while (keys.length > 40) {
             delete tasbeehDays[keys.shift()];
@@ -1711,9 +1720,9 @@
         for (i = 0; i < 7; i++) week += plogDone(stampOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
         var total = 0;
         Object.keys(plog).forEach(function (k) { total += plogDone(k); });
-        var td = read('tasbeeh-days.v1', {}) || {}, tt = 0;
-        Object.keys(td).forEach(function (k) { tt += Number(td[k]) || 0; });
-        $('ach-streak').textContent = streak;
+        var td = read('tasbeeh-days.v1', {}) || {};
+        var tt = Math.max(Number(read('tasbeeh-total.v1', 0)) || 0, tasbeehSum());
+        $('ach-streak').textContent = full.length;
         $('ach-best').textContent = best;
         $('ach-week').textContent = week;
         $('ach-total').textContent = total;
