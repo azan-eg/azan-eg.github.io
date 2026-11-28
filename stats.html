@@ -41,6 +41,8 @@ h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
 <h1>📊 إحصاءات أذان</h1>
 <div class="sub" id="upd">جاري التحميل…</div>
 <div class="cards" style="grid-template-columns:repeat(2,1fr)">
+ <div class="card"><b id="tw">–</b><span>زيارات الموقع (متصفح)</span></div>
+ <div class="card"><b id="ta">–</b><span>زيارات التطبيق</span></div>
  <div class="card"><b id="tv">–</b><span>زيارات (الكل)</span></div>
  <div class="card"><b id="tp">–</b><span>مشاهدات (الكل)</span></div>
  <div class="card"><b id="td">–</b><span>أيام مسجلة</span></div>
@@ -52,14 +54,14 @@ h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
 <div id="apk"></div>
 <h2>الدول</h2>
 <div id="countries"></div>
-<div class="note">الأرقام من Cloudflare وبتتحدّث أوتوماتيك كل نص ساعة تقريباً (ممكن تتأخر شوية لو GitHub مزدحم). اليوم بيتحسب بتوقيت UTC. الأرقام أقل من الحقيقي بـ10 لـ20% بسبب مانعات الإعلانات، ومستخدمي التطبيق بيتعدوا لما يكون في نت. تحميلات التطبيق من صفحات GitHub، وعدد التحميلات الكلي لحظي (الجديد في الجدول اليومي = الفرق عن اليوم اللي قبله، وأول يوم بيتحسب أساس). السجل بدأ من <span id="st"></span>.</div>
+<div class="note">"زيارات التطبيق" هي اللي جاية من جوه تطبيق الأندرويد (بيتعرف عليها من نوع الـWebView)، و"الموقع" هي اللي من المتصفح. التقسيم بدأ من يوم 28 نوفمبر، وقبل كده الأرقام مش مقسّمة. الأرقام من Cloudflare وبتتحدّث أوتوماتيك كل نص ساعة تقريباً (ممكن تتأخر شوية لو GitHub مزدحم). اليوم بيتحسب بتوقيت UTC. الأرقام أقل من الحقيقي بـ10 لـ20% بسبب مانعات الإعلانات، ومستخدمي التطبيق بيتعدوا لما يكون في نت. تحميلات التطبيق من صفحات GitHub، وعدد التحميلات الكلي لحظي (الجديد في الجدول اليومي = الفرق عن اليوم اللي قبله، وأول يوم بيتحسب أساس). السجل بدأ من <span id="st"></span>.</div>
 <script>
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var AR=function(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})};
 fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(function(D){
  var days=D.days||{},keys=Object.keys(days).sort(),tv=0,tp=0,cc={};
- keys.forEach(function(k){var d=days[k];tv+=d.v;tp+=d.pv;for(var c in d.c)cc[c]=(cc[c]||0)+d.c[c]});
- document.getElementById("tv").textContent=AR(tv);
+ var ta=0;keys.forEach(function(k){var d=days[k];ta+=(d.a?d.a.v:0);tv+=d.v;tp+=d.pv;for(var c in d.c)cc[c]=(cc[c]||0)+d.c[c]});
+ document.getElementById("tv").textContent=AR(tv);document.getElementById("ta").textContent=AR(ta);document.getElementById("tw").textContent=AR(tv-ta);
  document.getElementById("tp").textContent=AR(tp);
  document.getElementById("td").textContent=AR(keys.length);
  document.getElementById("st").textContent=D.start||keys[0]||"";
@@ -85,8 +87,8 @@ fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(functi
   ms.forEach(function(m,i){
    var v=0,p=0,dl=0;mon[m].forEach(function(k){v+=days[k].v;p+=days[k].pv;dl+=dd[k]||0});
    var el=document.createElement("div");el.className="month"+(i==0?" open":"");
-   var rows=mon[m].slice().reverse().map(function(k){var d=days[k];return "<tr><td>"+AR(k.slice(8))+" "+MN[+m-1]+"</td><td"+(d.v?"":' class="z"')+">"+AR(d.v)+"</td><td"+(d.pv?"":' class="z"')+">"+AR(d.pv)+"</td><td"+(dd[k]?"":' class="z"')+">"+AR(dd[k]||0)+"</td></tr>"}).join("");
-   el.innerHTML='<div class="mh"><span class="n">'+MN[+m-1]+" "+AR(cur)+'</span><span class="t"><b>'+AR(v)+"</b> زيارة · <b>"+AR(p)+"</b> مشاهدة · <b>"+AR(dl)+"</b> تحميل</span></div><div class=\"bar\"><i style=\"width:"+Math.round(v/mx*100)+'%"></i></div><table><tr><th>اليوم</th><th>زيارات</th><th>مشاهدات</th><th>تحميلات</th></tr>'+rows+"</table>";
+   var rows=mon[m].slice().reverse().map(function(k){var d=days[k];return "<tr><td>"+AR(k.slice(8))+" "+MN[+m-1]+"</td><td"+(d.v?"":' class="z"')+">"+AR(d.v-(d.a?d.a.v:0))+"</td><td"+(d.a&&d.a.v?"":' class="z"')+">"+AR(d.a?d.a.v:0)+"</td><td"+(d.pv?"":' class="z"')+">"+AR(d.pv)+"</td><td"+(dd[k]?"":' class="z"')+">"+AR(dd[k]||0)+"</td></tr>"}).join("");
+   el.innerHTML='<div class="mh"><span class="n">'+MN[+m-1]+" "+AR(cur)+'</span><span class="t"><b>'+AR(v)+"</b> زيارة · <b>"+AR(p)+"</b> مشاهدة · <b>"+AR(dl)+"</b> تحميل</span></div><div class=\"bar\"><i style=\"width:"+Math.round(v/mx*100)+'%"></i></div><table><tr><th>اليوم</th><th>موقع</th><th>تطبيق</th><th>مشاهدات</th><th>تحميلات</th></tr>'+rows+"</table>";
    el.firstChild.onclick=function(){el.classList.toggle("open")};
    box.appendChild(el);
   });
