@@ -1201,3 +1201,7 @@ html[data-theme="navy"] .status.warn {
     font-size: 15px;
     color: var(--ink-2);
 }
+
+.big-phrase.pop {
+    animation: tasbeehPop 0.3s ease;
+}
