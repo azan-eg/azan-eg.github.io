@@ -1282,7 +1282,7 @@
     function fetchHijriMonth(y, m) {
         var key = y + '-' + m;
         if (hijriMonths[key]) return Promise.resolve(hijriMonths[key]);
-        var url = 'https://api.aladhan.com/v1/hijriCalendar/' + y + '/' + m;
+        var url = 'https://api.aladhan.com/v1/hToGCalendar/' + m + '/' + y;
         return fetch(url).then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.json();
