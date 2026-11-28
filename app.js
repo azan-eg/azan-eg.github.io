@@ -349,6 +349,8 @@
         initCalendar();
         initRamadan();
         renderFriday();
+        renderPlog();
+        renderOccasions();
         renderAdhkarAlert();
     }
 
@@ -1420,11 +1422,12 @@
         if (!tasbeehDays || typeof tasbeehDays !== 'object') tasbeehDays = read('tasbeeh-days.v1', {}) || {};
         var days = [];
         var i;
-        for (i = 6; i >= 0; i--) {
-            var d = new Date();
-            d.setDate(d.getDate() - i);
+        var nowD = new Date();
+        var sinceSat = (nowD.getDay() + 1) % 7;
+        for (i = 0; i < 7; i++) {
+            var d = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - sinceSat + i);
             var key = stampOf(d);
-            days.push({ count: tasbeehDays[key] || 0, label: WEEKDAYS[d.getDay()] });
+            days.push({ count: d > nowD ? 0 : (tasbeehDays[key] || 0), label: WEEKDAYS[d.getDay()] });
         }
         var max = 1;
         days.forEach(function (x) { if (x.count > max) max = x.count; });
@@ -1625,6 +1628,93 @@
                 renderRamadan();
             }
         }).catch(function () { /* offline */ });
+    }
+
+
+    /* ---------- سجل الصلاة ---------- */
+    var LOG_KEYS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    var LOG_NAMES = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
+    var plog = read('plog.v1', {}) || {};
+
+    function plogDone(stamp) { return (plog[stamp] || []).length; }
+
+    function renderPlog() {
+        var row = $('plog-row');
+        if (!row) return;
+        var now = new Date();
+        var today = stampOf(now);
+        var done = plog[today] || [];
+        row.innerHTML = '';
+        LOG_KEYS.forEach(function (k) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'plog-btn' + (done.indexOf(k) > -1 ? ' on' : '');
+            b.setAttribute('aria-pressed', done.indexOf(k) > -1 ? 'true' : 'false');
+            b.innerHTML = '<span class="plog-tick" aria-hidden="true">' + (done.indexOf(k) > -1 ? '✓' : '') + '</span><span>' + LOG_NAMES[k] + '</span>';
+            b.addEventListener('click', function () {
+                var cur = plog[today] || [];
+                var i = cur.indexOf(k);
+                if (i > -1) cur.splice(i, 1); else cur.push(k);
+                plog[today] = cur;
+                store('plog.v1', plog);
+                renderPlog();
+            });
+            row.appendChild(b);
+        });
+        var n = done.length;
+        $('plog-sum').textContent = n === 5 ? 'صليت الخمس النهارده، تقبّل الله' : ('صليت ' + n + ' من 5 النهارده');
+        var wk = $('plog-week');
+        wk.innerHTML = '';
+        var dn = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+        for (var i = 6; i >= 0; i--) {
+            var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+            var c = plogDone(stampOf(d));
+            var cell = document.createElement('span');
+            cell.className = 'plog-day' + (c === 5 ? ' full' : (c > 0 ? ' part' : ''));
+            cell.innerHTML = '<b>' + c + '</b><i>' + dn[d.getDay()] + '</i>';
+            wk.appendChild(cell);
+        }
+        var streak = 0;
+        for (var s = (n === 5 ? 0 : 1); s < 400; s++) {
+            var dd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - s);
+            if (plogDone(stampOf(dd)) === 5) streak++; else break;
+        }
+        $('plog-streak').textContent = streak > 1 ? ('بقالك ' + streak + ' أيام متتالية بالخمس') : (streak === 1 ? 'يوم كامل بالخمس، كمّل' : 'ابدأ سلسلة أيام بالخمس صلوات');
+    }
+
+    /* ---------- المناسبات الإسلامية ---------- */
+    var OCCASIONS = [
+        { n: 'رأس السنة الهجرية', m: 1, d: 1 },
+        { n: 'يوم عاشوراء', m: 1, d: 10 },
+        { n: 'المولد النبوي', m: 3, d: 12 },
+        { n: 'ذكرى الإسراء والمعراج', m: 7, d: 27 },
+        { n: 'أول رمضان', m: 9, d: 1 },
+        { n: 'عيد الفطر', m: 10, d: 1 },
+        { n: 'يوم عرفة', m: 12, d: 9 },
+        { n: 'عيد الأضحى', m: 12, d: 10 }
+    ];
+    var HY = 354.367, HM = 29.53;
+
+    function renderOccasions() {
+        var list = $('occ-list'), hp = hijriToday();
+        if (!list || !hp) return;
+        var cur = hp.y * HY + (hp.m - 1) * HM + hp.d;
+        var items = OCCASIONS.map(function (o) {
+            var diff = Math.round((hp.y * HY + (o.m - 1) * HM + o.d) - cur);
+            if (diff < 0) diff += Math.round(HY);
+            return { n: o.n, diff: diff };
+        }).sort(function (a, b) { return a.diff - b.diff; }).slice(0, 4);
+        list.innerHTML = '';
+        var gf = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' });
+        items.forEach(function (it) {
+            var li = document.createElement('li');
+            var when = it.diff === 0 ? 'النهارده' : (it.diff === 1 ? 'بكرة' : ('كمان ' + it.diff + ' يوم'));
+            var dt = new Date(Date.now() + it.diff * 86400000);
+            li.innerHTML = '<span class="occ-name"></span><span class="occ-when"></span>';
+            li.firstChild.textContent = it.n;
+            li.lastChild.textContent = when + ' · ' + gf.format(dt);
+            list.appendChild(li);
+        });
     }
 
     /* ---------- الجمعة ---------- */
