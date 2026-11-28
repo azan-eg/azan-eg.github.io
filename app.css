@@ -1818,3 +1818,7 @@ html.mf-open, html.mf-open body { overflow: hidden; }
 .dh-mhead[aria-expanded="true"] .dh-chev { transform: rotate(-90deg); }
 .dh-mbody { padding: 0 14px 6px; }
 .dh-mbody[hidden] { display: none; }
+
+.qshort-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; font: inherit; cursor: pointer; color: var(--ink); background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 16px; }
+.qshort-t { font-weight: 700; font-size: 16px; color: var(--brand-ink); }
+.qshort-s { font-size: 13px; color: var(--ink-2); }
