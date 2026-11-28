@@ -8,7 +8,21 @@
             cities: [
                 { name: 'المنزلة', lat: 31.1594, lng: 31.9365 },
                 { name: 'المطرية', lat: 31.1940, lng: 32.0307 },
-                { name: 'المنصورة', lat: 31.0409, lng: 31.3785 }
+                { name: 'المنصورة', lat: 31.0409, lng: 31.3785 },
+                { name: 'ميت غمر', lat: 30.7169, lng: 31.2577 },
+                { name: 'طلخا', lat: 31.0547, lng: 31.3756 },
+                { name: 'السنبلاوين', lat: 30.8815, lng: 31.4624 },
+                { name: 'أجا', lat: 30.942, lng: 31.2904 },
+                { name: 'بلقاس', lat: 31.2107, lng: 31.3586 },
+                { name: 'دكرنس', lat: 31.0876, lng: 31.595 },
+                { name: 'شربين', lat: 31.2039, lng: 31.5255 },
+                { name: 'منية النصر', lat: 31.1262, lng: 31.6431 },
+                { name: 'تمي الأمديد', lat: 30.9362, lng: 31.5309 },
+                { name: 'الجمالية', lat: 31.1806, lng: 31.8653 },
+                { name: 'بني عبيد', lat: 31.0235, lng: 31.6479 },
+                { name: 'ميت سلسيل', lat: 31.1686, lng: 31.801 },
+                { name: 'نبروه', lat: 31.0992, lng: 31.3036 },
+                { name: 'جمصة', lat: 31.4388, lng: 31.5442 }
             ]
         },
         {
@@ -171,16 +185,17 @@
     /* ---------- city picker ---------- */
 
     var citySelect = $('city');
-    CITY_GROUPS.forEach(function (g) {
-        var group = document.createElement('optgroup');
-        group.label = g.label;
-        g.cities.forEach(function (c) {
-            var opt = document.createElement('option');
-            opt.value = c.name;
-            opt.textContent = c.name;
-            group.appendChild(opt);
-        });
-        citySelect.appendChild(group);
+    function cityKey(n) {
+        return String(n).replace(/^[0-9\s]+/, '').replace(/^ال/, '')
+            .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+    }
+    CITIES.slice().sort(function (x, y) {
+        return cityKey(x.name).localeCompare(cityKey(y.name), 'ar');
+    }).forEach(function (c) {
+        var opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.name;
+        citySelect.appendChild(opt);
     });
     citySelect.value = city.name;
     citySelect.addEventListener('change', function () {
