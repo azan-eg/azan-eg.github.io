@@ -51,28 +51,28 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="gold"] {
-    --page-bg: #15110d;
-    --surface: #1b1611;
-    --ink: #ece3d0;
-    --ink-2: #b7a688;
-    --hairline: #2f2720;
-    --brand-1: #241c13;
-    --brand-2: #3d2e1a;
-    --brand-3: #6b5329;
-    --on-brand: #f4ead4;
-    --on-brand-soft: rgba(217, 187, 114, 0.13);
-    --on-brand-line: rgba(217, 187, 114, 0.32);
-    --accent: #d9bb72;
-    --accent-ink: #241c13;
-    --brand-ink: #d9bb72;
-    --panel: #211b15;
-    --panel-line: #332b23;
-    --soft: #2b2319;
-    --soft-2: #231d16;
-    --chip: #2b2319;
-    --chip-ink: #b7a688;
-    --shadow: rgba(0, 0, 0, 0.4);
-    --dial: #1e1912;
+    --page-bg: #050403;
+    --surface: #0b0907;
+    --ink: #f1e6c8;
+    --ink-2: #b9a36a;
+    --hairline: #251e10;
+    --brand-1: #0c0905;
+    --brand-2: #2a200c;
+    --brand-3: #5e4716;
+    --on-brand: #f7ecc9;
+    --on-brand-soft: rgba(228, 190, 92, 0.13);
+    --on-brand-line: rgba(228, 190, 92, 0.38);
+    --accent: #e4be5c;
+    --accent-ink: #120d03;
+    --brand-ink: #e4be5c;
+    --panel: #100d08;
+    --panel-line: #2c2312;
+    --soft: #1d160a;
+    --soft-2: #140f07;
+    --chip: #1d160a;
+    --chip-ink: #bda468;
+    --shadow: rgba(0, 0, 0, 0.7);
+    --dial: #0f0c07;
 }
 
 html[data-theme="navy"] {
@@ -181,7 +181,7 @@ body {
 }
 
 .theme-dot[data-theme="gold"] {
-    background: linear-gradient(135deg, #d9bb72, #8f6f2c);
+    background: linear-gradient(135deg, #e4be5c, #1a1406);
 }
 
 .theme-dot[data-theme="navy"] {
@@ -1837,7 +1837,7 @@ html.mf-open, html.mf-open body { overflow: hidden; }
 .duatop { margin: 0; padding: 14px 16px; text-align: center; font-family: "Amiri", "Cairo", serif; font-size: 21px; line-height: 1.8; color: #6FC3C9; background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 16px; }
 [data-theme="rose"] .duatop { color: #ff9cc4; }
 [data-theme="navy"] .duatop { color: #7FD0E6; }
-[data-theme="gold"] .duatop { color: #8FC9B8; }
+[data-theme="gold"] .duatop { color: #ecd48a; }
 
 .credit { margin: 12px auto 0; font-size: 10.5px; padding: 2px 8px; }
 
