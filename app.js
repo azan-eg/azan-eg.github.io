@@ -1953,17 +1953,94 @@
                     renderMyDay();
                 });
             } else {
-                b.addEventListener('click', function () {
-                    var t = $(it.go);
-                    if (t) t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-                });
+                b.addEventListener('click', function () { goTo(it.go); });
             }
             li.appendChild(b);
             ul.appendChild(li);
         });
+        var okNames = [];
+        items.forEach(function (it) { if (it.id ? manual.indexOf(it.id) > -1 : it.ok) okNames.push(it.t); });
+        try { saveDayLog(today, done, items.length, okNames); renderDayHist(); } catch (e) { /* later */ }
         $('day-sum').textContent = done === items.length ? 'ما شاء الله، كمّلت يومك كله، تقبّل الله' : ('كمّلت ' + done + ' من ' + items.length + ' النهارده');
         $('day-fill').style.width = Math.round(done / items.length * 100) + '%';
     }
+
+
+    /* ---------- سجل أيام "يومك مع الله" ---------- */
+    var dayLog = read('daylog.v1', {}) || {};
+    var WD_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    function saveDayLog(stamp, done, total, names) {
+        dayLog[stamp] = { d: done, t: total, i: names };
+        store('daylog.v1', dayLog);
+    }
+
+    function renderDayHist() {
+        var sub = $('dayhist-sub'), list = $('dayhist-list');
+        if (!sub || !list) return;
+        var keys = Object.keys(dayLog).sort(function (a, b) { return stampDate(b) - stampDate(a); });
+        var today = stampOf(new Date());
+        var tdy = dayLog[today];
+        sub.textContent = tdy ? ('النهارده: ' + tdy.d + ' من ' + tdy.t) : 'لسه محدش علّم النهارده';
+        list.innerHTML = '';
+        if (!keys.length) { list.textContent = 'مفيش أيام متسجلة لسه.'; return; }
+        var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+        var groups = [], gmap = {}, full = 0;
+        keys.forEach(function (k) {
+            var dt = stampDate(k), gk = dt.getFullYear() + '-' + dt.getMonth();
+            if (!gmap[gk]) { gmap[gk] = { label: MON[dt.getMonth()] + ' ' + dt.getFullYear(), days: [], full: 0 }; groups.push(gmap[gk]); }
+            gmap[gk].days.push(k);
+            if (dayLog[k].d === dayLog[k].t) { gmap[gk].full++; full++; }
+        });
+        groups.forEach(function (g, gi) {
+            var wrap = document.createElement('div');
+            wrap.className = 'dh-month';
+            var head = document.createElement('button');
+            head.type = 'button';
+            head.className = 'dh-mhead';
+            head.setAttribute('aria-expanded', gi === 0 ? 'true' : 'false');
+            head.innerHTML = '<span class="dh-mname"></span><span class="dh-mcount"></span><span class="dh-chev" aria-hidden="true">›</span>';
+            head.children[0].textContent = g.label;
+            head.children[1].textContent = g.full + ' يوم كامل من ' + g.days.length;
+            var body = document.createElement('div');
+            body.className = 'dh-mbody';
+            body.hidden = gi !== 0;
+            g.days.forEach(function (k) {
+                var r = dayLog[k], dt = stampDate(k);
+                var row = document.createElement('div');
+                row.className = 'dh-row' + (r.d === r.t ? ' full' : '');
+                row.innerHTML = '<div class="dh-top"><b></b><span></span></div><div class="wird-bar"><span></span></div><p class="dh-items"></p>';
+                row.querySelector('b').textContent = WD_AR[dt.getDay()] + ' ' + dt.getDate() + (k === today ? ' (النهارده)' : '');
+                row.querySelector('.dh-top span').textContent = r.d + ' من ' + r.t;
+                row.querySelector('.wird-bar span').style.width = Math.round(r.d / r.t * 100) + '%';
+                row.querySelector('.dh-items').textContent = r.i && r.i.length ? r.i.join('، ') : 'لسه ولا حاجة';
+                body.appendChild(row);
+            });
+            head.addEventListener('click', function () {
+                var open = body.hidden;
+                body.hidden = !open;
+                head.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+            wrap.appendChild(head);
+            wrap.appendChild(body);
+            list.appendChild(wrap);
+        });
+        var s = document.createElement('p');
+        s.className = 'panel-note';
+        s.textContent = 'الأيام اللي كمّلت فيها كل البنود: ' + full + ' من ' + keys.length + ' يوم متسجل. السجل بدأ من أول ما فعّلنا "يومك مع الله".';
+        list.appendChild(s);
+    }
+
+    try {
+        if ($('dayhist-btn')) {
+            $('dayhist-btn').addEventListener('click', function () {
+                var l = $('dayhist-list'), open = l.hidden;
+                l.hidden = !open;
+                $('dayhist-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) renderDayHist();
+            });
+        }
+    } catch (e) { /* no history */ }
 
     /* ---------- المناسبات الإسلامية ---------- */
     var OCCASIONS = [
@@ -2027,38 +2104,270 @@
         });
     } catch (e) { /* no calendar */ }
 
-    /* ---------- شريط التنقل السفلي ---------- */
+    /* ---------- التبويبات (كل تبويب صفحة لوحده) ---------- */
+    var VIEW_IDS = ['home', 'adhkar', 'quran', 'cal', 'ach', 'more'];
+    var curView = 'home';
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function showView(v, noScroll) {
+        if (VIEW_IDS.indexOf(v) < 0) v = 'home';
+        curView = v;
+        document.documentElement.setAttribute('data-view', v);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (el) {
+            if (el === document.documentElement) return;
+            el.classList.toggle('view-off', el.getAttribute('data-view') !== v);
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'), function (t) {
+            var on = t.getAttribute('data-tab') === v;
+            t.classList.toggle('on', on);
+            if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+        });
+        try { history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v); } catch (e) { /* file */ }
+        if (!noScroll) window.scrollTo(0, 0);
+    }
+
+    function goTo(id) {
+        var el = $(id);
+        if (!el) return;
+        var host = el.closest ? el.closest('[data-view]') : null;
+        if (host && host.getAttribute('data-view') !== curView) showView(host.getAttribute('data-view'), true);
+        el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+
     try {
         var tb = $('tabbar');
-        var tbIO = null;
+        document.documentElement.classList.add('has-tabbar');
         if (tb) {
-            document.documentElement.classList.add('has-tabbar');
-            tb.hidden = false;
-            if ('IntersectionObserver' in window) {
-                var links = Array.prototype.slice.call(tb.querySelectorAll('a'));
-                tbIO = new IntersectionObserver(function (entries) {
-                    entries.forEach(function (en) {
-                        if (!en.isIntersecting) return;
-                        links.forEach(function (a) { a.classList.toggle('on', a.dataset.target === en.target.id); });
-                    });
-                }, { rootMargin: '-35% 0px -55% 0px' });
-                links.forEach(function (a) {
-                    var t = document.getElementById(a.dataset.target);
-                    if (t) tbIO.observe(t);
-                });
-            }
             tb.addEventListener('click', function (e) {
-                var a = e.target.closest ? e.target.closest('a') : null;
-                if (!a) return;
-                e.preventDefault();
-                var t = document.getElementById(a.dataset.target);
-                if (t) {
-                    if (t.hidden) t = document.getElementById('hijri-cal');
-                    t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-                }
+                var t = e.target.closest ? e.target.closest('[data-tab]') : null;
+                if (t) showView(t.getAttribute('data-tab'));
             });
         }
-    } catch (e) { /* tab bar failed */ }
+        var h0 = String(location.hash || '').replace('#', '');
+        showView(VIEW_IDS.indexOf(h0) > -1 ? h0 : 'home', true);
+    } catch (e) { /* tabs failed */ }
+
+    /* ---------- المصحف ---------- */
+    var mf = read('mushaf.v1', null);
+    if (!mf || typeof mf !== 'object') mf = {};
+    if (!mf.page) mf.page = 1;
+    if (!mf.size) mf.size = 26;
+    if (!mf.logged) mf.logged = {};
+    var qLoading = null;
+
+    function loadQuran() {
+        if (window.QURAN) return Promise.resolve(window.QURAN);
+        if (qLoading) return qLoading;
+        qLoading = new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = 'quran.js?v=1';
+            s.onload = function () { resolve(window.QURAN); };
+            s.onerror = function () { qLoading = null; reject(new Error('quran')); };
+            document.head.appendChild(s);
+        });
+        return qLoading;
+    }
+
+    function arNum(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(d); }); }
+    function saveMf() { store('mushaf.v1', mf); }
+
+    function pageStart(Q, p) { return Q.p[p - 1]; }
+
+    function suraOfPage(Q, p) {
+        var st = pageStart(Q, p);
+        return st[0];
+    }
+
+    function juzOfPage(Q, p) {
+        var st = pageStart(Q, p), j = 1, i;
+        for (i = 0; i < Q.j.length; i++) {
+            if (Q.j[i][0] < st[0] || (Q.j[i][0] === st[0] && Q.j[i][1] <= st[1])) j = i + 1;
+        }
+        return j;
+    }
+
+    function pageOfAya(Q, s, a) {
+        var p = 1, i;
+        for (i = 0; i < Q.p.length; i++) {
+            if (Q.p[i][0] < s || (Q.p[i][0] === s && Q.p[i][1] <= a)) p = i + 1; else break;
+        }
+        return p;
+    }
+
+    function renderMushafPage(Q) {
+        var p = Math.min(604, Math.max(1, mf.page));
+        mf.page = p;
+        var st = pageStart(Q, p);
+        var en = p < 604 ? Q.p[p] : [115, 1];
+        var box = $('mf-page');
+        box.innerHTML = '';
+        box.style.fontSize = mf.size + 'px';
+        var s = st[0], a = st[1];
+        var wrap = null;
+        function flow() {
+            if (!wrap) { wrap = document.createElement('p'); wrap.className = 'mf-text'; box.appendChild(wrap); }
+            return wrap;
+        }
+        while (s < 115 && !(s === en[0] && a >= en[1]) && !(s > en[0])) {
+            var ayas = Q.a[s - 1];
+            if (a > ayas.length) { s++; a = 1; continue; }
+            if (a === 1) {
+                wrap = null;
+                var banner = document.createElement('div');
+                banner.className = 'mf-sura-banner';
+                banner.textContent = 'سورة ' + Q.n[s - 1];
+                box.appendChild(banner);
+                if (s !== 1 && s !== 9) {
+                    var bs = document.createElement('div');
+                    bs.className = 'mf-bsm';
+                    bs.textContent = Q.b;
+                    box.appendChild(bs);
+                }
+            }
+            var t = ayas[a - 1];
+            if (a === 1 && s !== 1 && s !== 9) t = t.split(' ').slice(4).join(' ');
+            var span = document.createElement('span');
+            span.className = 'mf-aya';
+            span.textContent = t + ' ';
+            var mark = document.createElement('span');
+            mark.className = 'mf-end';
+            mark.textContent = '﴿' + arNum(a) + '﴾ ';
+            var w = flow();
+            w.appendChild(span);
+            w.appendChild(mark);
+            a++;
+        }
+        var firstS = st[0];
+        $('mf-sura').textContent = 'سورة ' + Q.n[firstS - 1];
+        $('mf-meta').textContent = 'جزء ' + arNum(juzOfPage(Q, p)) + ' · صفحة ' + arNum(p);
+        $('mf-goto').value = p;
+        $('mf-prev').disabled = p <= 1;
+        $('mf-next').disabled = p >= 604;
+        var logged = (mf.logged[stampOf(new Date())] || []).indexOf(p) > -1;
+        var wb = $('mf-wird');
+        wb.textContent = logged ? 'اتسجلت في وردك ✓' : 'سجّلت الصفحة في وردي';
+        wb.classList.toggle('on', logged);
+        $('mf-body').scrollTop = 0;
+        saveMf();
+        renderMfLast();
+    }
+
+    function renderMfLast() {
+        var el = $('mf-last');
+        if (!el) return;
+        if (!window.QURAN) {
+            el.textContent = mf.page > 1 ? ('وقفت عند صفحة ' + mf.page + ' من 604') : 'ابدأ من أول المصحف، أو من فهرس السور.';
+            return;
+        }
+        var Q = window.QURAN;
+        el.textContent = 'وقفت عند صفحة ' + mf.page + ' (سورة ' + Q.n[suraOfPage(Q, mf.page) - 1] + '، جزء ' + juzOfPage(Q, mf.page) + ')';
+    }
+
+    function openMushaf(sheet) {
+        var m = $('mushaf');
+        m.hidden = false;
+        document.documentElement.classList.add('mf-open');
+        $('mf-page').textContent = 'جاري التحميل...';
+        loadQuran().then(function (Q) {
+            renderMushafPage(Q);
+            if (sheet) openSheet();
+        }).catch(function () {
+            $('mf-page').textContent = 'مقدرتش أحمّل المصحف. اتأكد من النت وجرّب تاني.';
+        });
+    }
+
+    function closeMushaf() {
+        $('mushaf').hidden = true;
+        document.documentElement.classList.remove('mf-open');
+        closeSheet();
+        try { renderMfLast(); } catch (e) { /* */ }
+    }
+
+    function goPage(p) {
+        if (!window.QURAN) return;
+        mf.page = Math.min(604, Math.max(1, Number(p) || 1));
+        renderMushafPage(window.QURAN);
+    }
+
+    var sheetTab = 'sura';
+    function openSheet() { $('mf-sheet').hidden = false; renderSheet(); }
+    function closeSheet() { var s = $('mf-sheet'); if (s) s.hidden = true; }
+
+    function renderSheet() {
+        var Q = window.QURAN, list = $('mf-list');
+        if (!Q || !list) return;
+        list.innerHTML = '';
+        Array.prototype.forEach.call(document.querySelectorAll('#mf-tabs .tab'), function (t) {
+            t.classList.toggle('active', t.getAttribute('data-t') === sheetTab);
+        });
+        var n = sheetTab === 'sura' ? 114 : 30, i;
+        for (i = 1; i <= n; i++) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mf-item';
+            var pg = sheetTab === 'sura' ? pageOfAya(Q, i, 1) : pageOfAya(Q, Q.j[i - 1][0], Q.j[i - 1][1]);
+            var label = sheetTab === 'sura' ? Q.n[i - 1] : ('الجزء ' + arNum(i));
+            b.innerHTML = '<span class="mf-no"></span><span class="mf-nm"></span><span class="mf-pgn"></span>';
+            b.children[0].textContent = arNum(i);
+            b.children[1].textContent = sheetTab === 'sura' ? 'سورة ' + label : label;
+            b.children[2].textContent = 'ص ' + arNum(pg);
+            b.setAttribute('data-p', pg);
+            list.appendChild(b);
+        }
+    }
+
+    try {
+        if ($('mushaf')) {
+            $('mushaf-open').addEventListener('click', function () { openMushaf(false); });
+            $('mushaf-index').addEventListener('click', function () { openMushaf(true); });
+            $('mf-close').addEventListener('click', closeMushaf);
+            $('mf-menu').addEventListener('click', openSheet);
+            $('mf-sheet-close').addEventListener('click', closeSheet);
+            $('mf-prev').addEventListener('click', function () { goPage(mf.page - 1); });
+            $('mf-next').addEventListener('click', function () { goPage(mf.page + 1); });
+            $('mf-goto').addEventListener('change', function () { goPage($('mf-goto').value); });
+            $('mf-plus').addEventListener('click', function () { mf.size = Math.min(40, mf.size + 2); if (window.QURAN) renderMushafPage(window.QURAN); });
+            $('mf-minus').addEventListener('click', function () { mf.size = Math.max(18, mf.size - 2); if (window.QURAN) renderMushafPage(window.QURAN); });
+            $('mf-tabs').addEventListener('click', function (e) {
+                var t = e.target.closest ? e.target.closest('[data-t]') : null;
+                if (!t) return;
+                sheetTab = t.getAttribute('data-t');
+                renderSheet();
+            });
+            $('mf-list').addEventListener('click', function (e) {
+                var b = e.target.closest ? e.target.closest('[data-p]') : null;
+                if (!b) return;
+                closeSheet();
+                goPage(b.getAttribute('data-p'));
+            });
+            $('mf-wird').addEventListener('click', function () {
+                var today = stampOf(new Date());
+                var cur = mf.logged[today] || [];
+                var i = cur.indexOf(mf.page);
+                if (i > -1) { cur.splice(i, 1); wirdAdd(-1); } else { cur.push(mf.page); wirdAdd(1); }
+                mf.logged[today] = cur;
+                var ks = Object.keys(mf.logged).sort();
+                while (ks.length > 14) delete mf.logged[ks.shift()];
+                saveMf();
+                if (window.QURAN) renderMushafPage(window.QURAN);
+            });
+            var tx = null;
+            $('mf-body').addEventListener('touchstart', function (e) { tx = e.touches && e.touches[0] ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+            $('mf-body').addEventListener('touchend', function (e) {
+                if (!tx || !e.changedTouches || !e.changedTouches[0]) return;
+                var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
+                tx = null;
+                if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) goPage(mf.page + (dx > 0 ? 1 : -1));
+            }, { passive: true });
+            document.addEventListener('keydown', function (e) {
+                if ($('mushaf').hidden) return;
+                if (e.key === 'Escape') closeMushaf();
+                else if (e.key === 'ArrowLeft') goPage(mf.page + 1);
+                else if (e.key === 'ArrowRight') goPage(mf.page - 1);
+            });
+            renderMfLast();
+        }
+    } catch (e) { /* no mushaf */ }
 
     /* ---------- ظهور ناعم للأقسام ---------- */
     try {
