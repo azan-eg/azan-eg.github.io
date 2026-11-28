@@ -711,7 +711,7 @@
         replayClass($('tasbeeh-tap'), 'tap', 320);
         replayClass($('big-count'), 'pop', 340);
         clickTick(milestone);
-        buzz(milestone ? [15, 45, 15] : 8);
+        buzz(milestone ? [12, 40, 12] : 10);
 
         renderTasbeeh();
 
