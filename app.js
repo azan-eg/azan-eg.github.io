@@ -1305,6 +1305,7 @@
     }
 
     function renderAdhkarAlert() {
+        if (!adhkarAlert) adhkarAlert = { morning: true, evening: true };
         var mBtn = $('adhkar-morning');
         var eBtn = $('adhkar-evening');
         if (mBtn) {
@@ -1331,6 +1332,8 @@
     }
 
     function checkAdhkar(now) {
+        if (!adhkarAlert) adhkarAlert = { morning: true, evening: true };
+        if (!adhkarFired) adhkarFired = { date: '', morning: false, evening: false };
         var t = adhkarTimes();
         if (!t) return;
         var today = stampOf(now);
@@ -1361,6 +1364,7 @@
     var tasbeehDays = read('tasbeeh-days.v1', {}) || {};
 
     function logTasbeeh() {
+        if (!tasbeehDays || typeof tasbeehDays !== 'object') tasbeehDays = read('tasbeeh-days.v1', {}) || {};
         var key = stampOf(new Date());
         tasbeehDays[key] = (tasbeehDays[key] || 0) + 1;
         var keys = Object.keys(tasbeehDays).sort();
@@ -1374,6 +1378,7 @@
     function renderTasbeehDays() {
         var box = $('tasbeeh-days');
         if (!box) return;
+        if (!tasbeehDays || typeof tasbeehDays !== 'object') tasbeehDays = read('tasbeeh-days.v1', {}) || {};
         var days = [];
         var i;
         for (i = 6; i >= 0; i--) {
