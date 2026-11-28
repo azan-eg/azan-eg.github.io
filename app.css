@@ -1896,3 +1896,7 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .ls-num { min-width: 30px; color: var(--ink-2); font-size: 13px; }
 .ls-name { flex: 1; }
 .ls-size { font-size: 12px; color: var(--ink-2); }
+
+.pushbar { margin: 10px 0 0; text-align: center; }
+.pushbar-btn { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--accent); background: transparent; color: var(--brand-ink); cursor: pointer; }
+.pushbar-btn:active { background: var(--soft); }
