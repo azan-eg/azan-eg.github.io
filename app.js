@@ -665,11 +665,11 @@
     if (!tasbeeh.counts || typeof tasbeeh.counts !== 'object') tasbeeh.counts = {};
 
     function progressText(count) {
-        if (count === 0) return 'الهدف: ٣٣';
-        if (count < 33) return 'الهدف: ٣٣ — باقي ' + (33 - count);
-        if (count === 33) return 'تمّ الهدف ٣٣ — ربنا يتقبل';
-        if (count < 99) return 'بعد الـ٣٣ — باقي ' + (99 - count) + ' للـ٩٩';
-        if (count === 99) return 'تمّ الـ٩٩ — ربنا يتقبل';
+        if (count === 0) return 'الهدف: 33';
+        if (count < 33) return 'الهدف: 33 — باقي ' + (33 - count);
+        if (count === 33) return 'تمّ الهدف 33 — ربنا يتقبل';
+        if (count < 99) return 'بعد الـ33 — باقي ' + (99 - count) + ' للـ99';
+        if (count === 99) return 'تمّ الـ99 — ربنا يتقبل';
         return 'المجموع في الجلسة: ' + count;
     }
 
