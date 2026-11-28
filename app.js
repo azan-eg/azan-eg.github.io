@@ -351,6 +351,7 @@
         renderFriday();
         renderPlog();
         renderOccasions();
+        renderAch();
         renderAdhkarAlert();
     }
 
@@ -1414,6 +1415,7 @@
         }
         store('tasbeeh-days.v1', tasbeehDays);
         renderTasbeehDays();
+        try { renderAch(); } catch (e) { /* later */ }
     }
 
     function renderTasbeehDays() {
@@ -1658,6 +1660,7 @@
                 plog[today] = cur;
                 store('plog.v1', plog);
                 renderPlog();
+                renderAch();
             });
             row.appendChild(b);
         });
@@ -1680,6 +1683,50 @@
             if (plogDone(stampOf(dd)) === 5) streak++; else break;
         }
         $('plog-streak').textContent = streak > 1 ? ('بقالك ' + streak + ' أيام متتالية بالخمس') : (streak === 1 ? 'يوم كامل بالخمس، كمّل' : 'ابدأ سلسلة أيام بالخمس صلوات');
+    }
+
+
+    /* ---------- إنجازاتك ---------- */
+    function stampDate(s) { var p = s.split('-'); return new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0])); }
+
+    function renderAch() {
+        var el = $('ach-streak');
+        if (!el || typeof plog === 'undefined' || !plog) return;
+        var now = new Date();
+        var today = stampOf(now);
+        var s = plogDone(today) === 5 ? 0 : 1, streak = 0;
+        for (; s < 400; s++) {
+            if (plogDone(stampOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - s))) === 5) streak++; else break;
+        }
+        var full = Object.keys(plog).filter(function (k) { return plogDone(k) === 5; })
+            .map(function (k) { return stampDate(k).getTime(); }).sort(function (a, b) { return a - b; });
+        var best = 0, run = 0;
+        full.forEach(function (t, i) {
+            run = (i > 0 && Math.round((t - full[i - 1]) / 86400000) === 1) ? run + 1 : 1;
+            if (run > best) best = run;
+        });
+        var week = 0, i;
+        for (i = 0; i < 7; i++) week += plogDone(stampOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+        var total = 0;
+        Object.keys(plog).forEach(function (k) { total += plogDone(k); });
+        var td = read('tasbeeh-days.v1', {}) || {}, tt = 0;
+        Object.keys(td).forEach(function (k) { tt += Number(td[k]) || 0; });
+        $('ach-streak').textContent = streak;
+        $('ach-best').textContent = best;
+        $('ach-week').textContent = week;
+        $('ach-total').textContent = total;
+        $('ach-tas-today').textContent = td[today] || 0;
+        $('ach-tas-total').textContent = tt;
+        var w = read('wird.v1', null);
+        var card = $('ach-wird-card');
+        if (card) {
+            if (w && w.days) {
+                var wk = 0;
+                for (i = 0; i < 7; i++) wk += Number(w.days[stampOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i))]) || 0;
+                $('ach-wird').textContent = wk;
+                card.hidden = false;
+            } else card.hidden = true;
+        }
     }
 
     /* ---------- المناسبات الإسلامية ---------- */
@@ -1744,22 +1791,14 @@
         });
     } catch (e) { /* no calendar */ }
 
-    /* ---------- شريط التنقل السفلي (اختياري) ---------- */
+    /* ---------- شريط التنقل السفلي ---------- */
     try {
         var tb = $('tabbar');
-        var tbBtn = $('tabbar-toggle');
-        var tbOn = false;
-        try { tbOn = localStorage.getItem('tabbar.v1') === '1'; } catch (e) { /* private */ }
         var tbIO = null;
-        function setTabbar(on) {
-            tbOn = on;
-            document.documentElement.classList.toggle('has-tabbar', on);
-            tb.hidden = !on;
-            tbBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-            tbBtn.textContent = on ? '☰ شريط التنقل: شغال' : '☰ شريط التنقل';
-            try { localStorage.setItem('tabbar.v1', on ? '1' : '0'); } catch (e) { /* private */ }
-            if (tbIO) { tbIO.disconnect(); tbIO = null; }
-            if (on && 'IntersectionObserver' in window) {
+        if (tb) {
+            document.documentElement.classList.add('has-tabbar');
+            tb.hidden = false;
+            if ('IntersectionObserver' in window) {
                 var links = Array.prototype.slice.call(tb.querySelectorAll('a'));
                 tbIO = new IntersectionObserver(function (entries) {
                     entries.forEach(function (en) {
@@ -1772,9 +1811,6 @@
                     if (t) tbIO.observe(t);
                 });
             }
-        }
-        if (tb && tbBtn) {
-            tbBtn.addEventListener('click', function () { setTabbar(!tbOn); });
             tb.addEventListener('click', function (e) {
                 var a = e.target.closest ? e.target.closest('a') : null;
                 if (!a) return;
@@ -1785,9 +1821,8 @@
                     t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
                 }
             });
-            setTabbar(tbOn);
         }
-    } catch (e) { /* tab bar is optional */ }
+    } catch (e) { /* tab bar failed */ }
 
     /* ---------- ظهور ناعم للأقسام ---------- */
     try {
