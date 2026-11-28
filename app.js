@@ -763,11 +763,6 @@
         counts: read('tasbeeh-counts.v1', {})
     };
     var tasbeehMuted = read('tasbeeh-mute.v1', false) === true;
-    var tasbeehTotal = read('tasbeeh-total.v1', null);
-    if (typeof tasbeehTotal !== 'number') {
-        tasbeehTotal = 0;
-        Object.keys(tasbeeh.counts).forEach(function (k) { tasbeehTotal += tasbeeh.counts[k] || 0; });
-    }
 
     function clickTick(strong) {
         if (tasbeehMuted) return;
@@ -818,19 +813,16 @@
         if (count < 33) return 'الهدف: 33 — باقي ' + (33 - count);
         if (count === 33) return 'تمّ الهدف 33 — ربنا يتقبل';
         if (count < 99) return 'بعد الـ33 — باقي ' + (99 - count) + ' للـ99';
-        if (count === 99) return 'تمّ الـ99 — ربنا يتقبل';
-        return 'المجموع في الجلسة: ' + count;
+        return 'تمّ الـ99 — ربنا يتقبل';
     }
 
     function renderTasbeeh() {
         var phrase = PHRASES[tasbeeh.phrase];
         var count = tasbeeh.counts[phrase] || 0;
-        var total = tasbeehTotal;
 
         $('big-phrase').textContent = phrase;
         $('big-count').textContent = String(count);
         $('tasbeeh-progress').textContent = progressText(count);
-        $('tasbeeh-total').textContent = 'المجموع الكلي: ' + total;
         $('tasbeeh-tap').setAttribute('aria-label', 'سجل ' + phrase);
 
         Array.prototype.forEach.call(document.querySelectorAll('#phrases button'), function (btn, i) {
@@ -876,13 +868,19 @@
         }
 
         var phrase = PHRASES[tasbeeh.phrase];
-        var next = (tasbeeh.counts[phrase] || 0) + 1;
+        var current = tasbeeh.counts[phrase] || 0;
+
+        // كل ذكر بيقف عند 33، فمفيش ذكر بيعدي الهدف
+        if (current >= 33) {
+            advanceCycle();
+            return;
+        }
+
+        var next = current + 1;
         var milestone = (next === 33);
 
         tasbeeh.counts[phrase] = next;
-        tasbeehTotal += 1;
         store('tasbeeh-counts.v1', tasbeeh.counts);
-        store('tasbeeh-total.v1', tasbeehTotal);
 
         replayClass($('tasbeeh-tap'), 'tap', 320);
         replayClass($('big-count'), 'pop', 340);
