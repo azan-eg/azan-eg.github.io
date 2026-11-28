@@ -1418,3 +1418,55 @@ html.js-reveal .block.is-in {
     line-height: 1.9;
     color: var(--ink);
 }
+
+/* ---------- تنبيهات الأذكار ---------- */
+.adhkar-alert {
+    margin-bottom: 14px;
+}
+
+/* ---------- سجل التسبيح ---------- */
+.tasbeeh-days {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--panel-line);
+}
+
+.day-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.day-name {
+    font-size: 12px;
+    color: var(--ink-2);
+    min-width: 52px;
+}
+
+.day-bar {
+    flex: 1;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--soft);
+    overflow: hidden;
+    display: block;
+}
+
+.day-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent);
+    transition: width .4s ease;
+}
+
+.day-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    min-width: 30px;
+    text-align: left;
+}
