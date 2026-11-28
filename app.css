@@ -1110,22 +1110,22 @@ html[data-theme="navy"] .status.warn {
 /* tasbeeh feedback */
 
 .big-btn.tap {
-    animation: tasbeehTap 0.28s ease;
+    animation: tasbeehTap 0.22s ease;
 }
 
 @keyframes tasbeehTap {
     0% { transform: scale(1); }
-    38% { transform: scale(0.955); }
+    35% { transform: scale(0.985); }
     100% { transform: scale(1); }
 }
 
 .big-count.pop {
-    animation: tasbeehPop 0.3s ease;
+    animation: tasbeehPop 0.26s ease;
 }
 
 @keyframes tasbeehPop {
     0% { transform: scale(1); }
-    35% { transform: scale(1.2); }
+    32% { transform: scale(1.06); }
     100% { transform: scale(1); }
 }
 
@@ -1135,12 +1135,12 @@ html[data-theme="navy"] .status.warn {
 
 @keyframes tasbeehGlow {
     0% { box-shadow: 0 10px 24px var(--shadow); }
-    25% { box-shadow: 0 0 0 12px var(--on-brand-soft), 0 10px 30px var(--shadow); }
+    30% { box-shadow: 0 0 0 5px var(--on-brand-soft), 0 10px 26px var(--shadow); }
     100% { box-shadow: 0 10px 24px var(--shadow); }
 }
 
 .big-count.milestone {
-    text-shadow: 0 0 18px var(--on-brand-soft), 0 0 6px var(--accent);
+    text-shadow: 0 0 10px var(--on-brand-soft);
 }
 
 .tasbeeh-meta .progress.milestone {
