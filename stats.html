@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e1424">
+<title>إحصاءات أذان</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e1424;color:#e9e4d4;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:720px;margin-inline:auto}
+h1{font-size:1.35rem;color:#e0b95a;margin:6px 0 2px}
+.sub{color:#9aa3b8;font-size:.85rem;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.card{background:#172038;border:1px solid #26314f;border-radius:14px;padding:12px;text-align:center}
+.card b{display:block;font-size:1.5rem;color:#e0b95a}
+.card span{font-size:.78rem;color:#9aa3b8}
+.years{display:flex;gap:8px;margin-bottom:12px}
+.years button{background:#172038;color:#e9e4d4;border:1px solid #26314f;border-radius:10px;padding:6px 14px;font:inherit}
+.years button.on{background:#e0b95a;color:#0e1424;font-weight:700}
+.month{background:#172038;border:1px solid #26314f;border-radius:14px;margin-bottom:10px;overflow:hidden}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;gap:8px}
+.mh .n{font-weight:700}
+.mh .t{color:#9aa3b8;font-size:.85rem}
+.mh .t b{color:#e0b95a}
+.bar{height:5px;background:#26314f}
+.bar i{display:block;height:100%;background:#e0b95a}
+table{width:100%;border-collapse:collapse;font-size:.9rem;display:none}
+.month.open table{display:table}
+td,th{padding:7px 14px;text-align:right;border-top:1px solid #26314f}
+th{color:#9aa3b8;font-weight:500;font-size:.78rem}
+td.z{color:#5d6784}
+h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
+.c{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #26314f}
+.note{color:#9aa3b8;font-size:.78rem;margin-top:18px;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>📊 إحصاءات أذان</h1>
+<div class="sub" id="upd">جاري التحميل…</div>
+<div class="cards">
+ <div class="card"><b id="tv">–</b><span>زيارات (الكل)</span></div>
+ <div class="card"><b id="tp">–</b><span>مشاهدات (الكل)</span></div>
+ <div class="card"><b id="td">–</b><span>أيام مسجلة</span></div>
+</div>
+<div class="years" id="years"></div>
+<div id="months"></div>
+<h2>الدول</h2>
+<div id="countries"></div>
+<div class="note">الأرقام من Cloudflare وبتتسجل أوتوماتيك كل يوم الصبح. اليوم بيتحسب بتوقيت UTC. الأرقام أقل من الحقيقي بـ10 لـ20% بسبب مانعات الإعلانات، ومستخدمي التطبيق بيتعدوا لما يكون في نت. السجل بدأ من <span id="st"></span>.</div>
+<script>
+var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var AR=function(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})};
+fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(function(D){
+ var days=D.days||{},keys=Object.keys(days).sort(),tv=0,tp=0,cc={};
+ keys.forEach(function(k){var d=days[k];tv+=d.v;tp+=d.pv;for(var c in d.c)cc[c]=(cc[c]||0)+d.c[c]});
+ document.getElementById("tv").textContent=AR(tv);
+ document.getElementById("tp").textContent=AR(tp);
+ document.getElementById("td").textContent=AR(keys.length);
+ document.getElementById("st").textContent=D.start||keys[0]||"";
+ var u=D.updated?new Date(D.updated):null;
+ document.getElementById("upd").textContent=u?"آخر تحديث: "+u.toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"";
+ var yrs=[];keys.forEach(function(k){var y=k.slice(0,4);if(yrs.indexOf(y)<0)yrs.push(y)});
+ if(!yrs.length)yrs=[String(new Date().getFullYear())];
+ var cur=yrs[yrs.length-1];
+ function draw(){
+  var yb=document.getElementById("years");yb.innerHTML="";
+  yrs.forEach(function(y){var b=document.createElement("button");b.textContent=AR(y);if(y==cur)b.className="on";b.onclick=function(){cur=y;draw()};yb.appendChild(b)});
+  var box=document.getElementById("months");box.innerHTML="";
+  var mon={};keys.filter(function(k){return k.slice(0,4)==cur}).forEach(function(k){var m=k.slice(5,7);(mon[m]=mon[m]||[]).push(k)});
+  var ms=Object.keys(mon).sort().reverse();
+  var mx=1;ms.forEach(function(m){var s=0;mon[m].forEach(function(k){s+=days[k].v});mx=Math.max(mx,s)});
+  if(!ms.length)box.innerHTML='<div class="sub">مفيش بيانات للسنة دي لسه.</div>';
+  ms.forEach(function(m,i){
+   var v=0,p=0;mon[m].forEach(function(k){v+=days[k].v;p+=days[k].pv});
+   var el=document.createElement("div");el.className="month"+(i==0?" open":"");
+   var rows=mon[m].slice().reverse().map(function(k){var d=days[k];return "<tr><td>"+AR(k.slice(8))+" "+MN[+m-1]+"</td><td"+(d.v?"":' class="z"')+">"+AR(d.v)+"</td><td"+(d.pv?"":' class="z"')+">"+AR(d.pv)+"</td></tr>"}).join("");
+   el.innerHTML='<div class="mh"><span class="n">'+MN[+m-1]+" "+AR(cur)+'</span><span class="t"><b>'+AR(v)+"</b> زيارة · <b>"+AR(p)+"</b> مشاهدة</span></div><div class=\"bar\"><i style=\"width:"+Math.round(v/mx*100)+'%"></i></div><table><tr><th>اليوم</th><th>زيارات</th><th>مشاهدات</th></tr>'+rows+"</table>";
+   el.firstChild.onclick=function(){el.classList.toggle("open")};
+   box.appendChild(el);
+  });
+ }
+ draw();
+ var cs=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]}),cb=document.getElementById("countries");
+ var names;try{names=new Intl.DisplayNames(["ar"],{type:"region"})}catch(e){}
+ cb.innerHTML=cs.length?cs.slice(0,15).map(function(c){var n=c;try{n=names.of(c)}catch(e){}return '<div class="c"><span>'+n+"</span><b>"+AR(cc[c])+"</b></div>"}).join(""):'<div class="sub">لسه مفيش.</div>';
+}).catch(function(){document.getElementById("upd").textContent="مقدرتش أحمّل الأرقام."});
+</script>
+</body>
+</html>
