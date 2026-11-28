@@ -535,6 +535,47 @@ html[data-theme="dark"] .status.warn {
     border: 2px solid var(--accent);
 }
 
+.align {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.align-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--chip-ink);
+    opacity: 0.45;
+    flex: 0 0 auto;
+    transition: background 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+.align.on {
+    color: #7fe0bb;
+    border-color: #2fae7d;
+    box-shadow: 0 0 0 3px rgba(47, 174, 125, 0.16);
+}
+
+.align.on .align-dot {
+    background: #2fae7d;
+    opacity: 1;
+    box-shadow: 0 0 10px rgba(47, 174, 125, 0.9);
+}
+
+.compass.aligned {
+    border-color: #2fae7d;
+    box-shadow: 0 0 0 4px rgba(47, 174, 125, 0.18), inset 0 2px 12px var(--shadow);
+}
+
 .qibla-value {
     margin: 0;
     font-size: 20px;
