@@ -1819,6 +1819,11 @@ html.mf-open, html.mf-open body { overflow: hidden; }
 .dh-mbody { padding: 0 14px 6px; }
 .dh-mbody[hidden] { display: none; }
 
-.qshort-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; font: inherit; cursor: pointer; color: var(--ink); background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 16px; }
+.qshort-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; font: inherit; cursor: pointer; text-align: right; color: var(--ink); background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 16px; }
+.qshort-dial { position: relative; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--brand-2); display: flex; align-items: center; justify-content: center; }
+.qshort-n { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font-size: 9px; line-height: 1; color: var(--ink-2); }
+.qshort-arrow { font-size: 20px; line-height: 1; color: var(--brand-ink); display: inline-block; direction: ltr; }
+.qshort-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .qshort-t { font-weight: 700; font-size: 16px; color: var(--brand-ink); }
-.qshort-s { font-size: 13px; color: var(--ink-2); }
+.qshort-s { font-size: 13.5px; color: var(--ink-2); }
+.qshort-go { font-size: 13px; color: var(--brand-ink); font-weight: 600; }
