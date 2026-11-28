@@ -1,10 +1,10 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v71';
+var CACHE = 'prayer-v72';
 var SHELL = [
     './',
     'index.html',
     'app.css?v=40',
-    'app.js?v=50',
+    'app.js?v=51',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',
@@ -84,6 +84,78 @@ self.addEventListener('fetch', function (event) {
                     caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
                 }
                 return res;
+            });
+        })
+    );
+});
+
+
+/* إشعار الأذان من السيرفر (push فاضي): الاسم بيتحدد من المواقيت المخزنة في الجهاز */
+var AR = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
+function pushIdb() {
+    return new Promise(function (res) {
+        try {
+            var rq = indexedDB.open('azan', 1);
+            rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
+            rq.onsuccess = function () {
+                try {
+                    var g = rq.result.transaction('kv', 'readonly').objectStore('kv').get('times');
+                    g.onsuccess = function () { res(g.result || null); };
+                    g.onerror = function () { res(null); };
+                } catch (e) { res(null); }
+            };
+            rq.onerror = function () { res(null); };
+        } catch (e) { res(null); }
+    });
+}
+function cairoParts() {
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return { stamp: p.day + '-' + p.month + '-' + p.year, min: Number(p.hour) * 60 + Number(p.minute) };
+}
+function nearest(day) {
+    if (!day) return null;
+    var c = cairoParts(), best = null, bd = 1e9;
+    Object.keys(AR).forEach(function (k) {
+        if (!day[k]) return;
+        var t = String(day[k]).split(':'), d = Math.abs(Number(t[0]) * 60 + Number(t[1]) - c.min);
+        if (d < bd) { bd = d; best = k; }
+    });
+    return bd <= 4 ? best : null;
+}
+function prayerNow() {
+    return pushIdb().then(function (data) {
+        if (!data) return null;
+        var c = cairoParts(), k = nearest(data.days && data.days[c.stamp]);
+        if (k) return k;
+        if (!data.lat) return null;
+        var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 2500);
+        return fetch('https://api.aladhan.com/v1/timings/' + c.stamp + '?latitude=' + data.lat + '&longitude=' + data.lng + '&method=5', { signal: ctl.signal })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { clearTimeout(to); return nearest(j.data.timings && {
+                Fajr: String(j.data.timings.Fajr).slice(0, 5), Dhuhr: String(j.data.timings.Dhuhr).slice(0, 5), Asr: String(j.data.timings.Asr).slice(0, 5),
+                Maghrib: String(j.data.timings.Maghrib).slice(0, 5), Isha: String(j.data.timings.Isha).slice(0, 5) }); })
+            .catch(function () { clearTimeout(to); return null; });
+    }).catch(function () { return null; });
+}
+self.addEventListener('push', function (event) {
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].visibilityState === 'visible' && list[i].focused) return null; /* الصفحة مفتوحة قدامك وبتنبّه لوحدها */
+            }
+            return prayerNow().then(function (k) {
+                return self.registration.showNotification(k ? 'حان الآن موعد أذان ' + AR[k] : 'حان الآن موعد الأذان', {
+                    body: 'تقبل الله ورزقكم الفردوس الأعلى',
+                    icon: 'icons/icon-192-v3.png',
+                    badge: 'icons/icon-192-v3.png',
+                    tag: 'adhan-' + (k || 'x'),
+                    lang: 'ar',
+                    dir: 'rtl',
+                    renotify: true,
+                    requireInteraction: false
+                });
             });
         })
     );
