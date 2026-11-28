@@ -25,7 +25,7 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=16" />
+<link rel="stylesheet" href="app.css?v=18" />
 </head>
 <body>
 <main class="page">
@@ -38,6 +38,7 @@
         <button type="button" class="theme-dot" data-theme="navy" aria-label="الكحلي" aria-pressed="false"></button>
         <button type="button" class="theme-dot" data-theme="paper" aria-label="الفاتح" aria-pressed="false"></button>
       </div>
+      <button type="button" class="tabbar-toggle" id="tabbar-toggle" aria-pressed="false" aria-label="شريط التنقل السفلي">☰ شريط التنقل</button>
     </div>
 
     <h1>مواقيت الصلاة في مصر</h1>
@@ -57,9 +58,19 @@
 
   <p class="status" id="status" role="status"></p>
 
+  <div class="skeleton" id="skeleton" aria-hidden="true">
+    <span class="sk sk-next"></span>
+    <div class="sk-grid"><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div>
+  </div>
+
   <section class="block" id="prayers" hidden>
     <div class="next">
       <span class="next-label" id="next-label"></span>
+      <span class="next-kicker">الصلاة الجاية</span>
+      <span class="next-name" id="next-name"></span>
+      <span class="next-at" id="next-at"></span>
+      <span class="next-count" id="next-count" dir="ltr" aria-hidden="true"></span>
+      <span class="next-left">الوقت المتبقي</span>
       <span class="next-value" id="next-value"></span>
     </div>
     <div class="grid" id="grid"></div>
@@ -74,6 +85,7 @@
         <span class="cal-title" id="cal-title"></span>
         <button type="button" class="cal-nav" id="cal-next" aria-label="الشهر التالي">&#8250;</button>
       </div>
+      <button type="button" class="cal-today" id="cal-today">رجوع لشهر النهارده</button>
       <div class="cal-week" aria-hidden="true"><span>س</span><span>ح</span><span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span></div>
       <div class="cal-grid" id="cal-grid"></div>
       <p class="panel-note" id="cal-note">التقويم من أم القرى عن طريق Aladhan، وبداية الشهر بتتأكد بالرؤية.</p>
@@ -95,6 +107,7 @@
   <section class="block" id="friday" hidden>
     <h2 class="section-title">الجمعة</h2>
     <div class="panel">
+      <p class="friday-time" id="friday-time"></p>
       <p class="panel-text">النهاردة الجمعة، يوم فيه خير كتير. دي حاجات بسيطة تقدر تعملها:</p>
       <ul class="friday-list">
         <li>اغتسل وتطيّب، ولبس أحسن هدومك.</li>
@@ -107,7 +120,7 @@
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" id="qibla">
     <h2 class="section-title">اتجاه القبلة</h2>
     <div class="panel qibla-panel">
       <div class="compass" id="compass">
@@ -129,14 +142,14 @@
       </div>
       <p class="qibla-value"><span id="qibla-deg">—</span> <span class="qibla-side" id="qibla-side"></span></p>
       <div class="align" id="align" aria-live="polite"><span class="align-dot"></span><span id="align-text">شغّل البوصلة عشان تعرف انت في اتجاه القبلة ولا لأ</span></div>
-      <p class="panel-note" id="qibla-note">السهم بيشاور على الكعبة من المكان اللي انت فيه. لو موبايلك فيه بوصلة، دوس «شغّل البوصلة» ولف الموبايل لحد ما السهم والكعبة يبقوا قدامك.</p>
+      <p class="panel-note" id="qibla-note">الخطوات: 1) دوس «شغّل البوصلة». 2) امسك الموبايل مفرود. 3) لف لحد ما السهم والكعبة يبقوا قدامك، وتشوف "انت في اتجاه القبلة".</p>
       <div class="panel-actions">
         <button type="button" class="btn" id="compass-btn" hidden>شغّل البوصلة</button>
       </div>
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" id="alerts">
     <h2 class="section-title">تنبيه وقت الصلاة</h2>
     <div class="panel">
       <div class="panel-head">
@@ -155,19 +168,7 @@
     </div>
   </section>
 
-  <section class="block">
-    <h2 class="section-title">زي تطبيق على الموبايل</h2>
-    <div class="panel">
-      <p class="panel-text" id="install-installed" hidden>الصفحة دي متثبتة على الشاشة الرئيسية. افتحها من الأيقونة في أي وقت.</p>
-      <div class="tabs" id="install-tabs">
-        <button type="button" class="tab" data-platform="ios">ايفون</button>
-        <button type="button" class="tab" data-platform="android">اندرويد</button>
-      </div>
-      <ol class="steps" id="install-steps-list"></ol>
-    </div>
-  </section>
-
-  <section class="block">
+  <section class="block" id="tasbeeh-sec">
     <h2 class="section-title">عداد التسبيح</h2>
     <div class="tasbeeh">
       <div class="phrases" id="phrases"></div>
@@ -185,7 +186,7 @@
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" id="adhkar-sec">
     <h2 class="section-title">أذكار الصباح والمساء</h2>
     <div class="panel adhkar-alert">
       <div class="switch-row">
@@ -217,6 +218,23 @@
 
   <footer class="closing">المواقيت من Aladhan API. الشروق معروض للعلم بس، ومش محسوب ضمن الصلوات.</footer>
 
+  <section class="install" id="install">
+    <p class="panel-text install-done" id="install-installed" hidden>الصفحة دي متثبتة على الشاشة الرئيسية. افتحها من الأيقونة في أي وقت.</p>
+    <div id="install-main">
+      <button type="button" class="install-btn" id="install-btn" aria-expanded="false" aria-controls="install-more">
+        <span class="install-btn-title">ثبّت الموقع على الشاشة الرئيسية</span>
+        <span class="install-btn-sub">يفتح زي أي تطبيق، من غير متجر</span>
+      </button>
+      <div class="install-more" id="install-more" hidden>
+        <div class="tabs" id="install-tabs">
+          <button type="button" class="tab" data-platform="ios">ايفون</button>
+          <button type="button" class="tab" data-platform="android">اندرويد</button>
+        </div>
+        <ol class="steps" id="install-steps-list"></ol>
+      </div>
+    </div>
+  </section>
+
   <div class="getapp">
     <a class="getapp-btn" id="getapp-link" href="https://github.com/azan-eg/azan-eg.github.io/releases/latest/download/azan.apk" rel="noopener">
       <svg class="getapp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -234,6 +252,14 @@
   </div>
 </main>
 
+<nav class="tabbar" id="tabbar" aria-label="التنقل" hidden>
+  <a href="#prayers" data-target="prayers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span>الصلاة</span></a>
+  <a href="#adhkar-sec" data-target="adhkar-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5c3-1 5 0 7 1.5 2-1.5 4-2.5 7-1.5v12c-3-1-5 0-7 1.5-2-1.5-4-2.5-7-1.5z"/><path d="M12 7v12"/></svg><span>الأذكار</span></a>
+  <a href="#qibla" data-target="qibla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>القبلة</span></a>
+  <a href="#hijri-cal" data-target="hijri-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>التقويم</span></a>
+  <a href="#alerts" data-target="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/></svg><span>المزيد</span></a>
+</nav>
+
 <dialog id="adhan-dialog" class="adhan-dialog" aria-label="تنبيه وقت الصلاة">
   <div class="adhan-body">
     <span class="adhan-kicker" id="adhan-kicker">حان الآن وقت صلاة</span>
@@ -246,7 +272,7 @@
 <audio id="adhan-audio" src="audio/adhan.mp3?v=4" preload="none"></audio>
 
 <script src="data.js?v=3"></script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=26"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "195eeda8e90249619caa609f4f99bacb"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
