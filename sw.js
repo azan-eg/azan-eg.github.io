@@ -1,10 +1,10 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v24';
+var CACHE = 'prayer-v25';
 var SHELL = [
     './',
     'index.html',
-    'app.css?v=8',
-    'app.js?v=15',
+    'app.css?v=9',
+    'app.js?v=17',
     'data.js?v=3',
     'manifest.webmanifest',
     'icons/icon-192-v3.png',
@@ -12,7 +12,11 @@ var SHELL = [
     'icons/apple-touch-icon-v3.png',
     'icons/favicon-32-v3.png',
     'icons/favicon-96-v3.png',
-    'audio/adhan.mp3?v=3'
+    'audio/adhan.mp3?v=4',
+    'fonts/cairo-arabic.woff2',
+    'fonts/cairo-latin.woff2',
+    'fonts/amiri-arabic.woff2',
+    'fonts/amiri-latin.woff2'
 ];
 
 self.addEventListener('install', function (event) {
