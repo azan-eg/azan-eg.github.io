@@ -2167,7 +2167,7 @@
         var lb = $('duha-log');
         lb.setAttribute('aria-pressed', done ? 'true' : 'false');
         lb.classList.toggle('on', done);
-        lb.textContent = done ? 'اتعلّمت ✓ (دوس تشيلها)' : 'علّمت الضحى النهارده';
+        lb.textContent = done ? 'صليت الضحى ✓ (دوس تشيلها)' : 'صليت الضحى النهارده';
         $('qiyam-time').textContent = 'آخر ثلث الليل: من ' + timeFmt.format(n.start) + ' لحد الفجر ' + timeFmt.format(n.end);
         $('qiyam-badge').hidden = !(now >= n.start && now < n.end);
         var sw = $('qiyam-switch');
