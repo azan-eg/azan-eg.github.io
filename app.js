@@ -212,7 +212,7 @@
     }
 
     var state = {
-        cityName: read('city.v1', 'المنزلة'),
+        cityName: read('city.v1', 'الجيزة'),
         today: null,
         tomorrow: null,
         alertOn: (function () { var v = read('alert.v1', null); return v === null ? true : v === true; })(),
@@ -222,7 +222,7 @@
         now: new Date()
     };
 
-    var city = CITIES.filter(function (c) { return c.name === state.cityName; })[0] || CITIES[0];
+    var city = CITIES.filter(function (c) { return c.name === state.cityName; })[0] || CITIES.filter(function (c) { return c.name === 'الجيزة'; })[0] || CITIES[0];
     var prevTick = Date.now();
     var audioCtx = null;
     var deferredPrompt = null;
@@ -1391,11 +1391,12 @@
 
     /* ---------- themes ---------- */
 
-    var THEME_COLORS = { dark: '#0b1512', gold: '#070604', navy: '#0f1724', paper: '#f2ebdd' };
+    var THEME_COLORS = { dark: '#0b1512', gold: '#070604', navy: '#0f1724', rose: '#0a0608' };
     var themeBtns = Array.prototype.slice.call(document.querySelectorAll('#themes .theme-dot'));
 
     function applyTheme(name, save) {
-        if (['gold', 'navy', 'paper'].indexOf(name) === -1) name = 'dark';
+        if (name === 'paper') name = 'rose';
+        if (['gold', 'navy', 'rose'].indexOf(name) === -1) name = 'dark';
         document.documentElement.setAttribute('data-theme', name);
         var meta = $('theme-color');
         if (meta) meta.setAttribute('content', THEME_COLORS[name]);
