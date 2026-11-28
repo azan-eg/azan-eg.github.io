@@ -1,10 +1,10 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v88';
+var CACHE = 'prayer-v90';
 var SHELL = [
     './',
     'index.html',
     'app.css?v=50',
-    'app.js?v=67',
+    'app.js?v=69',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',
@@ -60,7 +60,11 @@ self.addEventListener('fetch', function (event) {
     }
 
     if (url.origin !== self.location.origin) return;
-    if (/stats(\.json|\.html)$/.test(url.pathname)) return;
+    if (/(stats(\.json|\.html)|versions\.json)$/.test(url.pathname)) return;
+    // Only precached or versioned files go in the cache. Cache-busting probes pass through, so the cache cannot grow without limit.
+    var rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+    var known = url.search.indexOf('v=') > -1 || rel === '' || SHELL.some(function (p) { return p.split('?')[0] === rel; });
+    if (req.mode !== 'navigate' && !known) return;
 
     // Page loads: network first so updates land, offline falls back to the shell.
     if (req.mode === 'navigate') {
