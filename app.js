@@ -346,6 +346,7 @@
         initCalendar();
         initRamadan();
         renderFriday();
+        renderAdhkarAlert();
     }
 
     function tick() {
