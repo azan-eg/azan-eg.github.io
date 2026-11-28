@@ -209,7 +209,7 @@
             if (!raw) return null;
             var o = JSON.parse(raw);
             if (!o || !o.timings) return null;
-            return { timings: o.timings, hijri: o.hijri || '' };
+            return { timings: o.timings, hijri: o.hijri || '', hp: o.hp || null };
         } catch (e) {
             return null;
         }
@@ -237,7 +237,8 @@
                 var h = json.data.date.hijri;
                 resolve({
                     timings: json.data.timings,
-                    hijri: h.weekday.ar + ' ' + h.day + ' ' + h.month.ar + ' ' + h.year + ' هـ'
+                    hijri: h.weekday.ar + ' ' + h.day + ' ' + h.month.ar + ' ' + h.year + ' هـ',
+                    hp: { d: Number(h.day), m: Number(h.month.number), y: Number(h.year) }
                 });
             }).catch(function (err) {
                 if (settled) return;
@@ -342,6 +343,9 @@
             grid.appendChild(card);
         });
         tick();
+        initCalendar();
+        initRamadan();
+        renderFriday();
     }
 
     function tick() {
@@ -364,6 +368,7 @@
         });
 
         checkAlert(now);
+        renderRamadan();
     }
 
     /* ---------- sound ---------- */
@@ -1261,6 +1266,184 @@
         if (stampOf(now) !== stampOf(state.now)) load();
         tick();
     }, 1000);
+
+
+    /* ---------- التقويم الهجري ---------- */
+    var HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
+        'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+    var hijriMonths = read('hijriMonths.v1', {}) || {};
+    var cal = { y: null, m: null, days: null };
+    var ramadanStart = null;
+
+    function hijriToday() {
+        return (state.today && state.today.hp) ? state.today.hp : null;
+    }
+
+    function fetchHijriMonth(y, m) {
+        var key = y + '-' + m;
+        if (hijriMonths[key]) return Promise.resolve(hijriMonths[key]);
+        var url = 'https://api.aladhan.com/v1/hijriCalendar/' + y + '/' + m;
+        return fetch(url).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (json) {
+            var days = (json.data || []).map(function (d) {
+                return {
+                    hd: Number(d.hijri.day),
+                    gd: Number(d.gregorian.day),
+                    gm: Number(d.gregorian.month.number),
+                    gy: Number(d.gregorian.year)
+                };
+            });
+            hijriMonths[key] = days;
+            try { store('hijriMonths.v1', hijriMonths); } catch (e) { /* full */ }
+            return days;
+        });
+    }
+
+    function paintCalendar() {
+        var grid = $('cal-grid');
+        var title = $('cal-title');
+        var note = $('cal-note');
+        if (!grid || !title) return;
+        if (!cal.days) {
+            title.textContent = cal.y ? (HIJRI_MONTHS[cal.m - 1] + ' ' + cal.y) : '';
+            grid.innerHTML = '';
+            if (note) note.textContent = 'محتاج نت علشان أعرض التقويم.';
+            return;
+        }
+        title.textContent = HIJRI_MONTHS[cal.m - 1] + ' ' + cal.y;
+        if (note) note.textContent = 'التقويم من أم القرى عن طريق Aladhan، وبداية الشهر بتتأكد بالرؤية.';
+
+        var today = new Date();
+        grid.innerHTML = '';
+
+        var first = cal.days[0];
+        if (first) {
+            var col = (new Date(first.gy, first.gm - 1, first.gd).getDay() + 1) % 7;
+            for (var i = 0; i < col; i++) {
+                var pad = document.createElement('span');
+                pad.className = 'cal-cell is-empty';
+                grid.appendChild(pad);
+            }
+        }
+
+        cal.days.forEach(function (d) {
+            var cell = document.createElement('span');
+            cell.className = 'cal-cell';
+            var wd = new Date(d.gy, d.gm - 1, d.gd).getDay();
+            if (wd === 5) cell.classList.add('is-friday');
+            if (d.gd === today.getDate() && d.gm === (today.getMonth() + 1) && d.gy === today.getFullYear()) {
+                cell.classList.add('is-today');
+            }
+            var hd = document.createElement('span');
+            hd.className = 'hd';
+            hd.textContent = d.hd;
+            var gd = document.createElement('span');
+            gd.className = 'gd';
+            gd.textContent = d.gd;
+            cell.appendChild(hd);
+            cell.appendChild(gd);
+            grid.appendChild(cell);
+        });
+    }
+
+    function showMonth(y, m) {
+        if (m < 1) { m = 12; y -= 1; }
+        if (m > 12) { m = 1; y += 1; }
+        cal.y = y;
+        cal.m = m;
+        cal.days = null;
+        paintCalendar();
+        fetchHijriMonth(y, m).then(function (days) {
+            if (cal.y !== y || cal.m !== m) return;
+            cal.days = days;
+            paintCalendar();
+        }).catch(function () {
+            if (cal.y === y && cal.m === m) {
+                cal.days = null;
+                paintCalendar();
+            }
+        });
+    }
+
+    function initCalendar() {
+        var hp = hijriToday();
+        if (!hp) return;
+        if (cal.y === hp.y && cal.m === hp.m && cal.days) return;
+        showMonth(hp.y, hp.m);
+    }
+
+    /* ---------- رمضان ---------- */
+    function ramadanFirstDay(hijriYear) {
+        return fetchHijriMonth(hijriYear, 9).then(function (days) {
+            if (!days || !days.length) return null;
+            var d = days[0];
+            return new Date(d.gy, d.gm - 1, d.gd);
+        });
+    }
+
+    function renderRamadan() {
+        var countEl = $('ramadan-count');
+        if (!countEl || !state.today) return;
+        var now = state.now || new Date();
+        var fajr = at(now, state.today.timings.Fajr);
+        var maghrib = at(now, state.today.timings.Maghrib);
+        var imsak = new Date(fajr.getTime() - 10 * 60000);
+
+        var imsakEl = $('imsak-time');
+        var iftarEl = $('iftar-time');
+        if (imsakEl) imsakEl.textContent = timeFmt.format(imsak);
+        if (iftarEl) iftarEl.textContent = timeFmt.format(maghrib);
+
+        var hp = hijriToday();
+        if (hp && hp.m === 9) {
+            if (now < imsak) {
+                countEl.textContent = 'فاضل ' + countdownText(imsak.getTime() - now.getTime()) + ' على الإمساك';
+            } else if (now < maghrib) {
+                countEl.textContent = 'فاضل ' + countdownText(maghrib.getTime() - now.getTime()) + ' على الإفطار';
+            } else {
+                countEl.textContent = 'فطرنا، تقبّل الله. ورمضان كريم';
+            }
+            return;
+        }
+        if (ramadanStart) {
+            var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            var diff = Math.ceil((ramadanStart.getTime() - midnight.getTime()) / 86400000);
+            countEl.textContent = diff > 0 ? ('رمضان فاضل عليه ' + diff + ' يوم') : 'رمضان كريم';
+            return;
+        }
+        countEl.textContent = 'الإمساك والإفطار بيتحسبوا من مواقيت النهاردة';
+    }
+
+    function initRamadan() {
+        var hp = hijriToday();
+        if (!hp || ramadanStart) return;
+        var year = hp.m > 9 ? hp.y + 1 : hp.y;
+        ramadanFirstDay(year).then(function (d) {
+            if (d && d.getTime() < Date.now() - 86400000) return ramadanFirstDay(year + 1);
+            return d;
+        }).then(function (d) {
+            if (d) {
+                ramadanStart = d;
+                renderRamadan();
+            }
+        }).catch(function () { /* offline */ });
+    }
+
+    /* ---------- الجمعة ---------- */
+    function renderFriday() {
+        var sec = $('friday');
+        if (!sec) return;
+        sec.hidden = new Date().getDay() !== 5;
+    }
+
+    try {
+        var prevBtn = $('cal-prev');
+        var nextBtn = $('cal-next');
+        if (prevBtn) prevBtn.addEventListener('click', function () { showMonth(cal.y || 1448, (cal.m || 1) - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { showMonth(cal.y || 1448, (cal.m || 1) + 1); });
+    } catch (e) { /* no calendar */ }
 
     /* ---------- ظهور ناعم للأقسام ---------- */
     try {
