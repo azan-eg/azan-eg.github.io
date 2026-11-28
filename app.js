@@ -1727,14 +1727,6 @@
         var now = $('ls-now'), title = $('ls-title'), seek = $('ls-seek'), msg = $('ls-msg'), play = $('ls-play'), auto = $('ls-auto');
         function save() { store('listen.v1', st); }
         function pad3(n) { return ('00' + n).slice(-3); }
-        var AYAH = [7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
-        var EA = { husary: 'Husary_64kbps', alafasy: 'Alafasy_64kbps' }, RATIO = { husary: 0.5, alafasy: 0.55 };
-        var CN = 'quran-audio-v1', off = read('listen.off.v1', null) || {}, job = null, objUrl = null, tok = 0;
-        function okey(r, n) { return r + ':' + n; }
-        function creq(r, n) { return new Request('offline-audio/' + r + '/' + pad3(n)); }
-        function canOff() { return 'caches' in window && typeof Blob !== 'undefined'; }
-        function fmtMb(v) { return arNum((Math.round(v * 10) / 10).toString().replace('.', '٫')) + ' ميجا'; }
-        function estMb(n) { return (SIZES[st.r][n - 1] || 0) * (RATIO[st.r] || 1); }
         function url(n) { return 'https://cdn.mp3quran.net/audio/' + BASE[st.r] + '/' + pad3(n) + '.mp3'; }
         function mb(n) { var v = SIZES[st.r][n - 1]; return v ? arNum(String(v).replace('.', '٫')) + ' ميجا' : ''; }
         function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
@@ -1745,284 +1737,27 @@
             NAMES.forEach(function (nm, i) {
                 var n = i + 1, b = document.createElement('button');
                 b.type = 'button'; b.className = 'ls-item'; b.setAttribute('data-n', n);
-                b.innerHTML = '<span class="ls-num"></span><span class="ls-name"></span><span class="ls-size"></span><span class="ls-dl" role="button" tabindex="0"></span>';
+                b.innerHTML = '<span class="ls-num"></span><span class="ls-name"></span><span class="ls-size"></span>';
                 b.children[0].textContent = arNum(n);
                 b.children[1].textContent = 'سورة ' + nm;
                 b.children[2].textContent = mb(n);
                 list.appendChild(b);
             });
             built = true;
-            refresh();
         }
         function paint() {
             var items = list.querySelectorAll('.ls-item');
             for (var i = 0; i < items.length; i++) items[i].classList.toggle('on', Number(items[i].getAttribute('data-n')) === cur && !audio.paused);
             play.innerHTML = audio.paused ? '&#9654;' : '&#10074;&#10074;';
         }
-function setSrc(n, done) {
-            var t = ++tok, r = st.r;
-            if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (e) { /* ignore */ } objUrl = null; }
-            var stream = function () { if (t === tok) { audio.src = url(n); done(); } };
-            if (!off[okey(r, n)] || !canOff()) { stream(); return; }
-            caches.open(CN).then(function (c) { return c.match(creq(r, n)); }).then(function (res) { return res ? res.blob() : null; }).then(function (b) {
-                if (t !== tok) return;
-                if (!b || !b.size) { delete off[okey(r, n)]; store('listen.off.v1', off); refresh(); say('السورة دي اتمسحت من الجهاز، هتتشغّل أونلاين.'); stream(); return; }
-                objUrl = URL.createObjectURL(b); audio.src = objUrl; done();
-            }).catch(stream);
-        }
-        function offTotals() {
-            var tot = 0, c = 0;
-            for (var k in off) { tot += off[k]; c++; }
-            return { mb: tot / 1048576, n: c };
-        }
-        var mgr = document.createElement('div');
-        mgr.className = 'ls-off';
-        mgr.innerHTML = '<p class="ls-off-info" id="ls-off-info"></p><div class="ls-off-btns"><select id="ls-off-sel" class="ls-sel" aria-label="حمّل للأوفلاين"></select><button type="button" class="ls-off-del" id="ls-off-all">امسح كل المحفوظ</button></div>';
-        var tgl = document.createElement('div');
-        tgl.className = 'switch-row ls-off-row';
-        tgl.innerHTML = '<span class="ls-off-txt"><span class="switch-label" id="ls-off-l">⬇ تحميل للأوفلاين</span><small>اسمع من غير نت</small></span><button type="button" class="switch" id="ls-off-sw" role="switch" aria-checked="false" aria-labelledby="ls-off-l"><span class="switch-knob"></span></button>';
-        mgr.hidden = true;
-        var tsw = tgl.querySelector('#ls-off-sw');
-        tsw.addEventListener('click', function () {
-            var open = mgr.hidden; mgr.hidden = !open;
-            tsw.setAttribute('aria-checked', open ? 'true' : 'false'); tsw.classList.toggle('on', open); tgl.classList.toggle('open', open);
-        });
-        list.parentNode.insertBefore(tgl, list);
-        list.parentNode.insertBefore(mgr, list);
-        var offInfo = mgr.querySelector('#ls-off-info'), offSel = mgr.querySelector('#ls-off-sel'), offAll = mgr.querySelector('#ls-off-all');
-        var JS = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1],[115,1]];
-        function ord(s, a) { return s * 1000 + a; }
-        function juzSurahs(j) {
-            var lo = ord(JS[j - 1][0], JS[j - 1][1]), hi = ord(JS[j][0], JS[j][1]) - 1, q = [];
-            for (var s = 1; s <= 114; s++) if (ord(s, 1) <= hi && ord(s, AYAH[s - 1]) >= lo) q.push(s);
-            return q;
-        }
-        function allSurahs() { var q = []; for (var s = 1; s <= 114; s++) q.push(s); return q; }
-        function todo(q) { return q.filter(function (n) { return !off[okey(st.r, n)]; }); }
-        function sumMb(q) { var s = 0; q.forEach(function (n) { s += estMb(n); }); return s; }
-        function refresh() {
-            if (!built) return;
-            if (!canOff()) { mgr.hidden = true; tgl.hidden = true; var d0 = list.querySelectorAll('.ls-dl'); for (var q = 0; q < d0.length; q++) d0[q].hidden = true; return; }
-            var items = list.querySelectorAll('.ls-item');
-            for (var i = 0; i < items.length; i++) {
-                var n = i + 1, d = items[i].children[3], k = okey(st.r, n);
-                items[i].children[2].hidden = !!off[k];
-                var active = job && job.r === st.r && job.cur === n;
-                if (active) { d.textContent = job.pct != null ? arNum(job.pct) + '٪ ✕' : '… ✕'; d.className = 'ls-dl busy'; d.setAttribute('aria-label', 'وقّف التحميل'); }
-                else if (off[k]) { d.textContent = '✓ ' + fmtMb(off[k] / 1048576); d.className = 'ls-dl done'; d.setAttribute('aria-label', 'محفوظة على الجهاز، دوس لمسحها'); }
-                else if (job && job.queue && job.r === st.r && job.queue.indexOf(n) > -1) { d.textContent = 'في الدور'; d.className = 'ls-dl busy'; }
-                else { d.textContent = '⬇'; d.className = 'ls-dl'; d.setAttribute('aria-label', 'نزّل للأوفلاين'); }
-            }
-            var T = offTotals();
-            offInfo.textContent = T.n ? 'محفوظ للأوفلاين على جهازك: ' + arNum(T.n) + ' سورة (' + fmtMb(T.mb) + ').' : 'نزّل أي سورة على جهازك وهتشتغل من غير نت. الصوت بيتحمّل من المصدر لجهازك بس.';
-            var opts = [['', '⬇ حمّل للأوفلاين...']], fq = todo(allSurahs());
-            for (var j = 1; j <= 30; j++) { var jq = todo(juzSurahs(j)); if (jq.length) opts.push(['j' + j, 'الجزء ' + arNum(j) + ' (حوالي ' + fmtMb(sumMb(jq)) + ')']); }
-            if (fq.length) opts.push(['all', (fq.length < 114 ? 'كمّل المصحف كله' : 'المصحف كله') + ' (حوالي ' + fmtMb(sumMb(fq)) + ')']);
-            var sig = opts.map(function (o) { return o[1]; }).join('|');
-            if (sig !== offSel.getAttribute('data-sig')) { offSel.setAttribute('data-sig', sig);
-            offSel.innerHTML = '';
-            opts.forEach(function (o) { var e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; offSel.appendChild(e); }); }
-            offAll.hidden = !T.n;
-            if (navigator.storage && navigator.storage.estimate) {
-                navigator.storage.estimate().then(function (e) {
-                    if (e && e.quota) offInfo.textContent += ' المساحة المتاحة للموقع: حوالي ' + fmtMb((e.quota - (e.usage || 0)) / 1048576) + '.';
-                }).catch(function () { });
-            }
-        }
-        /* تحميل على قطع: كل قطعة بتتحفظ في IndexedDB، فمفيش حاجة كبيرة في الذاكرة، والتحميل بيكمّل من مكانه */
-        var _pdb = null, CH = 4 * 1048576;
-        function pdb() {
-            if (_pdb) return _pdb;
-            _pdb = new Promise(function (res, rej) {
-                var rq = indexedDB.open('azan-dl', 1);
-                rq.onupgradeneeded = function () { rq.result.createObjectStore('parts'); };
-                rq.onsuccess = function () { res(rq.result); };
-                rq.onerror = function () { _pdb = null; rej(rq.error); };
-            });
-            return _pdb;
-        }
-        function ptx(mode, fn) {
-            return pdb().then(function (db) {
-                return new Promise(function (res, rej) {
-                    var tx = db.transaction('parts', mode), out;
-                    try { out = fn(tx.objectStore('parts')); } catch (e) { rej(e); return; }
-                    tx.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); };
-                    tx.onerror = tx.onabort = function () { rej(tx.error || new Error('idb')); };
-                });
-            });
-        }
-        function pput(k, v) { return ptx('readwrite', function (s) { return s.put(v, k); }); }
-        function pget(k) { return ptx('readonly', function (s) { return s.get(k); }); }
-        function pkeys(prefix) { return ptx('readonly', function (s) { return s.getAllKeys(IDBKeyRange.bound(prefix, prefix + '\uffff')); }); }
-        function pdel(prefix) { return ptx('readwrite', function (s) { return s.delete(IDBKeyRange.bound(prefix, prefix + '\uffff')); }); }
-        function pclear() { return ptx('readwrite', function (s) { return s.clear(); }); }
-        function pad4(i) { return ('0000' + i).slice(-4); }
-        function pfx(tag, r, n) { return tag + '|' + r + '|' + n + '|'; }
-        function fatal(e) { return e && (e.name === 'AbortError' || e.name === 'QuotaExceededError'); }
-        function runUnits(prefix, count, fetchUnit, conc, onProg, signal) {
-            return pkeys(prefix).then(function (ks) {
-                var have = {}, done = 0, next = 0, failed = false;
-                ks.forEach(function (k) { var m = /\|(\d{4})$/.exec(k); if (m) { have[+m[1]] = 1; done++; } });
-                function worker() {
-                    while (next < count && have[next]) next++;
-                    if (failed || next >= count) return Promise.resolve();
-                    var i = next++;
-                    return fetchUnit(i).then(function (b) { return pput(prefix + pad4(i), b); }).then(function () {
-                        done++; onProg(Math.min(99, Math.round(done / count * 100)));
-                        return worker();
-                    });
-                }
-                var ws = [];
-                for (var w = 0; w < conc; w++) ws.push(worker().catch(function (e) { failed = true; throw e; }));
-                return Promise.all(ws);
-            }).then(function () {
-                var tasks = [];
-                for (var i = 0; i < count; i++) tasks.push(pget(prefix + pad4(i)));
-                return Promise.all(tasks);
-            }).then(function (parts) {
-                for (var i = 0; i < parts.length; i++) if (!parts[i]) throw new Error('missing');
-                return new Blob(parts, { type: 'audio/mpeg' });
-            });
-        }
-        function viaAyat(n, onProg, signal) {
-            var r = st.r, cnt = AYAH[n - 1];
-            return pput(pfx('e', r, n) + 'meta', { ts: Date.now() }).then(function () { return runUnits(pfx('e', r, n), cnt, function (i) {
-                return fetch('https://everyayah.com/data/' + EA[r] + '/' + pad3(n) + pad3(i + 1) + '.mp3', { signal: signal }).then(function (res) {
-                    if (!res.ok) throw new Error('http');
-                    return res.blob();
-                });
-            }, 6, onProg, signal); });
-        }
-        function viaRange(n, onProg, signal) {
-            var r = st.r, prefix = pfx('m', r, n), mk = prefix + 'meta';
-            function plan() {
-                return pget(mk).then(function (m) {
-                    if (m && m.total) return { total: m.total, first: null };
-                    return fetch(url(n), { headers: { Range: 'bytes=0-' + (CH - 1) }, signal: signal }).then(function (res) {
-                        if (res.status === 200) return res.blob().then(function (b) { return { whole: b }; });
-                        if (res.status !== 206) throw new Error('http');
-                        var t = Number((/\/(\d+)$/.exec(res.headers.get('content-range') || '') || [])[1]);
-                        if (!t) throw new Error('range');
-                        return res.blob().then(function (b) { return { total: t, first: b }; });
-                    });
-                });
-            }
-            return plan().then(function (pl) {
-                if (pl.whole) return pl.whole;
-                var total = pl.total, count = Math.ceil(total / CH);
-                return pput(mk, { total: total, ts: Date.now() }).then(function () { return pl.first ? pput(prefix + pad4(0), pl.first) : null; }).then(function () {
-                    return runUnits(prefix, count, function (i) {
-                        var s = i * CH, e = Math.min(total, s + CH) - 1;
-                        return fetch(url(n), { headers: { Range: 'bytes=' + s + '-' + e }, signal: signal }).then(function (res) {
-                            if (res.status !== 206) throw new Error('http');
-                            return res.blob();
-                        }).then(function (b) { if (b.size !== e - s + 1) throw new Error('short'); return b; });
-                    }, 2, onProg, signal);
-                }).then(function (b) {
-                    if (b.size !== total) { return pdel(prefix).then(function () { throw new Error('size'); }); }
-                    return b;
-                });
-            });
-        }
-        function getBlob(n, onProg, signal) {
-            if (!EA[st.r]) return viaRange(n, onProg, signal);
-            return viaAyat(n, onProg, signal).catch(function (e) {
-                if (fatal(e)) throw e;
-                onProg(null);
-                return pdel(pfx('e', st.r, n)).catch(function () { }).then(function () { return viaRange(n, onProg, signal); });
-            });
-        }
-        function saveOne(n, signal) {
-            var r = st.r;
-            return getBlob(n, function (p) { if (job) { job.pct = p; refresh(); } }, signal).then(function (b) {
-                if (!b || !b.size) throw new Error('empty');
-                return caches.open(CN).then(function (c) { return c.put(creq(r, n), new Response(b, { headers: { 'content-type': 'audio/mpeg' } })); }).then(function () {
-                    off[okey(r, n)] = b.size; store('listen.off.v1', off);
-                    return Promise.all([pdel(pfx('e', r, n)), pdel(pfx('m', r, n))]).catch(function () { });
-                });
-            }).catch(function (e) {
-                if (e && e.name === 'QuotaExceededError') return Promise.all([pdel(pfx('e', r, n)), pdel(pfx('m', r, n))]).catch(function () { }).then(function () { throw e; });
-                throw e;
-            });
-        }
-        function runQueue(r, list0) {
-            if (job) { say('فيه تحميل شغال دلوقتي. استنى يخلص أو وقّفه الأول.'); return; }
-            var ctl = ('AbortController' in window) ? new AbortController() : null;
-            job = { r: r, queue: list0.slice(), cur: 0, pct: null, ctl: ctl };
-            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
-            var step = function () {
-                if (!job || !job.queue.length) { job = null; refresh(); return Promise.resolve(); }
-                job.cur = job.queue.shift(); job.pct = null; refresh();
-                return saveOne(job.cur, ctl ? ctl.signal : undefined).then(step);
-            };
-            step().catch(function (e) {
-                var aborted = e && e.name === 'AbortError';
-                job = null;
-                say(aborted ? 'وقفت التحميل. اللي نزل متحفوظ.' : (e && e.name === 'QuotaExceededError' ? 'المساحة على الجهاز خلصت. امسح حاجة محفوظة وجرّب تاني.' : 'التحميل وقف (النت أو المصدر). اللي نزل متحفوظ، دوس تحميل تاني وهيكمّل من مكانه.'));
-                refresh();
-            });
-            refresh();
-        }
-        function confirmBig(totalMb, go, peakMb) {
-            var run = function () {
-                if (totalMb > 50 && !window.confirm('التحميل ده حوالي ' + fmtMb(totalMb) + ' وهياخد من الباقة ومساحة من الجهاز. تحب تكمّل؟ (يفضل واي فاي)')) return;
-                go();
-            };
-            if (navigator.storage && navigator.storage.estimate) {
-                navigator.storage.estimate().then(function (e) {
-                    var free = e && e.quota ? (e.quota - (e.usage || 0)) / 1048576 : null;
-                    if (free !== null && (totalMb + (peakMb || totalMb)) * 1.1 > free) { say('المساحة المتاحة للموقع (حوالي ' + fmtMb(free) + ') مش كفاية للتحميل ده (حوالي ' + fmtMb(totalMb) + '). جرّب جزء أصغر أو امسح حاجة محفوظة.'); return; }
-                    run();
-                }).catch(run);
-            } else run();
-        }
-        function delOne(n) {
-            var r = st.r;
-            return caches.open(CN).then(function (c) { return c.delete(creq(r, n)); }).then(function () { delete off[okey(r, n)]; store('listen.off.v1', off); });
-        }
-        function clickDl(n) {
-            var k = okey(st.r, n);
-            if (job && job.r === st.r && job.cur === n) { if (job.ctl) job.ctl.abort(); return; }
-            if (off[k]) {
-                if (window.confirm('تمسح السورة دي من الجهاز؟ (' + fmtMb(off[k] / 1048576) + ')')) delOne(n).then(refresh).then(function () { if (cur === n && audio.src.indexOf('blob:') === 0) say('اتمسحت. التشغيل الحالي هيكمّل لحد ما يخلص.'); });
-                return;
-            }
-            confirmBig(estMb(n), function () { runQueue(st.r, [n]); }, estMb(n));
-        }
-        offSel.addEventListener('change', function () {
-            var v = offSel.value; offSel.value = '';
-            if (!v) return;
-            var q = todo(v === 'all' ? allSurahs() : juzSurahs(Number(v.slice(1))));
-            if (!q.length) return;
-            confirmBig(sumMb(q), function () { runQueue(st.r, q); }, Math.max.apply(null, q.map(estMb)));
-        });
-        offAll.addEventListener('click', function () {
-            if (!window.confirm('تمسح كل الصوت المحفوظ على الجهاز؟')) return;
-            if (job && job.ctl) job.ctl.abort();
-            caches.delete(CN).then(function () { off = {}; store('listen.off.v1', off); refresh(); pclear().catch(function () { }); });
-        });
-        if (canOff() && window.indexedDB) {
-            ptx('readonly', function (s) { return s.getAllKeys(); }).then(function (ks) {
-                ks.filter(function (k) { return /\|meta$/.test(k); }).forEach(function (k) {
-                    pget(k).then(function (m) { if (m && Date.now() - m.ts > 7 * 864e5) pdel(k.replace(/meta$/, '')); });
-                });
-            }).catch(function () { });
-        }
-        if (canOff()) {
-            caches.open(CN).then(function (c) { return c.keys(); }).then(function (ks) {
-                var have = {}; ks.forEach(function (rq) { var m = /offline-audio\/(\w+)\/(\d+)$/.exec(rq.url); if (m) have[m[1] + ':' + Number(m[2])] = 1; });
-                var ch = false; for (var k in off) if (!have[k]) { delete off[k]; ch = true; }
-                if (ch) { store('listen.off.v1', off); say('جزء من الصوت المحفوظ اتمسح من الجهاز (النظام بيمسح التخزين أحيانًا). نزّله تاني لو عاوزه.'); }
-                refresh();
-            }).catch(function () { });
-        }
+function setSrc(n, done) { audio.src = url(n); done(); }
         function load(n, go) {
             if (n < 1 || n > 114) return;
             cur = n; st.s = n; save();
             now.hidden = false;
             title.textContent = 'سورة ' + NAMES[n - 1] + ' - ' + sel.options[sel.selectedIndex].text + (mb(n) ? ' (' + mb(n) + ')' : '');
             seek.value = 0; $('ls-cur').textContent = '0:00'; $('ls-dur').textContent = '0:00';
-            say(off[okey(st.r, n)] ? '' : SIZES[st.r][n - 1] > 60 ? 'السورة دي كبيرة (' + mb(n) + ') وهتاخد من الباقة لو مش على واي فاي. تقدر تنزّلها على الجهاز وتسمعها من غير نت.' : '');
+            say(SIZES[st.r][n - 1] > 60 ? 'السورة دي كبيرة (' + mb(n) + ') وممكن تاخد من الباقة لو مش على واي فاي.' : '');
             setSrc(n, function () {
                 if (go) {
                     var p = audio.play();
@@ -2045,7 +1780,6 @@ function setSrc(n, done) {
             var b = e.target.closest ? e.target.closest('.ls-item') : null;
             if (!b) return;
             var n = Number(b.getAttribute('data-n'));
-            if (e.target.closest && e.target.closest('.ls-dl')) { e.stopPropagation(); clickDl(n); return; }
             if (n === cur && audio.src) { if (audio.paused) audio.play(); else audio.pause(); } else load(n, true);
         });
         play.addEventListener('click', function () {
@@ -2059,7 +1793,6 @@ function setSrc(n, done) {
             st.r = sel.value; save();
             var items = list.querySelectorAll('.ls-item');
             for (var i = 0; i < items.length; i++) items[i].children[2].textContent = mb(i + 1);
-            refresh();
             if (cur) { var wasPlaying = !audio.paused, t = audio.currentTime; load(cur, wasPlaying); audio.addEventListener('loadedmetadata', function f() { audio.removeEventListener('loadedmetadata', f); try { audio.currentTime = t; } catch (e) { /* ignore */ } }); }
         });
         seek.addEventListener('input', function () { seeking = true; });
@@ -2076,6 +1809,8 @@ function setSrc(n, done) {
             paint();
             say(navigator.onLine === false ? 'مفيش نت دلوقتي. الصوت محتاج اتصال، جرّب تاني لما النت يرجع.' : 'مش قادر أشغّل الصوت دلوقتي. ممكن مصدر الصوت واقف مؤقتاً، جرّب بعد شوية أو اختار قارئ تاني.');
         });
+        // old offline-download data: free the space once
+        try { if (window.caches) caches.delete('quran-audio-v1'); if (window.indexedDB) indexedDB.deleteDatabase('azan-dl'); localStorage.removeItem('listen.off.v1'); } catch (e) { /* ignore */ }
         build(); paintAuto();
         if (st.s) { cur = st.s; }
     })();
