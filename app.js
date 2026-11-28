@@ -679,6 +679,26 @@
     var compassHeading = null;
     var qiblaDeg = 0;
 
+    function shortestDiff(target, from) {
+        return ((target - from + 540) % 360) - 180;
+    }
+
+    function setAligned(on, diff) {
+        var box = $('align');
+        var text = $('align-text');
+        var compassEl = $('compass');
+        if (!box || !text) return;
+        box.classList.toggle('on', !!on);
+        if (compassEl) compassEl.classList.toggle('aligned', !!on);
+        if (on) {
+            text.textContent = 'انت في اتجاه القبلة';
+        } else if (compassHeading === null) {
+            text.textContent = 'شغّل البوصلة عشان تعرف انت في اتجاه القبلة ولا لأ';
+        } else if (Math.abs(diff) > 5) {
+            text.textContent = 'لف الموبايل شوية ' + (diff > 0 ? 'يمين' : 'شمال') + ' لحد ما المؤشر يبقى أخضر';
+        }
+    }
+
     function drawNeedle() {
         var heading = compassHeading === null ? 0 : compassHeading;
         var angle = qiblaDeg - heading;
@@ -688,6 +708,12 @@
         var kaaba = $('kaaba');
         if (kaaba) {
             kaaba.style.transform = 'rotate(' + angle.toFixed(1) + 'deg) translateY(-74px) rotate(' + (-angle).toFixed(1) + 'deg)';
+        }
+        if (compassHeading === null) {
+            setAligned(false, 0);
+        } else {
+            var diff = shortestDiff(qiblaDeg, compassHeading);
+            setAligned(Math.abs(diff) <= 5, diff);
         }
     }
 
