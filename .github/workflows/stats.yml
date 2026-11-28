@@ -13,6 +13,7 @@ jobs:
       - name: Fetch Cloudflare numbers
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/fetch_stats.py
       - name: Commit if changed
         run: |
