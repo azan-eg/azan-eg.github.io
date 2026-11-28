@@ -522,8 +522,13 @@
 
     /* Warm the audio path without a gesture. Browsers usually refuse this, so it
        never claims success: the page keeps saying it is waiting for a first touch. */
+    var lastSoftArm = 0;
+
     function tryArmSilently() {
         if (!state.alertOn) return;
+        var nowMs = Date.now();
+        if (nowMs - lastSoftArm < 3000) return;
+        lastSoftArm = nowMs;
         if (!audioCtx) audioCtx = makeAudio();
         if (audioCtx && audioCtx.state === 'suspended') {
             audioCtx.resume().catch(function () {});
