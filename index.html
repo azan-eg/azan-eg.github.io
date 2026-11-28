@@ -25,7 +25,7 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=30" />
+<link rel="stylesheet" href="app.css?v=31" />
 </head>
 <body>
 <main class="page">
@@ -75,6 +75,14 @@
     <div class="grid" id="grid"></div>
   </section>
 
+  <section class="block" data-view="home" id="qibla-short">
+    <button type="button" class="qshort-btn" id="qshort" aria-label="افتح بوصلة القبلة">
+      <span class="qshort-dial" aria-hidden="true"><span class="qshort-n">N</span><span class="qshort-arrow" id="qshort-arrow">&#10148;</span></span>
+      <span class="qshort-txt"><span class="qshort-t">اتجاه القبلة</span><span class="qshort-s"><b id="qshort-deg">—</b> <span id="qshort-side"></span></span></span>
+      <span class="qshort-go">البوصلة &#8249;</span>
+    </button>
+  </section>
+
   <section class="block" data-view="home" id="myday">
     <h2 class="section-title">يومك مع الله</h2>
     <div class="panel">
@@ -94,14 +102,6 @@
       <p class="plog-streak" id="plog-streak"></p>
       <p class="panel-note">السجل محفوظ على جهازك بس، ومحدش غيرك بيشوفه.</p>
     </div>
-  </section>
-
-  <section class="block" data-view="home" id="qibla-short">
-    <button type="button" class="qshort-btn" id="qshort" aria-label="افتح بوصلة القبلة">
-      <span class="qshort-dial" aria-hidden="true"><span class="qshort-n">N</span><span class="qshort-arrow" id="qshort-arrow">&#10148;</span></span>
-      <span class="qshort-txt"><span class="qshort-t">اتجاه القبلة</span><span class="qshort-s"><b id="qshort-deg">—</b> <span id="qshort-side"></span></span></span>
-      <span class="qshort-go">البوصلة &#8249;</span>
-    </button>
   </section>
 
   <section class="block" data-view="home" id="friday" hidden>
