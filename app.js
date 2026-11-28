@@ -1766,7 +1766,7 @@ function setSrc(n, done) {
             if (!off[okey(r, n)] || !canOff()) { stream(); return; }
             caches.open(CN).then(function (c) { return c.match(creq(r, n)); }).then(function (res) { return res ? res.blob() : null; }).then(function (b) {
                 if (t !== tok) return;
-                if (!b || !b.size) { delete off[okey(r, n)]; store('listen.off.v1', off); refresh(); stream(); return; }
+                if (!b || !b.size) { delete off[okey(r, n)]; store('listen.off.v1', off); refresh(); say('السورة دي اتمسحت من الجهاز، هتتشغّل أونلاين.'); stream(); return; }
                 objUrl = URL.createObjectURL(b); audio.src = objUrl; done();
             }).catch(stream);
         }
@@ -1829,44 +1829,107 @@ function setSrc(n, done) {
                 }).catch(function () { });
             }
         }
-        function getBlob(n, onProg, signal) {
-            var r = st.r;
-            function full() {
-                return fetch(url(n), { signal: signal }).then(function (res) {
-                    if (!res.ok) throw new Error('http');
-                    var total = Number(res.headers.get('content-length')) || 0;
-                    if (!res.body || !res.body.getReader) return res.blob();
-                    var rd = res.body.getReader(), parts = [], got = 0;
-                    function pump() {
-                        return rd.read().then(function (x) {
-                            if (x.done) return new Blob(parts, { type: 'audio/mpeg' });
-                            parts.push(x.value); got += x.value.length;
-                            if (total) onProg(Math.min(99, Math.round(got / total * 100)));
-                            return pump();
-                        });
-                    }
-                    return pump();
+        /* تحميل على قطع: كل قطعة بتتحفظ في IndexedDB، فمفيش حاجة كبيرة في الذاكرة، والتحميل بيكمّل من مكانه */
+        var _pdb = null, CH = 4 * 1048576;
+        function pdb() {
+            if (_pdb) return _pdb;
+            _pdb = new Promise(function (res, rej) {
+                var rq = indexedDB.open('azan-dl', 1);
+                rq.onupgradeneeded = function () { rq.result.createObjectStore('parts'); };
+                rq.onsuccess = function () { res(rq.result); };
+                rq.onerror = function () { _pdb = null; rej(rq.error); };
+            });
+            return _pdb;
+        }
+        function ptx(mode, fn) {
+            return pdb().then(function (db) {
+                return new Promise(function (res, rej) {
+                    var tx = db.transaction('parts', mode), out;
+                    try { out = fn(tx.objectStore('parts')); } catch (e) { rej(e); return; }
+                    tx.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); };
+                    tx.onerror = tx.onabort = function () { rej(tx.error || new Error('idb')); };
                 });
-            }
-            if (!EA[r]) return full();
-            var cnt = AYAH[n - 1], parts = new Array(cnt), next = 0, done = 0, failed = false;
-            function worker() {
-                if (failed || next >= cnt) return Promise.resolve();
-                var i = next++;
+            });
+        }
+        function pput(k, v) { return ptx('readwrite', function (s) { return s.put(v, k); }); }
+        function pget(k) { return ptx('readonly', function (s) { return s.get(k); }); }
+        function pkeys(prefix) { return ptx('readonly', function (s) { return s.getAllKeys(IDBKeyRange.bound(prefix, prefix + '\uffff')); }); }
+        function pdel(prefix) { return ptx('readwrite', function (s) { return s.delete(IDBKeyRange.bound(prefix, prefix + '\uffff')); }); }
+        function pclear() { return ptx('readwrite', function (s) { return s.clear(); }); }
+        function pad4(i) { return ('0000' + i).slice(-4); }
+        function pfx(tag, r, n) { return tag + '|' + r + '|' + n + '|'; }
+        function fatal(e) { return e && (e.name === 'AbortError' || e.name === 'QuotaExceededError'); }
+        function runUnits(prefix, count, fetchUnit, conc, onProg, signal) {
+            return pkeys(prefix).then(function (ks) {
+                var have = {}, done = 0, next = 0, failed = false;
+                ks.forEach(function (k) { var m = /\|(\d{4})$/.exec(k); if (m) { have[+m[1]] = 1; done++; } });
+                function worker() {
+                    while (next < count && have[next]) next++;
+                    if (failed || next >= count) return Promise.resolve();
+                    var i = next++;
+                    return fetchUnit(i).then(function (b) { return pput(prefix + pad4(i), b); }).then(function () {
+                        done++; onProg(Math.min(99, Math.round(done / count * 100)));
+                        return worker();
+                    });
+                }
+                var ws = [];
+                for (var w = 0; w < conc; w++) ws.push(worker().catch(function (e) { failed = true; throw e; }));
+                return Promise.all(ws);
+            }).then(function () {
+                var tasks = [];
+                for (var i = 0; i < count; i++) tasks.push(pget(prefix + pad4(i)));
+                return Promise.all(tasks);
+            }).then(function (parts) {
+                for (var i = 0; i < parts.length; i++) if (!parts[i]) throw new Error('missing');
+                return new Blob(parts, { type: 'audio/mpeg' });
+            });
+        }
+        function viaAyat(n, onProg, signal) {
+            var r = st.r, cnt = AYAH[n - 1];
+            return pput(pfx('e', r, n) + 'meta', { ts: Date.now() }).then(function () { return runUnits(pfx('e', r, n), cnt, function (i) {
                 return fetch('https://everyayah.com/data/' + EA[r] + '/' + pad3(n) + pad3(i + 1) + '.mp3', { signal: signal }).then(function (res) {
                     if (!res.ok) throw new Error('http');
-                    return res.arrayBuffer();
-                }).then(function (buf) {
-                    parts[i] = buf; done++; onProg(Math.min(99, Math.round(done / cnt * 100)));
-                    return worker();
+                    return res.blob();
+                });
+            }, 6, onProg, signal); });
+        }
+        function viaRange(n, onProg, signal) {
+            var r = st.r, prefix = pfx('m', r, n), mk = prefix + 'meta';
+            function plan() {
+                return pget(mk).then(function (m) {
+                    if (m && m.total) return { total: m.total, first: null };
+                    return fetch(url(n), { headers: { Range: 'bytes=0-' + (CH - 1) }, signal: signal }).then(function (res) {
+                        if (res.status === 200) return res.blob().then(function (b) { return { whole: b }; });
+                        if (res.status !== 206) throw new Error('http');
+                        var t = Number((/\/(\d+)$/.exec(res.headers.get('content-range') || '') || [])[1]);
+                        if (!t) throw new Error('range');
+                        return res.blob().then(function (b) { return { total: t, first: b }; });
+                    });
                 });
             }
-            var ws = []; for (var w = 0; w < 6; w++) ws.push(worker());
-            return Promise.all(ws).then(function () { return new Blob(parts, { type: 'audio/mpeg' }); }).catch(function (e) {
-                failed = true;
-                if (e && e.name === 'AbortError') throw e;
+            return plan().then(function (pl) {
+                if (pl.whole) return pl.whole;
+                var total = pl.total, count = Math.ceil(total / CH);
+                return pput(mk, { total: total, ts: Date.now() }).then(function () { return pl.first ? pput(prefix + pad4(0), pl.first) : null; }).then(function () {
+                    return runUnits(prefix, count, function (i) {
+                        var s = i * CH, e = Math.min(total, s + CH) - 1;
+                        return fetch(url(n), { headers: { Range: 'bytes=' + s + '-' + e }, signal: signal }).then(function (res) {
+                            if (res.status !== 206) throw new Error('http');
+                            return res.blob();
+                        }).then(function (b) { if (b.size !== e - s + 1) throw new Error('short'); return b; });
+                    }, 2, onProg, signal);
+                }).then(function (b) {
+                    if (b.size !== total) { return pdel(prefix).then(function () { throw new Error('size'); }); }
+                    return b;
+                });
+            });
+        }
+        function getBlob(n, onProg, signal) {
+            if (!EA[st.r]) return viaRange(n, onProg, signal);
+            return viaAyat(n, onProg, signal).catch(function (e) {
+                if (fatal(e)) throw e;
                 onProg(null);
-                return full();
+                return pdel(pfx('e', st.r, n)).catch(function () { }).then(function () { return viaRange(n, onProg, signal); });
             });
         }
         function saveOne(n, signal) {
@@ -1875,7 +1938,11 @@ function setSrc(n, done) {
                 if (!b || !b.size) throw new Error('empty');
                 return caches.open(CN).then(function (c) { return c.put(creq(r, n), new Response(b, { headers: { 'content-type': 'audio/mpeg' } })); }).then(function () {
                     off[okey(r, n)] = b.size; store('listen.off.v1', off);
+                    return Promise.all([pdel(pfx('e', r, n)), pdel(pfx('m', r, n))]).catch(function () { });
                 });
+            }).catch(function (e) {
+                if (e && e.name === 'QuotaExceededError') return Promise.all([pdel(pfx('e', r, n)), pdel(pfx('m', r, n))]).catch(function () { }).then(function () { throw e; });
+                throw e;
             });
         }
         function runQueue(r, list0) {
@@ -1891,12 +1958,12 @@ function setSrc(n, done) {
             step().catch(function (e) {
                 var aborted = e && e.name === 'AbortError';
                 job = null;
-                say(aborted ? 'وقفت التحميل.' : (navigator.onLine === false ? 'النت قطع. اللي اتحمّل قبل كده متحفظ، كمّل لما النت يرجع.' : (e && e.name === 'QuotaExceededError' ? 'مفيش مساحة كفاية على الجهاز لتحميل السورة دي.' : 'معرفتش أكمّل التحميل دلوقتي. جرّب تاني بعدين.')));
+                say(aborted ? 'وقفت التحميل. اللي نزل متحفوظ.' : (e && e.name === 'QuotaExceededError' ? 'المساحة على الجهاز خلصت. امسح حاجة محفوظة وجرّب تاني.' : 'التحميل وقف (النت أو المصدر). اللي نزل متحفوظ، دوس تحميل تاني وهيكمّل من مكانه.'));
                 refresh();
             });
             refresh();
         }
-        function confirmBig(totalMb, go) {
+        function confirmBig(totalMb, go, peakMb) {
             var run = function () {
                 if (totalMb > 50 && !window.confirm('التحميل ده حوالي ' + fmtMb(totalMb) + ' وهياخد من الباقة ومساحة من الجهاز. تحب تكمّل؟ (يفضل واي فاي)')) return;
                 go();
@@ -1904,7 +1971,7 @@ function setSrc(n, done) {
             if (navigator.storage && navigator.storage.estimate) {
                 navigator.storage.estimate().then(function (e) {
                     var free = e && e.quota ? (e.quota - (e.usage || 0)) / 1048576 : null;
-                    if (free !== null && totalMb * 1.1 > free) { say('المساحة المتاحة للموقع (حوالي ' + fmtMb(free) + ') مش كفاية للتحميل ده (حوالي ' + fmtMb(totalMb) + '). جرّب جزء أصغر أو امسح حاجة محفوظة.'); return; }
+                    if (free !== null && (totalMb + (peakMb || totalMb)) * 1.1 > free) { say('المساحة المتاحة للموقع (حوالي ' + fmtMb(free) + ') مش كفاية للتحميل ده (حوالي ' + fmtMb(totalMb) + '). جرّب جزء أصغر أو امسح حاجة محفوظة.'); return; }
                     run();
                 }).catch(run);
             } else run();
@@ -1920,25 +1987,32 @@ function setSrc(n, done) {
                 if (window.confirm('تمسح السورة دي من الجهاز؟ (' + fmtMb(off[k] / 1048576) + ')')) delOne(n).then(refresh).then(function () { if (cur === n && audio.src.indexOf('blob:') === 0) say('اتمسحت. التشغيل الحالي هيكمّل لحد ما يخلص.'); });
                 return;
             }
-            confirmBig(estMb(n), function () { runQueue(st.r, [n]); });
+            confirmBig(estMb(n), function () { runQueue(st.r, [n]); }, estMb(n));
         }
         offSel.addEventListener('change', function () {
             var v = offSel.value; offSel.value = '';
             if (!v) return;
             var q = todo(v === 'all' ? allSurahs() : juzSurahs(Number(v.slice(1))));
             if (!q.length) return;
-            confirmBig(sumMb(q), function () { runQueue(st.r, q); });
+            confirmBig(sumMb(q), function () { runQueue(st.r, q); }, Math.max.apply(null, q.map(estMb)));
         });
         offAll.addEventListener('click', function () {
             if (!window.confirm('تمسح كل الصوت المحفوظ على الجهاز؟')) return;
             if (job && job.ctl) job.ctl.abort();
-            caches.delete(CN).then(function () { off = {}; store('listen.off.v1', off); refresh(); });
+            caches.delete(CN).then(function () { off = {}; store('listen.off.v1', off); refresh(); pclear().catch(function () { }); });
         });
+        if (canOff() && window.indexedDB) {
+            ptx('readonly', function (s) { return s.getAllKeys(); }).then(function (ks) {
+                ks.filter(function (k) { return /\|meta$/.test(k); }).forEach(function (k) {
+                    pget(k).then(function (m) { if (m && Date.now() - m.ts > 7 * 864e5) pdel(k.replace(/meta$/, '')); });
+                });
+            }).catch(function () { });
+        }
         if (canOff()) {
             caches.open(CN).then(function (c) { return c.keys(); }).then(function (ks) {
                 var have = {}; ks.forEach(function (rq) { var m = /offline-audio\/(\w+)\/(\d+)$/.exec(rq.url); if (m) have[m[1] + ':' + Number(m[2])] = 1; });
                 var ch = false; for (var k in off) if (!have[k]) { delete off[k]; ch = true; }
-                if (ch) store('listen.off.v1', off);
+                if (ch) { store('listen.off.v1', off); say('جزء من الصوت المحفوظ اتمسح من الجهاز (النظام بيمسح التخزين أحيانًا). نزّله تاني لو عاوزه.'); }
                 refresh();
             }).catch(function () { });
         }
