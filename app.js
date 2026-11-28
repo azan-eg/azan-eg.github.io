@@ -521,21 +521,75 @@
     var armedOnce = false;
 
     function armOnFirstTouch() {
-        if (armedOnce) return;
-        armedOnce = true;
         if (!state.alertOn) return;
+        if (armedOnce) {
+            // already unlocked once; just make sure the context is awake
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(function () {});
+            }
+            startKeepAlive();
+            requestWakeLock();
+            return;
+        }
+        armedOnce = true;
         unlockEverything(false);
         askNotifications();
         requestWakeLock();
     }
 
-    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
-        document.addEventListener(ev, armOnFirstTouch, { passive: true });
-    });
+    ['pointerdown', 'touchstart', 'touchend', 'keydown', 'click', 'wheel', 'scroll', 'touchmove']
+        .forEach(function (ev) {
+            document.addEventListener(ev, armOnFirstTouch, { passive: true });
+        });
+    window.addEventListener('scroll', armOnFirstTouch, { passive: true });
+
+    /* Warm the audio path without a gesture. Browsers usually refuse this, so it
+       never claims success: the page keeps saying it is waiting for a first touch. */
+    function tryArmSilently() {
+        if (!state.alertOn) return;
+        if (!audioCtx) audioCtx = makeAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+        }
+        if (!adhanEl) return;
+        try {
+            adhanEl.volume = 0;
+            var p = adhanEl.play();
+            if (p && p.then) {
+                p.then(function () {
+                    adhanEl.pause();
+                    adhanEl.currentTime = 0;
+                    adhanEl.volume = 1;
+                }).catch(function () {
+                    adhanEl.volume = 1;
+                });
+            } else {
+                adhanEl.pause();
+                adhanEl.currentTime = 0;
+                adhanEl.volume = 1;
+            }
+        } catch (e) { /* ignore */ }
+    }
 
     document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible' && state.alertOn) requestWakeLock();
+        if (document.visibilityState !== 'visible') return;
+        if (!state.alertOn) return;
+        requestWakeLock();
+        if (armedOnce) {
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(function () {});
+            }
+            startKeepAlive();
+        } else {
+            tryArmSilently();
+        }
     });
+
+    if (document.readyState === 'complete') {
+        setTimeout(tryArmSilently, 400);
+    } else {
+        window.addEventListener('load', function () { setTimeout(tryArmSilently, 400); });
+    }
 
     function showDialog(name, when, isTest) {
         $('adhan-kicker').textContent = isTest ? 'كده هيظهرلك التنبيه' : 'حان الآن وقت صلاة';
@@ -708,12 +762,12 @@
             var t = ctx.currentTime + 0.005;
             var osc = ctx.createOscillator();
             var gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(strong ? 720 : 560, t);
-            osc.frequency.exponentialRampToValueAtTime(strong ? 420 : 360, t + 0.06);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(strong ? 520 : 400, t);
+            osc.frequency.exponentialRampToValueAtTime(strong ? 320 : 250, t + 0.09);
             gain.gain.setValueAtTime(0.0001, t);
-            gain.gain.exponentialRampToValueAtTime(strong ? 0.13 : 0.07, t + 0.006);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t + (strong ? 0.16 : 0.085));
+            gain.gain.exponentialRampToValueAtTime(strong ? 0.065 : 0.03, t + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + (strong ? 0.22 : 0.13));
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(t);
