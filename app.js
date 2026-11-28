@@ -695,7 +695,7 @@
         qiblaDeg = qiblaBearing(city);
         $('qibla-deg').textContent = Math.round(qiblaDeg) + '°';
         $('qibla-side').textContent = sideName(qiblaDeg);
-        $('qibla-note').textContent = 'اتجاه القبلة من ' + city.name + '، الدرجة محسوبة من الشمال مع عقارب الساعة.';
+        $('qibla-note').textContent = 'السهم بيشاور على الكعبة من ' + city.name + '، والدرجة محسوبة من الشمال مع عقارب الساعة.';
         drawNeedle();
     }
 
