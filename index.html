@@ -18,7 +18,7 @@
 (function () {
     try {
         var t = String(localStorage.getItem('theme.v1') || '').replace(/"/g, '');
-        if (t === 'dark' || t === 'gold') document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.setAttribute('data-theme', t === 'gold' ? 'gold' : 'dark');
     } catch (e) {}
 })();
 </script>
@@ -29,10 +29,8 @@
 
   <header class="hero">
     <div class="hero-top">
-      <span class="flag"><span class="flag-mark" aria-hidden="true"></span> مصر</span>
       <div class="themes" id="themes" role="group" aria-label="شكل الألوان">
-        <button type="button" class="theme-dot" data-theme="green" aria-label="الأخضر" aria-pressed="true"></button>
-        <button type="button" class="theme-dot" data-theme="dark" aria-label="الداكن" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme="dark" aria-label="الداكن" aria-pressed="true"></button>
         <button type="button" class="theme-dot" data-theme="gold" aria-label="الذهبي" aria-pressed="false"></button>
       </div>
     </div>
@@ -74,7 +72,7 @@
         <span class="compass-tick compass-tick-e"></span>
         <span class="compass-tick compass-tick-s"></span>
         <span class="compass-tick compass-tick-w"></span>
-        <span class="needle" id="needle"><span class="needle-head"></span></span>
+        <span class="needle" id="needle"><span class="needle-head" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" role="presentation"><rect x="4.5" y="6" width="15" height="14" rx="1.2" fill="#12100c" stroke="#e8c96f" stroke-width="1.1"/><rect x="4.5" y="9.6" width="15" height="2.4" fill="#e8c96f" opacity="0.9"/><rect x="14.6" y="13.4" width="2.6" height="6.2" fill="#e8c96f" opacity="0.75"/><rect x="4.5" y="4.6" width="15" height="1.9" rx="0.8" fill="#3a3126"/></svg></span></span>
         <span class="compass-hub"></span>
       </div>
       <p class="qibla-value"><span id="qibla-deg">—</span> <span class="qibla-side" id="qibla-side"></span></p>
@@ -84,11 +82,6 @@
       </div>
     </div>
   </section>
-
-  <figure class="photo">
-    <img src="photos/mosque.jpg" alt="منظر للقاهرة وقلعتها ومسجد محمد علي والمآذن فوق المدينة" width="1200" height="800" loading="lazy" />
-    <figcaption>مسجد محمد علي فوق القاهرة. تصوير <bdi>Vyacheslav Argenberg</bdi>، رخصة <bdi>CC BY 4.0</bdi>، عبر ويكيميديا كومنز.</figcaption>
-  </figure>
 
   <section class="block">
     <h2 class="section-title">تنبيه وقت الصلاة</h2>
