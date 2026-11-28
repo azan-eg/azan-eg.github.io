@@ -1,10 +1,10 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v87';
+var CACHE = 'prayer-v88';
 var SHELL = [
     './',
     'index.html',
     'app.css?v=50',
-    'app.js?v=66',
+    'app.js?v=67',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',
@@ -65,7 +65,7 @@ self.addEventListener('fetch', function (event) {
     // Page loads: network first so updates land, offline falls back to the shell.
     if (req.mode === 'navigate') {
         event.respondWith(
-            fetch(req).catch(function () {
+            fetch(req, { cache: 'no-cache' }).catch(function () {
                 return caches.match('index.html').then(function (res) {
                     return res || caches.match('./');
                 });
