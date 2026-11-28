@@ -33,14 +33,15 @@
 (function () {
     try {
         var t = String(localStorage.getItem('theme.v1') || '').replace(/"/g, '');
-        if (t !== 'gold' && t !== 'navy' && t !== 'paper') t = 'dark';
+        if (t === 'paper') t = 'rose';
+        if (t !== 'gold' && t !== 'navy' && t !== 'rose') t = 'dark';
         document.documentElement.setAttribute('data-theme', t);
         var m = document.getElementById('theme-color');
-        if (m) m.setAttribute('content', t === 'gold' ? '#070604' : (t === 'navy' ? '#0f1724' : (t === 'paper' ? '#f2ebdd' : '#0b1512')));
+        if (m) m.setAttribute('content', t === 'gold' ? '#070604' : (t === 'navy' ? '#0f1724' : (t === 'rose' ? '#0a0608' : '#0b1512')));
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=39" />
+<link rel="stylesheet" href="app.css?v=40" />
 </head>
 <body>
 <main class="page">
@@ -51,7 +52,7 @@
         <button type="button" class="theme-dot" data-theme="dark" aria-label="الداكن" aria-pressed="true"></button>
         <button type="button" class="theme-dot" data-theme="gold" aria-label="الذهبي" aria-pressed="false"></button>
         <button type="button" class="theme-dot" data-theme="navy" aria-label="الكحلي" aria-pressed="false"></button>
-        <button type="button" class="theme-dot" data-theme="paper" aria-label="الفاتح" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme="rose" aria-label="الوردي" aria-pressed="false"></button>
       </div>
     </div>
 
@@ -461,7 +462,7 @@
 </div>
 <script src="data.js?v=3"></script>
 <script src="hadith.js?v=1"></script>
-<script src="app.js?v=48"></script>
+<script src="app.js?v=50"></script>
 <!-- Cloudflare Web Analytics --><script>(function(){try{if(/[?&]notrack=1/.test(location.search))localStorage.setItem('no-track','1');if(/[?&]notrack=0/.test(location.search))localStorage.removeItem('no-track');if(localStorage.getItem('no-track')==='1')return;}catch(e){}var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "195eeda8e90249619caa609f4f99bacb"}');document.head.appendChild(s);})();</script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
