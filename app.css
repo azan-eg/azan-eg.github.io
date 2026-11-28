@@ -1878,3 +1878,4 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .nb-log { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 14px; border-radius: 12px; cursor: pointer; color: var(--ink); background: transparent; border: 1.5px solid var(--panel-line); }
 .nb-log.on { border-color: var(--brand-2); color: var(--brand-ink); }
 .nb-sw { margin-top: 2px; }
+.getapp[hidden] { display: none; }
