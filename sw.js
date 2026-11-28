@@ -1,10 +1,10 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v76';
+var CACHE = 'prayer-v77';
 var SHELL = [
     './',
     'index.html',
-    'app.css?v=44',
-    'app.js?v=54',
+    'app.css?v=45',
+    'app.js?v=55',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',
@@ -32,7 +32,7 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
     event.waitUntil(
         caches.keys().then(function (keys) {
-            return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) {
+            return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('prayer-') === 0; }).map(function (k) {
                 return caches.delete(k);
             }));
         }).then(function () { return self.clients.claim(); })
