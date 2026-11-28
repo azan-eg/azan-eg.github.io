@@ -6,7 +6,7 @@
 <title>مواقيت الصلاة في مصر</title>
 <meta name="description" content="مواقيت الصلاة في مدن مصر، مع اتجاه القبلة، وتنبيه وقت كل صلاة، وعداد تسبيح، وأذكار الصباح والمساء." />
 <meta name="theme-color" content="#0b1512" id="theme-color" />
-<link rel="manifest" href="manifest.webmanifest" />
+<link rel="manifest" href="manifest.webmanifest?v=2" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2" />
 <link rel="icon" href="icons/favicon-32.png?v=2" sizes="32x32" type="image/png" />
 <link rel="icon" href="icons/favicon-96.png?v=2" sizes="96x96" type="image/png" />
@@ -66,19 +66,24 @@
     <h2 class="section-title">اتجاه القبلة</h2>
     <div class="panel qibla-panel">
       <div class="compass" id="compass">
-        <span class="compass-letter compass-n">ش</span>
-        <span class="compass-letter compass-e">ق</span>
-        <span class="compass-letter compass-s">ج</span>
-        <span class="compass-letter compass-w">غ</span>
-        <span class="compass-tick compass-tick-n"></span>
-        <span class="compass-tick compass-tick-e"></span>
-        <span class="compass-tick compass-tick-s"></span>
-        <span class="compass-tick compass-tick-w"></span>
-        <span class="needle" id="needle"><span class="needle-head" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" role="presentation"><rect x="4.5" y="6" width="15" height="14" rx="1.2" fill="#12100c" stroke="#e8c96f" stroke-width="1.1"/><rect x="4.5" y="9.6" width="15" height="2.4" fill="#e8c96f" opacity="0.9"/><rect x="14.6" y="13.4" width="2.6" height="6.2" fill="#e8c96f" opacity="0.75"/><rect x="4.5" y="4.6" width="15" height="1.9" rx="0.8" fill="#3a3126"/></svg></span></span>
+        <div class="dial-face" id="dial-face">
+          <span class="compass-letter compass-n">ش</span>
+          <span class="compass-letter compass-e">ق</span>
+          <span class="compass-letter compass-s">ج</span>
+          <span class="compass-letter compass-w">غ</span>
+          <span class="compass-tick compass-tick-n"></span>
+          <span class="compass-tick compass-tick-e"></span>
+          <span class="compass-tick compass-tick-s"></span>
+          <span class="compass-tick compass-tick-w"></span>
+        </div>
+        <span class="needle" id="needle"></span>
+        <span class="kaaba" id="kaaba" title="اتجاه الكعبة">
+          <svg viewBox="0 0 24 24" width="24" height="24" role="presentation" aria-hidden="true"><rect x="4.6" y="6.4" width="14.8" height="13.4" rx="1.1" fill="#12100c" stroke="#e8c96f" stroke-width="1.3"/><rect x="4.6" y="9.8" width="14.8" height="2.3" fill="#e8c96f"/><rect x="14.4" y="13.3" width="2.5" height="6" fill="#e8c96f" opacity="0.85"/><rect x="4.6" y="4.9" width="14.8" height="1.8" rx="0.7" fill="#3a3126"/></svg>
+        </span>
         <span class="compass-hub"></span>
       </div>
       <p class="qibla-value"><span id="qibla-deg">—</span> <span class="qibla-side" id="qibla-side"></span></p>
-      <p class="panel-note" id="qibla-note">اتجاه القبلة محسوب من المدينة اللي مختارها، من الشمال مع عقارب الساعة.</p>
+      <p class="panel-note" id="qibla-note">السهم بيشاور على الكعبة من المكان اللي انت فيه. لو موبايلك فيه بوصلة، دوس «شغّل البوصلة» ولف الموبايل لحد ما السهم والكعبة يبقوا قدامك.</p>
       <div class="panel-actions">
         <button type="button" class="btn" id="compass-btn" hidden>شغّل البوصلة</button>
       </div>
@@ -168,7 +173,7 @@
   </div>
 </dialog>
 
-<audio id="adhan-audio" src="audio/adhan.mp3" preload="none"></audio>
+<audio id="adhan-audio" src="audio/adhan.mp3?v=2" preload="none"></audio>
 
 <script src="data.js"></script>
 <script src="app.js"></script>
