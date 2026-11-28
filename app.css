@@ -1913,3 +1913,5 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .ls-off-del { font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--panel-line); background: transparent; color: var(--ink-2); cursor: pointer; }
 .ls-off-btns .ls-sel { flex: 1 1 100%; }
 .pushbar-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); font-size: 20px; line-height: 1; cursor: pointer; }
+.ls-off-toggle { display: block; width: 100%; font: inherit; font-size: 14px; font-weight: 700; padding: 10px 14px; margin: 0 0 10px; border-radius: 14px; border: 1.5px solid var(--panel-line); background: var(--soft-2); color: var(--brand-ink); cursor: pointer; }
+.ls-off[hidden] { display: none; }
