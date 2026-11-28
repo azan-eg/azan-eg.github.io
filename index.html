@@ -40,7 +40,7 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=36" />
+<link rel="stylesheet" href="app.css?v=37" />
 </head>
 <body>
 <main class="page">
@@ -63,7 +63,8 @@
     <p class="hero-lead">اختر مدينتك لمعرفة مواقيت الصلاة اليومية، مع إمكانية تفعيل التنبيهات لكل صلاة.</p>
 
     <div class="city-picker">
-      <select id="city" aria-label="المدينة"></select>
+      <select id="city" aria-label="المدينة" class="city-native" tabindex="-1" aria-hidden="true"></select>
+      <button type="button" class="city-btn" id="city-btn" aria-haspopup="dialog"><span id="city-btn-t"></span></button>
     </div>
 
     <p class="hero-note">المواقيت حسب الهيئة المصرية العامة للمساحة</p>
@@ -433,7 +434,14 @@
 
 <script src="data.js?v=3"></script>
 <script src="hadith.js?v=1"></script>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "195eeda8e90249619caa609f4f99bacb"}'></script><!-- End Cloudflare Web Analytics -->
+<div class="cps" id="cps" hidden>
+  <div class="cps-back" id="cps-back"></div>
+  <div class="cps-sheet" role="dialog" aria-label="اختار مدينتك">
+    <div class="cps-head"><span>اختار مدينتك</span><button type="button" class="cps-x" id="cps-x" aria-label="إغلاق">&times;</button></div>
+    <div class="cps-list" id="cps-list"></div>
+  </div>
+</div>
 </body>
 </html>
