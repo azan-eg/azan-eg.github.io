@@ -693,16 +693,16 @@
         testBtn.hidden = !state.alertOn;
         if (soundBtn) soundBtn.hidden = !(state.alertOn && state.sound !== 'ready');
 
-        var notifLine = state.notifPerm === 'granted' ? ' وكمان هيوصلك إشعار على الموبايل.' : '';
+        var notifLine = state.notifPerm === 'granted' ? ' وهيوصلك إشعار على الموبايل.' : '';
 
         if (!state.alertOn) {
-            text.textContent = 'التنبيه مقفول، مش هتسمع الأذان ولا هيظهرلك تنبيه. تقدر تشغّله في أي وقت من الزرار اللي فوق.';
+            text.textContent = 'التنبيه مقفول.';
         } else if (ready) {
-            text.textContent = 'التنبيه شغال. الأذان هيشتغل ويظهرلك اسم الصلاة أول ما يدخل وقتها، طول ما الصفحة مفتوحة.' + notifLine;
+            text.textContent = 'الأذان هيشتغل أول ما يدخل وقته والصفحة مفتوحة.' + notifLine;
         } else if (state.sound === 'blocked') {
-            text.textContent = 'التنبيه شغال، بس المتصفح مش سامح بالصوت لحد دلوقتي. دوس في أي حتة في الصفحة أو دوس «فعّل الصوت».';
+            text.textContent = 'دوس في أي حتة أو «فعّل الصوت» علشان الصوت يشتغل.';
         } else {
-            text.textContent = 'التنبيه شغال ومستني أول لمسة منك عشان يفتح الصوت. أول ما تدوس في أي حتة في الصفحة، الصوت هيتفتح لوحده.';
+            text.textContent = 'دوس في أي حتة في الصفحة علشان الصوت يشتغل.';
         }
     }
 
@@ -1640,7 +1640,7 @@
             }
             if (ios && !standalone) { say('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.'); return; }
             var p = Notification.permission;
-            if (p === 'denied') { say('الإشعارات مقفولة من إعدادات المتصفح للموقع. افتحها من هناك علشان الأذان يوصلك.'); return; }
+            if (p === 'denied') { say('الإشعارات مقفولة للموقع. دوس 🔒 جنب العنوان ← الأذونات ← الإشعارات ← سماح. ولو لسه: إعدادات الموبايل ← التطبيقات ← Chrome ← الإشعارات.'); return; }
             if (p === 'granted') { busy = true; subscribe().catch(function () { say('معرفتش أفعّل الإشعار دلوقتي. هجرب تاني بعدين.'); }).then(function () { busy = false; }); return; }
             if (gesture) {
                 try { Promise.resolve(Notification.requestPermission()).then(function () { ensure(); }); } catch (e) { ensure(); }
@@ -1706,12 +1706,17 @@
                 if (on && !busy) { busy = true; return subscribe(true).then(function () { busy = false; }, function () { busy = false; }); }
             }).catch(function () { }).then(function () { checked = true; quick(); });
         }
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden || !supported || subOk || busy || Notification.permission !== 'granted') return;
+            if (read('push.v1', null) === false) return;
+            on = true; paint(); ensure();
+        });
         paint();
         initSync();
         /* السويتش في الإعدادات دايمًا ظاهر، ولو مش متاح بنقول ليه */
         if (!supported) say(ios && !standalone ? 'على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.' : 'المتصفح ده مش بيدعم إشعارات الأذان مع قفل الموقع. افتح الموقع في Chrome.');
         else if (ios && !standalone) say('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.');
-        else if (Notification.permission === 'denied') say('الإشعارات مقفولة من إعدادات المتصفح للموقع. افتحها من هناك علشان الأذان يوصلك.');
+        else if (Notification.permission === 'denied') say('الإشعارات مقفولة للموقع. دوس 🔒 جنب العنوان ← الأذونات ← الإشعارات ← سماح. ولو لسه: إعدادات الموبايل ← التطبيقات ← Chrome ← الإشعارات.');
         if (on && supported && Notification.permission !== 'granted') ensure(); else if (!on) say('');
         if (!supported) { checked = true; quick(); }
     })();
