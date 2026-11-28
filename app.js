@@ -1549,14 +1549,22 @@
         if (!row || !tg) return;
         if (window.AndroidApp) return; /* التطبيق عنده أذانه الخاص */
         var on = read('push.v1', null) === null ? true : read('push.v1', true) === true;
-        var armed = false, busy = false;
+        var armed = false, busy = false, subOk = false, full = false;
+        var qb = $('push-quick'), qbtn = $('push-quick-btn');
         var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
         var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
         row.hidden = false;
 
-        function say(t) { txt.textContent = t || ''; txt.hidden = !t; }
-        function paint() { tg.setAttribute('aria-checked', on ? 'true' : 'false'); tg.classList.toggle('on', on); }
+        function quick() {
+            if (!qb) return;
+            var needInstall = ios && !standalone;
+            var show = needInstall ? true : (supported && !subOk && !full && (!on || Notification.permission !== 'denied'));
+            qb.hidden = !show || subOk;
+            if (!qb.hidden) $('push-quick-t').textContent = needInstall ? 'فعّل إشعار الأذان (ضيف الموقع للشاشة الرئيسية الأول)' : 'فعّل إشعار الأذان';
+        }
+        function say(t) { txt.textContent = t || ''; txt.hidden = !t; quick(); }
+        function paint() { tg.setAttribute('aria-checked', on ? 'true' : 'false'); tg.classList.toggle('on', on); quick(); }
         function b64(s) {
             var p = (s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
             var r = atob(p), o = new Uint8Array(r.length);
@@ -1600,11 +1608,13 @@
             }).then(function (s) {
                 return post('/sub', { endpoint: s.endpoint, city: city.name }).then(function (r) {
                     if (r && r.full) {
+                        full = true; subOk = false;
                         s.unsubscribe().catch(function () { });
                         say('الاشتراكات مكتملة دلوقتي. هيفضل تنبيه الأذان والصفحة مفتوحة شغال زي الأول.');
                         return;
                     }
                     store('push.city', city.name);
+                    subOk = true; full = false;
                     say('تمام، هيوصلك إشعار الأذان في وقته حتى لو الموقع مقفول.');
                 });
             });
@@ -1644,12 +1654,21 @@
                 }).catch(function () { });
             }
             store('push.city', '');
+            subOk = false;
             say('اتقفل. مش هيوصلك إشعار والموقع مقفول.');
         }
         tg.addEventListener('click', function () {
             on = !on; store('push.v1', on); paint();
             if (on) ensure(); else off();
         });
+        if (qbtn) qbtn.addEventListener('click', function () {
+            if (ios && !standalone) { location.href = 'install.html'; return; }
+            if (!on) { on = true; store('push.v1', true); paint(); }
+            if (!armed) ensure();
+        });
+        if (supported && Notification.permission === 'granted') {
+            navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { if (s && read('push.city', '') === city.name) { subOk = true; quick(); } }).catch(function () { });
+        }
         paint();
         if (on) ensure(); else say('');
     })();
