@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v1';
+var CACHE = 'prayer-v2';
 var SHELL = [
     './',
     'index.html',
@@ -11,7 +11,9 @@ var SHELL = [
     'icons/icon-192.png',
     'icons/icon-512.png',
     'icons/apple-touch-icon.png',
-    'icons/favicon-32.png'
+    'icons/favicon-32.png',
+    'icons/icon.svg',
+    'audio/adhan.mp3'
 ];
 
 self.addEventListener('install', function (event) {
