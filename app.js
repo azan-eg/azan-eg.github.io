@@ -1156,11 +1156,11 @@
 
     /* ---------- themes ---------- */
 
-    var THEME_COLORS = { dark: '#0b1512', gold: '#070604', navy: '#0f1724' };
+    var THEME_COLORS = { dark: '#0b1512', gold: '#070604', navy: '#0f1724', paper: '#f2ebdd' };
     var themeBtns = Array.prototype.slice.call(document.querySelectorAll('#themes .theme-dot'));
 
     function applyTheme(name, save) {
-        if (name !== 'gold' && name !== 'navy') name = 'dark';
+        if (['gold', 'navy', 'paper'].indexOf(name) === -1) name = 'dark';
         document.documentElement.setAttribute('data-theme', name);
         var meta = $('theme-color');
         if (meta) meta.setAttribute('content', THEME_COLORS[name]);
@@ -1261,6 +1261,23 @@
         if (stampOf(now) !== stampOf(state.now)) load();
         tick();
     }, 1000);
+
+    /* ---------- ظهور ناعم للأقسام ---------- */
+    try {
+        var blocks = Array.prototype.slice.call(document.querySelectorAll('.block'));
+        if ('IntersectionObserver' in window && blocks.length) {
+            document.documentElement.classList.add('js-reveal');
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (en.isIntersecting) {
+                        en.target.classList.add('is-in');
+                        io.unobserve(en.target);
+                    }
+                });
+            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+            blocks.forEach(function (b) { io.observe(b); });
+        }
+    } catch (e) { /* keep everything visible */ }
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
