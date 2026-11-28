@@ -25,7 +25,7 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=11" />
+<link rel="stylesheet" href="app.css?v=12" />
 </head>
 <body>
 <main class="page">
@@ -181,11 +181,24 @@
         <button type="button" class="reset-btn sound-toggle" id="tasbeeh-mute" aria-pressed="true">الصوت شغال</button>
         <button type="button" class="reset-btn" id="tasbeeh-reset">إعادة من الأول</button>
       </div>
+      <div class="tasbeeh-days" id="tasbeeh-days" aria-label="آخر سبعة أيام"></div>
     </div>
   </section>
 
   <section class="block">
     <h2 class="section-title">أذكار الصباح والمساء</h2>
+    <div class="panel adhkar-alert">
+      <div class="switch-row">
+        <span class="switch-label">تنبيه أذكار الصباح</span>
+        <button type="button" class="switch on" id="adhkar-morning" role="switch" aria-checked="true"><span class="switch-knob"></span></button>
+      </div>
+      <div class="switch-row">
+        <span class="switch-label">تنبيه أذكار المساء</span>
+        <button type="button" class="switch on" id="adhkar-evening" role="switch" aria-checked="true"><span class="switch-knob"></span></button>
+      </div>
+      <p class="panel-note" id="adhkar-note"></p>
+    </div>
+
     <div class="tabs" id="adhkar-tabs">
       <button type="button" class="tab" data-tab="morning">أذكار الصباح</button>
       <button type="button" class="tab" data-tab="evening">أذكار المساء</button>
@@ -217,6 +230,6 @@
 <audio id="adhan-audio" src="audio/adhan.mp3?v=4" preload="none"></audio>
 
 <script src="data.js?v=3"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
