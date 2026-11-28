@@ -1283,6 +1283,33 @@
         }).catch(function () { /* يسيب النص الثابت */ });
     }
 
+    /* ---------- إشعار تحديث التطبيق (جوه التطبيق بس) ---------- */
+    function checkAppUpdate() {
+        try {
+            if (!window.AndroidApp || !window.AndroidApp.versionCode) return;
+            var cur = Number(window.AndroidApp.versionCode()) || 0;
+            if (!cur) return;
+            fetch('versions.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }).then(function (d) {
+                if (!d || !d.versionCode || d.versionCode <= cur) return;
+                var seen = 0;
+                try { seen = Number(localStorage.getItem('upd.seen.v1')) || 0; } catch (e) { /* ignore */ }
+                if (seen >= d.versionCode) return;
+                $('upd-v').textContent = d.version ? '(' + d.version + ')' : '';
+                $('upd').hidden = false;
+                $('upd-go').onclick = function () {
+                    try { window.AndroidApp.openUrl(d.url); } catch (e) { /* ignore */ }
+                };
+                $('upd-x').onclick = function () {
+                    $('upd').hidden = true;
+                    try { localStorage.setItem('upd.seen.v1', String(d.versionCode)); } catch (e) { /* ignore */ }
+                };
+            }).catch(function () { /* من غير نت: مفيش إشعار */ });
+        } catch (e) { /* ignore */ }
+    }
+
     var WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
     /* ---------- wiring ---------- */
@@ -1316,6 +1343,7 @@
     renderAdhkarAlert();
     renderAdhkar();
     loadAppVersion();
+    checkAppUpdate();
     load();
 
     setInterval(function () {
