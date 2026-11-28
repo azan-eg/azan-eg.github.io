@@ -1553,7 +1553,10 @@
         var qb = $('push-quick'), qbtn = $('push-quick-btn');
         var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-        var dismissed = read('push.dismiss.v1', false) === true;
+        var dsm = read('push.dismiss.v1', 0);
+        if (dsm === true) { dsm = Date.now(); store('push.dismiss.v1', dsm); }
+        var dismissed = typeof dsm === 'number' && dsm > 0 && Date.now() - dsm < 30 * 864e5;
+        var checked = false;
         var inapp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|MicroMessenger|Line\/|; wv\)/i.test(navigator.userAgent);
         var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
         row.hidden = false;
@@ -1562,7 +1565,8 @@
             if (!qb) return;
             var needInstall = ios && !standalone;
             var copyMode = !supported && !ios && inapp;
-            var show = dismissed ? false : needInstall || copyMode ? true : (supported && !subOk && !full && (!on || Notification.permission !== 'denied'));
+            var userOff = read('push.v1', null) === false;
+            var show = (!checked && supported && !needInstall) || dismissed || userOff || read('push.done.v1', false) === true ? false : needInstall || copyMode ? true : (supported && !subOk && !full && (!on || Notification.permission !== 'denied'));
             qb.hidden = !show || subOk;
             qbtn.setAttribute('data-mode', copyMode ? 'copy' : needInstall ? 'install' : 'ask');
             if (!qb.hidden) {
@@ -1607,7 +1611,7 @@
             if (on && read('push.city', '') !== city.name && Notification.permission === 'granted') ensure();
         };
 
-        function subscribe() {
+        function subscribe(silent) {
             return navigator.serviceWorker.ready.then(function (reg) {
                 return reg.pushManager.getSubscription().then(function (s) {
                     return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(KEY) });
@@ -1620,9 +1624,9 @@
                         say('الاشتراكات مكتملة دلوقتي. هيفضل تنبيه الأذان والصفحة مفتوحة شغال زي الأول.');
                         return;
                     }
-                    store('push.city', city.name);
+                    store('push.city', city.name); store('push.sync', Date.now()); store('push.done.v1', true);
                     subOk = true; full = false;
-                    say('تمام، هيوصلك إشعار الأذان في وقته حتى لو الموقع مقفول.');
+                    if (silent) quick(); else say('تمام، هيوصلك إشعار الأذان في وقته حتى لو الموقع مقفول.');
                 });
             });
         }
@@ -1653,7 +1657,7 @@
                     return s.unsubscribe();
                 }).catch(function () { });
             }
-            store('push.city', '');
+            store('push.city', ''); store('push.done.v1', false);
             subOk = false;
             say('اتقفل. مش هيوصلك إشعار والموقع مقفول.');
         }
@@ -1662,7 +1666,7 @@
             if (on) ensure(true); else off();
         });
         var qx = $('push-quick-x');
-        if (qx) qx.addEventListener('click', function () { dismissed = true; store('push.dismiss.v1', true); quick(); });
+        if (qx) qx.addEventListener('click', function () { dismissed = true; store('push.dismiss.v1', Date.now()); quick(); });
         if (qbtn) qbtn.addEventListener('click', function () {
             var m = qbtn.getAttribute('data-mode');
             if (m === 'copy') {
@@ -1680,11 +1684,30 @@
             }
             ensure(true);
         });
-        if (supported && Notification.permission === 'granted') {
-            navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { if (s && read('push.city', '') === city.name) { subOk = true; quick(); } }).catch(function () { });
+        function initSync() {
+            var perm = supported ? Notification.permission : 'none';
+            if (perm !== 'granted') {
+                if (perm === 'denied') store('push.done.v1', false);
+                checked = true; quick(); return;
+            }
+            navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
+                if (s) {
+                    subOk = true; store('push.done.v1', true);
+                    if (!on) return;
+                    var due = read('push.city', '') !== city.name || Date.now() - Number(read('push.sync', 0)) > 864e5;
+                    if (due) return post('/sub', { endpoint: s.endpoint, city: city.name }).then(function (r) {
+                        if (r && !r.full) { store('push.city', city.name); store('push.sync', Date.now()); }
+                    });
+                    return;
+                }
+                store('push.done.v1', false);
+                if (on && !busy) { busy = true; return subscribe(true).then(function () { busy = false; }, function () { busy = false; }); }
+            }).catch(function () { }).then(function () { checked = true; quick(); });
         }
         paint();
-        if (on) ensure(); else say('');
+        initSync();
+        if (on && supported && Notification.permission !== 'granted') ensure(); else if (!on) say('');
+        if (!supported) { checked = true; quick(); }
     })();
 
 
