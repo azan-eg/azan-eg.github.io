@@ -2147,6 +2147,8 @@
         showView(VIEW_IDS.indexOf(h0) > -1 ? h0 : 'home', true);
     } catch (e) { /* tabs failed */ }
 
+    try { var qs = $('qshort'); if (qs) qs.addEventListener('click', function () { goTo('qibla'); }); } catch (e) { /* qibla shortcut */ }
+
     /* ---------- المصحف ---------- */
     var mf = read('mushaf.v1', null);
     if (!mf || typeof mf !== 'object') mf = {};
