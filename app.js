@@ -1755,13 +1755,14 @@ function setSrc(n, done) {
         var mgr = document.createElement('div');
         mgr.className = 'ls-off';
         mgr.innerHTML = '<p class="ls-off-info" id="ls-off-info"></p><div class="ls-off-btns"><select id="ls-off-sel" class="ls-sel" aria-label="حمّل للأوفلاين"></select><button type="button" class="ls-off-del" id="ls-off-all">امسح كل المحفوظ</button></div>';
-        var tgl = document.createElement('button');
-        tgl.type = 'button'; tgl.className = 'ls-off-toggle'; tgl.setAttribute('aria-expanded', 'false'); tgl.textContent = '⬇ تحميل للأوفلاين';
+        var tgl = document.createElement('div');
+        tgl.className = 'switch-row ls-off-row';
+        tgl.innerHTML = '<span class="switch-label" id="ls-off-l">تحميل للأوفلاين</span><button type="button" class="switch" id="ls-off-sw" role="switch" aria-checked="false" aria-labelledby="ls-off-l"><span class="switch-knob"></span></button>';
         mgr.hidden = true;
-        tgl.addEventListener('click', function () {
+        var tsw = tgl.querySelector('#ls-off-sw');
+        tsw.addEventListener('click', function () {
             var open = mgr.hidden; mgr.hidden = !open;
-            tgl.setAttribute('aria-expanded', open ? 'true' : 'false');
-            tgl.textContent = open ? '✕ اقفل التحميل للأوفلاين' : '⬇ تحميل للأوفلاين';
+            tsw.setAttribute('aria-checked', open ? 'true' : 'false'); tsw.classList.toggle('on', open);
         });
         list.parentNode.insertBefore(tgl, list);
         list.parentNode.insertBefore(mgr, list);
