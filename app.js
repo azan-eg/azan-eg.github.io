@@ -189,13 +189,20 @@
         return String(n).replace(/^[0-9\s]+/, '').replace(/^ال/, '')
             .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
     }
-    CITIES.slice().sort(function (x, y) {
-        return cityKey(x.name).localeCompare(cityKey(y.name), 'ar');
-    }).forEach(function (c) {
-        var opt = document.createElement('option');
-        opt.value = c.name;
-        opt.textContent = c.name;
-        citySelect.appendChild(opt);
+    CITY_GROUPS.slice().sort(function (g1, g2) {
+        return cityKey(g1.label).localeCompare(cityKey(g2.label), 'ar');
+    }).forEach(function (g) {
+        var group = document.createElement('optgroup');
+        group.label = g.label;
+        g.cities.slice().sort(function (x, y) {
+            return cityKey(x.name).localeCompare(cityKey(y.name), 'ar');
+        }).forEach(function (c) {
+            var opt = document.createElement('option');
+            opt.value = c.name;
+            opt.textContent = c.name;
+            group.appendChild(opt);
+        });
+        citySelect.appendChild(group);
     });
     citySelect.value = city.name;
     citySelect.addEventListener('change', function () {
