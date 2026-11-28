@@ -31,6 +31,20 @@ while d <= today:
     data["days"].setdefault(str(d), {"v": 0, "pv": 0, "c": {}})
     d += dt.timedelta(days=1)
 data["days"] = dict(sorted(data["days"].items()))
+# APK download counts per release (cumulative snapshot per day)
+try:
+    h = {"Accept": "application/vnd.github+json", "User-Agent": "azan-stats"}
+    if os.environ.get("GH_TOKEN"):
+        h["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+    rel = json.load(urllib.request.urlopen(urllib.request.Request(
+        "https://api.github.com/repos/azan-eg/azan-eg.github.io/releases?per_page=100", headers=h), timeout=60))
+    snap = {}
+    for r in rel:
+        snap[r["tag_name"]] = sum(a.get("download_count", 0) for a in r.get("assets", []))
+    data.setdefault("downloads", {})[str(today)] = snap
+    print("downloads:", snap)
+except Exception as e:
+    print("downloads skipped:", e)
 data["updated"] = dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
 json.dump(data, open("stats.json", "w"), ensure_ascii=False, indent=1)
 print("days:", len(data["days"]))
