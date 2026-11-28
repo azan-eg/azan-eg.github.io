@@ -199,6 +199,7 @@
         var el = $('status');
         el.textContent = text || '';
         el.className = 'status' + (kind ? ' ' + kind : '');
+        if (kind === 'error') { var sk = $('skeleton'); if (sk) sk.hidden = true; }
     }
 
     /* جوه تطبيق الأندرويد، التطبيق بيحسب المواقيت بنفسه من غير نت ويسلمها للصفحة. */
@@ -308,6 +309,8 @@
         if (!state.today) return;
         $('hijri').textContent = state.today.hijri;
         $('prayers').hidden = false;
+        var sk = $('skeleton');
+        if (sk) sk.hidden = true;
 
         var grid = $('grid');
         grid.innerHTML = '';
@@ -359,6 +362,14 @@
             $('next-label').textContent = 'الصلاة الجاية في ' + city.name + '، ' + dateFmt.format(now);
             $('next-value').textContent = np.name + ' الساعة ' + timeFmt.format(np.at) +
                 '، باقي ' + countdownText(np.at.getTime() - now.getTime());
+            var nn = $('next-name'), na = $('next-at'), nc = $('next-count');
+            if (nn) nn.textContent = np.name;
+            if (na) na.textContent = 'الساعة ' + timeFmt.format(np.at);
+            if (nc) {
+                var tot = Math.max(0, Math.floor((np.at.getTime() - now.getTime()) / 1000));
+                var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+                nc.textContent = p2(Math.floor(tot / 3600)) + ':' + p2(Math.floor((tot % 3600) / 60)) + ':' + p2(tot % 60);
+            }
         }
 
         Array.prototype.forEach.call(document.querySelectorAll('.card'), function (card) {
@@ -724,16 +735,14 @@
 
     var INSTALL_STEPS = {
         ios: [
-            'افتح اللينك من سفاري. لو اللينك جالك على واتساب أو فيسبوك، دوس «فتح في المتصفح» الأول.',
-            'دوس زرار المشاركة، المربع اللي فيه سهم طالع لفوق، في شريط سفاري تحت.',
-            'اختار «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).',
-            'سمّيها «مواقيت الصلاة» ودوس «إضافة». الأيقونة هتظهر على الشاشة الرئيسية.'
+            'افتح الموقع من سفاري (مش من واتساب).',
+            'دوس زرار المشاركة تحت.',
+            'اختار «إضافة إلى الشاشة الرئيسية».'
         ],
         android: [
-            'افتح اللينك من كروم. لو اللينك جالك على واتساب أو فيسبوك، دوس «فتح في المتصفح» الأول.',
-            'دوس على النقط التلاتة اللي فوق على اليمين.',
-            'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» (Install app).',
-            'دوس «تثبيت». الأيقونة هتظهر على الشاشة الرئيسية.'
+            'افتح الموقع من كروم (مش من واتساب).',
+            'دوس النقط التلاتة فوق.',
+            'اختار «تثبيت التطبيق»، وبعدها «تثبيت».'
         ]
     };
 
@@ -763,7 +772,15 @@
         tab.addEventListener('click', function () {
             platform = tab.dataset.platform;
             renderSteps();
-            if (platform === 'android' && deferredPrompt) {
+        });
+    });
+
+    (function () {
+        var btn = $('install-btn');
+        var more = $('install-more');
+        if (!btn || !more) return;
+        btn.addEventListener('click', function () {
+            if (deferredPrompt) {
                 var p = deferredPrompt;
                 deferredPrompt = null;
                 try { p.prompt(); } catch (e) { /* ignore */ }
@@ -773,9 +790,13 @@
                 } else {
                     renderInstall();
                 }
+                return;
             }
+            var open = more.hidden;
+            more.hidden = !open;
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
-    });
+    })();
 
     function isStandalone() {
         return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -784,8 +805,7 @@
     function renderInstall() {
         var installed = isStandalone();
         $('install-installed').hidden = !installed;
-        $('install-tabs').hidden = installed;
-        $('install-steps-list').hidden = installed;
+        $('install-main').hidden = installed;
         renderSteps();
     }
 
@@ -1487,6 +1507,8 @@
             return;
         }
         title.textContent = HIJRI_MONTHS[cal.m - 1] + ' ' + cal.y;
+        var tdb = $('cal-today'), thp = hijriToday();
+        if (tdb) tdb.hidden = !!(thp && thp.y === cal.y && thp.m === cal.m);
         if (note) note.textContent = 'التقويم من أم القرى عن طريق Aladhan، وبداية الشهر بتتأكد بالرؤية.';
 
         var today = new Date();
@@ -1610,6 +1632,10 @@
         var sec = $('friday');
         if (!sec) return;
         sec.hidden = new Date().getDay() !== 5;
+        var ft = $('friday-time');
+        if (ft && state.today && state.today.timings && state.today.timings.Dhuhr) {
+            ft.textContent = 'صلاة الجمعة بعد أذان الظهر، الساعة ' + timeFmt.format(at(new Date(), state.today.timings.Dhuhr)) + ' تقريبًا في ' + city.name + '.';
+        }
     }
 
     try {
@@ -1618,6 +1644,60 @@
         if (prevBtn) prevBtn.addEventListener('click', function () { showMonth(cal.y || 1448, (cal.m || 1) - 1); });
         if (nextBtn) nextBtn.addEventListener('click', function () { showMonth(cal.y || 1448, (cal.m || 1) + 1); });
     } catch (e) { /* no calendar */ }
+
+    /* ---------- رجوع لشهر النهارده ---------- */
+    try {
+        var todayBtn = $('cal-today');
+        if (todayBtn) todayBtn.addEventListener('click', function () {
+            var hp = hijriToday();
+            if (hp) showMonth(hp.y, hp.m);
+        });
+    } catch (e) { /* no calendar */ }
+
+    /* ---------- شريط التنقل السفلي (اختياري) ---------- */
+    try {
+        var tb = $('tabbar');
+        var tbBtn = $('tabbar-toggle');
+        var tbOn = false;
+        try { tbOn = localStorage.getItem('tabbar.v1') === '1'; } catch (e) { /* private */ }
+        var tbIO = null;
+        function setTabbar(on) {
+            tbOn = on;
+            document.documentElement.classList.toggle('has-tabbar', on);
+            tb.hidden = !on;
+            tbBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            tbBtn.textContent = on ? '☰ شريط التنقل: شغال' : '☰ شريط التنقل';
+            try { localStorage.setItem('tabbar.v1', on ? '1' : '0'); } catch (e) { /* private */ }
+            if (tbIO) { tbIO.disconnect(); tbIO = null; }
+            if (on && 'IntersectionObserver' in window) {
+                var links = Array.prototype.slice.call(tb.querySelectorAll('a'));
+                tbIO = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) {
+                        if (!en.isIntersecting) return;
+                        links.forEach(function (a) { a.classList.toggle('on', a.dataset.target === en.target.id); });
+                    });
+                }, { rootMargin: '-35% 0px -55% 0px' });
+                links.forEach(function (a) {
+                    var t = document.getElementById(a.dataset.target);
+                    if (t) tbIO.observe(t);
+                });
+            }
+        }
+        if (tb && tbBtn) {
+            tbBtn.addEventListener('click', function () { setTabbar(!tbOn); });
+            tb.addEventListener('click', function (e) {
+                var a = e.target.closest ? e.target.closest('a') : null;
+                if (!a) return;
+                e.preventDefault();
+                var t = document.getElementById(a.dataset.target);
+                if (t) {
+                    if (t.hidden) t = document.getElementById('hijri-cal');
+                    t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+                }
+            });
+            setTabbar(tbOn);
+        }
+    } catch (e) { /* tab bar is optional */ }
 
     /* ---------- ظهور ناعم للأقسام ---------- */
     try {
