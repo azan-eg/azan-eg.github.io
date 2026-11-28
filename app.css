@@ -1916,3 +1916,7 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .ls-off-toggle { display: block; width: 100%; font: inherit; font-size: 14px; font-weight: 700; padding: 10px 14px; margin: 0 0 10px; border-radius: 14px; border: 1.5px solid var(--panel-line); background: var(--soft-2); color: var(--brand-ink); cursor: pointer; }
 .ls-off[hidden] { display: none; }
 .ls-off-row { margin: 0 0 10px; }
+.ls-off-row { padding: 10px 14px; border: 1.5px solid var(--panel-line); border-radius: 16px; background: var(--soft-2); transition: border-color .2s, background .2s; }
+.ls-off-row.open { border-color: var(--accent); background: var(--soft); }
+.ls-off-txt { display: flex; flex-direction: column; gap: 2px; }
+.ls-off-txt small { font-size: 12px; color: var(--ink-2); }
