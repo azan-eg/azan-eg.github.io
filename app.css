@@ -1905,5 +1905,3 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 
 .pushbar-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); font-size: 20px; line-height: 1; cursor: pointer; }
 
-.linkbtn { font: inherit; font-size: 13px; background: none; border: 0; padding: 4px 0; color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.panel-head[hidden] { display: none; }
