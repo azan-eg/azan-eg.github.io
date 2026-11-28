@@ -90,7 +90,7 @@
         cityName: read('city.v1', 'القاهرة'),
         today: null,
         tomorrow: null,
-        alertOn: read('alert.v1', false) === true,
+        alertOn: (function () { var v = read('alert.v1', null); return v === null ? true : v === true; })(),
         sound: 'idle',
         notifPerm: (typeof Notification !== 'undefined' && Notification.permission) || 'unsupported',
         fired: null,
@@ -299,16 +299,58 @@
         });
     }
 
-    function armSound() {
+    function unlockAudio(withChime) {
         if (!audioCtx) audioCtx = makeAudio();
         if (!audioCtx) {
             state.sound = 'blocked';
             return Promise.resolve(false);
         }
-        return ring().then(function (ok) {
-            state.sound = ok ? 'ready' : 'blocked';
-            return ok;
+        var ctx = audioCtx;
+        var started = ctx.state === 'running'
+            ? Promise.resolve(true)
+            : ctx.resume().then(function () { return ctx.state === 'running'; }).catch(function () { return false; });
+
+        return started.then(function (ok) {
+            if (!ok) {
+                state.sound = 'blocked';
+                return false;
+            }
+            if (withChime) {
+                return ring().then(function (rang) {
+                    state.sound = rang ? 'ready' : 'blocked';
+                    return rang;
+                });
+            }
+            try {
+                var o = ctx.createOscillator();
+                var g = ctx.createGain();
+                g.gain.setValueAtTime(0.0001, ctx.currentTime);
+                o.connect(g);
+                g.connect(ctx.destination);
+                o.start();
+                o.stop(ctx.currentTime + 0.02);
+            } catch (e) { /* ignore */ }
+            state.sound = 'ready';
+            return true;
         });
+    }
+
+    /* A near-silent tone keeps the audio context awake so the adhan can play later
+       without another tap. It is inaudible and stops when the page unloads. */
+    var keepAlive = null;
+
+    function startKeepAlive() {
+        if (keepAlive || !audioCtx || audioCtx.state !== 'running') return;
+        try {
+            var o = audioCtx.createOscillator();
+            var g = audioCtx.createGain();
+            g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            o.frequency.setValueAtTime(30, audioCtx.currentTime);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start();
+            keepAlive = o;
+        } catch (e) { /* ignore */ }
     }
 
     /* ---------- alert ---------- */
@@ -325,64 +367,104 @@
         pill.classList.toggle('on', ready);
         pillText.textContent = !state.alertOn
             ? 'التنبيه مقفول'
-            : (state.sound === 'ready' ? 'التنبيه شغال' : (state.sound === 'blocked' ? 'التنبيه شغال، من غير صوت' : 'التنبيه متسجل'));
+            : (ready ? 'التنبيه شغال' : 'التنبيه شغال، مستني أول لمسة');
 
-        toggle.textContent = state.alertOn ? 'اقفل التنبيه' : 'شغّل التنبيه';
+        toggle.setAttribute('aria-checked', state.alertOn ? 'true' : 'false');
         toggle.classList.toggle('on', state.alertOn);
-        toggle.classList.toggle('primary', !state.alertOn);
 
         testBtn.hidden = !state.alertOn;
-        if (soundBtn) soundBtn.hidden = !(state.alertOn && state.sound === 'idle');
+        if (soundBtn) soundBtn.hidden = !(state.alertOn && state.sound !== 'ready');
 
-        var notifLine = '';
-        if (state.notifPerm === 'granted') notifLine = ' وكمان هيوصلك إشعار على الموبايل.';
+        var notifLine = state.notifPerm === 'granted' ? ' وكمان هيوصلك إشعار على الموبايل.' : '';
 
         if (!state.alertOn) {
-            text.textContent = 'لو شغّلته، هتسمع الأذان وتظهرلك رسالة باسم الصلاة أول ما يدخل وقتها، طول ما الصفحة مفتوحة.';
-        } else if (state.sound === 'ready') {
-            text.textContent = 'هيشتغل الأذان وتظهرلك رسالة باسم الصلاة أول ما يدخل وقتها، طول ما الصفحة مفتوحة.' + notifLine;
+            text.textContent = 'التنبيه مقفول، مش هتسمع الأذان ولا هيظهرلك تنبيه. تقدر تشغّله في أي وقت من الزرار اللي فوق.';
+        } else if (ready) {
+            text.textContent = 'التنبيه شغال. الأذان هيشتغل ويظهرلك اسم الصلاة أول ما يدخل وقتها، طول ما الصفحة مفتوحة.' + notifLine;
         } else if (state.sound === 'blocked') {
-            text.textContent = 'التنبيه شغال، بس المتصفح مش بيسمح بالصوت هنا، فالرسالة هتظهر من غير نغمة.';
+            text.textContent = 'التنبيه شغال، بس المتصفح مش سامح بالصوت لحد دلوقتي. دوس في أي حتة في الصفحة أو دوس «فعّل الصوت».';
         } else {
-            text.textContent = 'التنبيه متسجل إنه شغال، بس المتصفح لسه مقفول الصوت في الزيارة دي. دوس «شغّل الصوت» مرة عشان يسمح بيه.';
+            text.textContent = 'التنبيه شغال ومستني أول لمسة منك عشان يفتح الصوت. أول ما تدوس في أي حتة في الصفحة، الصوت هيتفتح لوحده.';
         }
     }
 
-    function toggleAlert() {
-        if (state.alertOn) {
-            state.alertOn = false;
-            store('alert.v1', false);
+    var notifAsked = false;
+
+    function askNotifications() {
+        if (typeof Notification === 'undefined') return;
+        if (Notification.permission !== 'default') {
+            state.notifPerm = Notification.permission;
             renderAlert();
             return;
         }
-
-        if (!audioCtx) audioCtx = makeAudio();
-        var ringing = ring();
-        var arming = armAdhan();
-
-        var permPromise = null;
-        if (typeof Notification !== 'undefined') {
-            if (Notification.permission === 'default') {
-                try { permPromise = Notification.requestPermission(); } catch (e) { permPromise = null; }
-            } else {
-                state.notifPerm = Notification.permission;
-            }
-        }
-
-        Promise.all([ringing, arming]).then(function (r) {
-            state.sound = (r[0] || r[1]) ? 'ready' : 'blocked';
-            state.alertOn = true;
-            store('alert.v1', true);
-            renderAlert();
-        });
-
-        if (permPromise) {
-            permPromise.then(function (perm) {
+        if (notifAsked) return;
+        notifAsked = true;
+        var p = null;
+        try { p = Notification.requestPermission(); } catch (e) { p = null; }
+        if (p && p.then) {
+            p.then(function (perm) {
                 state.notifPerm = perm;
                 renderAlert();
             }).catch(function () {});
         }
     }
+
+    var wakeLock = null;
+
+    function requestWakeLock() {
+        if (!state.alertOn) return;
+        if (!navigator.wakeLock || wakeLock) return;
+        try {
+            navigator.wakeLock.request('screen').then(function (lock) {
+                wakeLock = lock;
+                lock.addEventListener('release', function () { wakeLock = null; });
+            }).catch(function () { /* not allowed or hidden tab */ });
+        } catch (e) { /* ignore */ }
+    }
+
+    function unlockEverything(withChime) {
+        Promise.all([unlockAudio(!!withChime), armAdhan()]).then(function (r) {
+            if (r[0] || r[1]) state.sound = 'ready';
+            else if (state.sound !== 'ready') state.sound = 'blocked';
+            renderAlert();
+            startKeepAlive();
+        });
+    }
+
+    function setAlert(on) {
+        state.alertOn = on;
+        store('alert.v1', on);
+        renderAlert();
+        if (on) {
+            unlockEverything(false);
+            askNotifications();
+            requestWakeLock();
+        } else {
+            if (wakeLock) {
+                try { wakeLock.release(); } catch (e) { /* ignore */ }
+                wakeLock = null;
+            }
+        }
+    }
+
+    var armedOnce = false;
+
+    function armOnFirstTouch() {
+        if (armedOnce) return;
+        armedOnce = true;
+        if (!state.alertOn) return;
+        unlockEverything(false);
+        askNotifications();
+        requestWakeLock();
+    }
+
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
+        document.addEventListener(ev, armOnFirstTouch, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && state.alertOn) requestWakeLock();
+    });
 
     function showDialog(name, when, isTest) {
         $('adhan-kicker').textContent = isTest ? 'كده هيظهرلك التنبيه' : 'حان الآن وقت صلاة';
@@ -399,8 +481,8 @@
         var title = 'حان الآن وقت صلاة ' + name;
         var options = {
             body: timeFmt.format(when) + ' في ' + city.name,
-            icon: 'icons/icon-192.png',
-            badge: 'icons/favicon-32.png',
+            icon: 'icons/icon-192-v3.png',
+            badge: 'icons/favicon-32-v3.png',
             tag: 'adhan',
             lang: 'ar',
             dir: 'rtl'
@@ -536,8 +618,60 @@
         phrase: read('tasbeeh-phrase.v1', 0),
         counts: read('tasbeeh-counts.v1', {})
     };
+    var tasbeehMuted = read('tasbeeh-mute.v1', false) === true;
+
+    function clickTick(strong) {
+        if (tasbeehMuted) return;
+        if (!audioCtx) audioCtx = makeAudio();
+        if (!audioCtx) return;
+        var ctx = audioCtx;
+        var go = ctx.state === 'running'
+            ? Promise.resolve(true)
+            : ctx.resume().then(function () { return true; }).catch(function () { return false; });
+
+        go.then(function (ok) {
+            if (!ok) return;
+            var t = ctx.currentTime + 0.005;
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(strong ? 720 : 560, t);
+            osc.frequency.exponentialRampToValueAtTime(strong ? 420 : 360, t + 0.06);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(strong ? 0.13 : 0.07, t + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + (strong ? 0.16 : 0.085));
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.22);
+        });
+    }
+
+    function buzz(pattern) {
+        if (typeof navigator.vibrate !== 'function') return;
+        try { navigator.vibrate(pattern); } catch (e) { /* ignore */ }
+    }
+
+    function replayClass(el, cls, ms) {
+        if (!el) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        if (!el._pulseTimers) el._pulseTimers = {};
+        if (el._pulseTimers[cls]) clearTimeout(el._pulseTimers[cls]);
+        el._pulseTimers[cls] = setTimeout(function () { el.classList.remove(cls); }, ms);
+    }
     if (typeof tasbeeh.phrase !== 'number' || tasbeeh.phrase < 0 || tasbeeh.phrase >= PHRASES.length) tasbeeh.phrase = 0;
     if (!tasbeeh.counts || typeof tasbeeh.counts !== 'object') tasbeeh.counts = {};
+
+    function progressText(count) {
+        if (count === 0) return 'الهدف: ٣٣';
+        if (count < 33) return 'الهدف: ٣٣ — باقي ' + (33 - count);
+        if (count === 33) return 'تمّ الهدف ٣٣ — ربنا يتقبل';
+        if (count < 99) return 'بعد الـ٣٣ — باقي ' + (99 - count) + ' للـ٩٩';
+        if (count === 99) return 'تمّ الـ٩٩ — ربنا يتقبل';
+        return 'المجموع في الجلسة: ' + count;
+    }
 
     function renderTasbeeh() {
         var phrase = PHRASES[tasbeeh.phrase];
@@ -547,7 +681,7 @@
 
         $('big-phrase').textContent = phrase;
         $('big-count').textContent = String(count);
-        $('tasbeeh-progress').textContent = count >= 33 ? 'ما شاء الله، وصلت الهدف' : 'الهدف: 33';
+        $('tasbeeh-progress').textContent = progressText(count);
         $('tasbeeh-total').textContent = 'المجموع الكلي: ' + total;
         $('tasbeeh-tap').setAttribute('aria-label', 'سجل ' + phrase);
 
@@ -570,10 +704,41 @@
 
     $('tasbeeh-tap').addEventListener('click', function () {
         var phrase = PHRASES[tasbeeh.phrase];
-        tasbeeh.counts[phrase] = (tasbeeh.counts[phrase] || 0) + 1;
+        var next = (tasbeeh.counts[phrase] || 0) + 1;
+        var milestone = (next === 33 || next === 99);
+
+        tasbeeh.counts[phrase] = next;
         store('tasbeeh-counts.v1', tasbeeh.counts);
+
+        replayClass($('tasbeeh-tap'), 'tap', 320);
+        replayClass($('big-count'), 'pop', 340);
+        clickTick(milestone);
+        buzz(milestone ? [30, 70, 30, 70, 120] : 12);
+
         renderTasbeeh();
+
+        if (milestone) {
+            replayClass($('big-count'), 'milestone', 1500);
+            replayClass($('tasbeeh-tap'), 'milestone', 1500);
+            replayClass($('tasbeeh-progress'), 'milestone', 1500);
+        }
     });
+
+    function renderTasbeehMute() {
+        var btn = $('tasbeeh-mute');
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', tasbeehMuted ? 'false' : 'true');
+        btn.textContent = tasbeehMuted ? 'الصوت مقفول' : 'الصوت شغال';
+    }
+
+    if ($('tasbeeh-mute')) {
+        $('tasbeeh-mute').addEventListener('click', function () {
+            tasbeehMuted = !tasbeehMuted;
+            store('tasbeeh-mute.v1', tasbeehMuted);
+            renderTasbeehMute();
+            if (!tasbeehMuted) clickTick(false);
+        });
+    }
 
     $('tasbeeh-reset').addEventListener('click', function () {
         tasbeeh.counts[PHRASES[tasbeeh.phrase]] = 0;
@@ -775,11 +940,11 @@
 
     /* ---------- themes ---------- */
 
-    var THEME_COLORS = { dark: '#0b1512', gold: '#070604' };
+    var THEME_COLORS = { dark: '#0b1512', gold: '#070604', navy: '#0f1724' };
     var themeBtns = Array.prototype.slice.call(document.querySelectorAll('#themes .theme-dot'));
 
     function applyTheme(name, save) {
-        if (name !== 'gold') name = 'dark';
+        if (name !== 'gold' && name !== 'navy') name = 'dark';
         document.documentElement.setAttribute('data-theme', name);
         var meta = $('theme-color');
         if (meta) meta.setAttribute('content', THEME_COLORS[name]);
@@ -802,7 +967,7 @@
     function armAdhan() {
         if (!adhanEl) return Promise.resolve(false);
         try {
-            adhanEl.volume = 0.02;
+            adhanEl.volume = 0;
             var p = adhanEl.play();
             if (!p || typeof p.then !== 'function') {
                 adhanEl.pause();
@@ -847,17 +1012,16 @@
 
     /* ---------- wiring ---------- */
 
-    $('alert-toggle').addEventListener('click', toggleAlert);
+    $('alert-toggle').addEventListener('click', function () {
+        setAlert(!state.alertOn);
+    });
     $('alert-sound').addEventListener('click', function () {
-        Promise.all([armSound(), armAdhan()]).then(function (r) {
-            if (r[1]) state.sound = 'ready';
-            renderAlert();
-        });
+        unlockEverything(true);
     });
     $('alert-test').addEventListener('click', function () {
         var np = nextPrayer(new Date());
         fire(np ? np.name : 'الصلاة الجاية', np ? np.at : new Date(), true);
-        if (state.sound !== 'ready') armSound().then(renderAlert);
+        if (state.sound !== 'ready') unlockEverything(false);
     });
     $('adhan-dismiss').addEventListener('click', function () {
         var d = $('adhan-dialog');
@@ -872,6 +1036,7 @@
     renderAlert();
     renderInstall();
     renderTasbeeh();
+    renderTasbeehMute();
     renderAdhkar();
     load();
 
