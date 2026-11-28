@@ -25,7 +25,7 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=20" />
+<link rel="stylesheet" href="app.css?v=21" />
 </head>
 <body>
 <main class="page">
@@ -38,7 +38,6 @@
         <button type="button" class="theme-dot" data-theme="navy" aria-label="الكحلي" aria-pressed="false"></button>
         <button type="button" class="theme-dot" data-theme="paper" aria-label="الفاتح" aria-pressed="false"></button>
       </div>
-      <button type="button" class="tabbar-toggle" id="tabbar-toggle" aria-pressed="false" aria-label="شريط التنقل السفلي">☰ شريط التنقل</button>
     </div>
 
     <h1>مواقيت الصلاة في مصر</h1>
@@ -230,6 +229,22 @@
     <p class="caption">نصوص الأذكار من كتاب حصن المسلم، بابي أذكار الصباح وأذكار المساء.</p>
   </section>
 
+  <section class="block" id="achievements">
+    <h2 class="section-title">إنجازاتك</h2>
+    <div class="panel">
+      <div class="ach-grid">
+        <div class="ach"><strong id="ach-streak">0</strong><span>أيام متتالية بالخمس</span></div>
+        <div class="ach"><strong id="ach-best">0</strong><span>أطول سلسلة</span></div>
+        <div class="ach"><strong id="ach-week">0</strong><span>صلاة آخر 7 أيام (من 35)</span></div>
+        <div class="ach"><strong id="ach-total">0</strong><span>صلاة اتسجلت كلها</span></div>
+        <div class="ach"><strong id="ach-tas-today">0</strong><span>تسبيحة النهارده</span></div>
+        <div class="ach"><strong id="ach-tas-total">0</strong><span>تسبيح آخر 40 يوم</span></div>
+        <div class="ach" id="ach-wird-card" hidden><strong id="ach-wird">0</strong><span>صفحة من ورد القرآن الأسبوع ده</span></div>
+      </div>
+      <p class="panel-note">كل الأرقام محفوظة على جهازك بس، ومحدش غيرك بيشوفها.</p>
+    </div>
+  </section>
+
   <section class="dua">
     <p class="dua-text">صدقة جارية على روح والدي، رحمه الله وغفر له</p>
     <p class="dua-text dua-text-2">ولا تنسوني من صالح دعائكم</p>
@@ -271,12 +286,13 @@
   </div>
 </main>
 
-<nav class="tabbar" id="tabbar" aria-label="التنقل" hidden>
-  <a href="#prayers" data-target="prayers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span>الصلاة</span></a>
-  <a href="#adhkar-sec" data-target="adhkar-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5c3-1 5 0 7 1.5 2-1.5 4-2.5 7-1.5v12c-3-1-5 0-7 1.5-2-1.5-4-2.5-7-1.5z"/><path d="M12 7v12"/></svg><span>الأذكار</span></a>
-  <a href="#qibla" data-target="qibla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>القبلة</span></a>
-  <a href="#hijri-cal" data-target="hijri-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>التقويم</span></a>
-  <a href="#alerts" data-target="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/></svg><span>المزيد</span></a>
+<nav class="tabbar" id="tabbar" aria-label="التنقل">
+  <a href="#prayers" data-target="prayers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-.2 2-2.8 3-2.8 5.5h5.6c0-2.5-2.6-3.5-2.8-5.5z"/><path d="M6 20v-6.5a2.5 2.5 0 0 1 2.5-2.5h7a2.5 2.5 0 0 1 2.5 2.5V20M4 20h16M10.5 20v-3.5a1.5 1.5 0 0 1 3 0V20"/></svg><span>الصلاة</span></a>
+  <a href="#adhkar-sec" data-target="adhkar-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5c-1.8-1.3-4.2-1.8-7-1.5v12c2.8-.3 5.2.2 7 1.5 1.8-1.3 4.2-1.8 7-1.5V5c-2.8-.3-5.2.2-7 1.5zM12 6.5v12"/></svg><span>الأذكار</span></a>
+  <a href="#qibla" data-target="qibla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-1.8 5.2-5.2 1.8 1.8-5.2z"/></svg><span>القبلة</span></a>
+  <a href="#hijri-cal" data-target="hijri-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v3.5M15.5 3.5v3.5"/></svg><span>التقويم</span></a>
+  <a href="#achievements" data-target="achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5.5a4 4 0 0 1-8 0zM8 6H5.5v1.5A3 3 0 0 0 8.5 10.5M16 6h2.5v1.5a3 3 0 0 1-3 3M12 13.5V17M8.5 20h7M10 17h4"/></svg><span>إنجازاتك</span></a>
+  <a href="#alerts" data-target="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg><span>المزيد</span></a>
 </nav>
 
 <dialog id="adhan-dialog" class="adhan-dialog" aria-label="تنبيه وقت الصلاة">
@@ -291,7 +307,7 @@
 <audio id="adhan-audio" src="audio/adhan.mp3?v=4" preload="none"></audio>
 
 <script src="data.js?v=3"></script>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "195eeda8e90249619caa609f4f99bacb"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
