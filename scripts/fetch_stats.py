@@ -25,13 +25,19 @@ rows = res["data"]["viewer"]["accounts"][0]["g"]
 new = {}
 for r in rows:
     d = r["dimensions"]["date"]; c = r["dimensions"]["countryName"] or "??"
-    e = new.setdefault(d, {"v": 0, "pv": 0, "c": {}, "a": {"v": 0, "pv": 0}})
+    e = new.setdefault(d, {"v": 0, "pv": 0, "c": {}, "a": {"v": 0, "pv": 0}, "r": {"v": 0, "pv": 0, "av": 0}})
     e["v"] += r["sum"]["visits"]; e["pv"] += r["count"]
     e["c"][c] = e["c"].get(c, 0) + r["count"]
     if split and "webview" in (r["dimensions"].get("userAgentBrowser") or "").lower():
         e["a"]["v"] += r["sum"]["visits"]; e["a"]["pv"] += r["count"]
+    br = (r["dimensions"].get("userAgentBrowser") or "").lower()
+    botlike = any(w in br for w in ("headless", "bot", "crawler", "spider", "preview", "facebookexternalhit", "curl", "python", "phantom", "lighthouse"))
+    if split and c == "EG" and not botlike:
+        e["r"]["v"] += r["sum"]["visits"]; e["r"]["pv"] += r["count"]
+        if "webview" in br:
+            e["r"]["av"] += r["sum"]["visits"]
     if not split:
-        e.pop("a", None)
+        e.pop("a", None); e.pop("r", None)
 try:
     data = json.load(open("stats.json"))
 except Exception:
@@ -39,6 +45,8 @@ except Exception:
 for k, v in new.items():
     if "a" not in v and k in data["days"] and "a" in data["days"][k]:
         v["a"] = data["days"][k]["a"]
+    if "r" not in v and k in data["days"] and "r" in data["days"][k]:
+        v["r"] = data["days"][k]["r"]
 data["days"].update(new)
 if split:
     data["split_from"] = data.get("split_from") or str(min(new)) if new else data.get("split_from")
