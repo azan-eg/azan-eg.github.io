@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v2';
+var CACHE = 'prayer-v3';
 var SHELL = [
     './',
     'index.html',
@@ -7,7 +7,6 @@ var SHELL = [
     'app.js',
     'data.js',
     'manifest.webmanifest',
-    'photos/mosque.jpg',
     'icons/icon-192.png',
     'icons/icon-512.png',
     'icons/apple-touch-icon.png',
