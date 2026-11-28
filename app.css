@@ -1546,3 +1546,131 @@ html[data-theme="paper"] .hijri,
 html[data-theme="paper"] .next-value { color: #f3dc9c; }
 html[data-theme="paper"] .hero-note { color: #f6ecd2; }
 html[data-theme="paper"] .credit { border-color: rgba(246, 236, 210, 0.5); color: #f6ecd2; }
+
+/* ---------- الشاشة الأولى: الصلاة الجاية ---------- */
+.hero { padding: 14px 18px 16px; margin-bottom: 14px; }
+.hero-top { margin-bottom: 6px; justify-content: space-between; }
+.hero-rule, .hero-lead { display: none; }
+.hero h1 { margin-bottom: 2px; }
+.hero .city-picker { margin-top: 10px; }
+
+.next {
+    align-items: center;
+    text-align: center;
+    padding: 20px 18px 18px;
+    gap: 2px;
+    border-radius: 20px;
+    box-shadow: 0 8px 22px var(--shadow);
+}
+.next-label { font-size: 13px; opacity: 0.85; order: 0; }
+.next-kicker { font-size: 14px; opacity: 0.9; margin-top: 8px; font-weight: 600; }
+.next-name { font-size: 40px; font-weight: 800; line-height: 1.25; color: var(--on-brand); }
+.next-at { font-size: 18px; font-weight: 600; color: var(--accent); }
+.next-count {
+    margin-top: 10px;
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+    color: var(--on-brand);
+    direction: ltr;
+}
+.next-left { font-size: 13px; opacity: 0.8; }
+.next .next-value {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0;
+}
+html[data-theme="paper"] .next-at { color: #f3dc9c; }
+html[data-theme="paper"] .next-name, html[data-theme="paper"] .next-count { color: #fdf8ee; }
+
+/* ---------- تحميل (هيكل) ---------- */
+.skeleton { margin-bottom: 14px; }
+.skeleton[hidden] { display: none; }
+.sk { display: block; border-radius: 16px; background: var(--chip); position: relative; overflow: hidden; }
+.sk-next { height: 190px; margin-bottom: 14px; border-radius: 20px; }
+.sk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sk-grid .sk { height: 92px; }
+.sk::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.10) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: skshim 1.3s ease-in-out infinite;
+}
+@keyframes skshim { to { transform: translateX(100%); } }
+
+/* ---------- لمس وحركة ---------- */
+.btn, .cal-nav, .reset-btn, .tab, .theme-dot, .adhan-dismiss, .getapp-btn, .tabbar a, .tabbar-toggle, .cal-today {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease;
+}
+.btn:active, .cal-nav:active, .reset-btn:active, .tab:active, .adhan-dismiss:active, .getapp-btn:active, .tabbar a:active, .tabbar-toggle:active, .cal-today:active { transform: scale(0.96); }
+.cal-nav { min-width: 44px; min-height: 44px; }
+.tab { min-height: 44px; }
+.reset-btn { min-height: 44px; }
+.card { transition: transform .15s ease, box-shadow .2s ease; }
+.card.is-next { box-shadow: 0 6px 16px var(--shadow); }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- تقويم / جمعة / قبلة ---------- */
+.cal-today {
+    display: block; margin: 0 auto 10px; min-height: 40px; padding: 6px 16px;
+    border: 1.5px solid var(--panel-line); border-radius: 999px; background: var(--soft-2);
+    color: var(--brand-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.cal-title { font-size: 18px; font-weight: 700; }
+.cal-cell .hd { font-size: 17px; font-weight: 800; }
+.cal-cell .gd { font-size: 12px; opacity: 0.85; }
+.cal-cell.is-today { box-shadow: 0 0 0 2px var(--accent); }
+.friday-time { margin: 0 0 10px; font-weight: 700; color: var(--brand-ink); font-size: 16px; }
+#qibla-note { font-size: 15px; line-height: 1.9; }
+.qibla-value { font-size: 22px; }
+#compass-btn { min-height: 52px; font-size: 17px; padding: 10px 28px; }
+
+/* ---------- شريط التنقل السفلي (اختياري) ---------- */
+.tabbar-toggle {
+    border: 1px solid var(--on-brand-line); background: var(--on-brand-soft); color: var(--on-brand);
+    border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; min-height: 36px; cursor: pointer;
+}
+.tabbar-toggle[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: flex; justify-content: space-around; align-items: stretch;
+    max-width: 760px; margin: 0 auto;
+    background: var(--surface); border-top: 1px solid var(--hairline);
+    box-shadow: 0 -6px 18px var(--shadow);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+}
+.tabbar[hidden] { display: none; }
+.tabbar a {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    min-height: 54px; justify-content: center; text-decoration: none;
+    color: var(--ink-2); font-size: 12px; font-weight: 600; border-radius: 12px;
+}
+.tabbar a svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar a.on { color: var(--brand-ink); background: var(--soft-2); }
+html.has-tabbar .page { padding-bottom: 96px; }
+html.has-tabbar .block { scroll-margin-top: 12px; }
+
+.cal-today[hidden] { display: none; }
+
+/* ---------- تثبيت كتطبيق (مختصر، تحت خالص) ---------- */
+.install { margin: 26px 0 14px; }
+.install[hidden] { display: none; }
+.install-btn {
+    width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    min-height: 60px; padding: 12px 16px; cursor: pointer; font: inherit;
+    background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 16px;
+    color: var(--brand-ink);
+}
+.install-btn-title { font-weight: 700; font-size: 16px; }
+.install-btn-sub { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+.install-btn[aria-expanded="true"] { border-color: var(--brand-2); }
+.install-more { margin-top: 10px; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 16px; padding: 12px 14px 6px; }
+.install-more[hidden] { display: none; }
+.install-more .steps li { font-size: 15px; padding: 8px 34px 8px 0; }
+.install-more .steps li::before { top: 10px; }
+.install-done { text-align: center; color: var(--ink-2); }
