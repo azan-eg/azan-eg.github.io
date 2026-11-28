@@ -252,6 +252,31 @@
         });
     }
 
+    /* بعد أول تحميل ناجح: نخزن مواقيت الأسبوع الجاي وشهر هجري، علشان الموقع يفتح من غير نت. */
+    function prefetchOffline(day) {
+        var tag = stampOf(day) + '|' + city.name;
+        if (read('prefetch.v1', '') === tag) return;
+        store('prefetch.v1', tag);
+        var i = 2;
+        (function step() {
+            if (i > 8) return;
+            var d = new Date(day.getTime());
+            d.setDate(d.getDate() + i);
+            i++;
+            fetch('https://api.aladhan.com/v1/timings/' + stampOf(d) +
+                '?latitude=' + city.lat + '&longitude=' + city.lng + '&method=5').catch(function () { /* ignore */ });
+            setTimeout(step, 700);
+        })();
+        var hp = state.today && state.today.hp;
+        if (hp && typeof fetchHijriMonth === 'function') {
+            var m2 = hp.m === 12 ? 1 : hp.m + 1, y2 = hp.m === 12 ? hp.y + 1 : hp.y;
+            setTimeout(function () {
+                fetchHijriMonth(hp.y, hp.m).catch(function () { /* ignore */ });
+                setTimeout(function () { fetchHijriMonth(y2, m2).catch(function () { /* ignore */ }); }, 800);
+            }, 3000);
+        }
+    }
+
     function load() {
         setStatus('جاري تحميل المواقيت…');
         var day = new Date();
@@ -269,6 +294,7 @@
             });
             setStatus('');
             render();
+            try { prefetchOffline(day); } catch (e) { /* ignore */ }
         }).catch(function () {
             var cached = read('timings.v1', null);
             if (cached && cached.city === city.name && cached.stamp === stampOf(new Date()) && cached.today) {
