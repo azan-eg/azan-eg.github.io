@@ -682,6 +682,8 @@
     function drawNeedle() {
         var angle = compassHeading === null ? qiblaDeg : qiblaDeg - compassHeading;
         $('needle').style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
+        var head = document.querySelector('.needle-head');
+        if (head) head.style.transform = 'translateX(-50%) rotate(' + (-angle).toFixed(1) + 'deg)';
     }
 
     function renderQibla() {
@@ -742,13 +744,12 @@
 
     /* ---------- themes ---------- */
 
-    var THEME_COLORS = { green: '#0b5d4b', dark: '#0b1512', gold: '#8a6a1f' };
+    var THEME_COLORS = { dark: '#0b1512', gold: '#070604' };
     var themeBtns = Array.prototype.slice.call(document.querySelectorAll('#themes .theme-dot'));
 
     function applyTheme(name, save) {
-        if (name !== 'dark' && name !== 'gold') name = 'green';
-        if (name === 'green') document.documentElement.removeAttribute('data-theme');
-        else document.documentElement.setAttribute('data-theme', name);
+        if (name !== 'gold') name = 'dark';
+        document.documentElement.setAttribute('data-theme', name);
         var meta = $('theme-color');
         if (meta) meta.setAttribute('content', THEME_COLORS[name]);
         themeBtns.forEach(function (b) {
@@ -833,8 +834,8 @@
         stopAdhan();
     });
 
-    var savedTheme = 'green';
-    try { savedTheme = String(localStorage.getItem('theme.v1') || 'green').replace(/"/g, ''); } catch (e) { /* private mode */ }
+    var savedTheme = 'dark';
+    try { savedTheme = String(localStorage.getItem('theme.v1') || 'dark').replace(/"/g, ''); } catch (e) { /* private mode */ }
     applyTheme(savedTheme, false);
     renderQibla();
     renderAlert();
