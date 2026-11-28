@@ -1237,6 +1237,22 @@
         } catch (e) { /* ignore */ }
     }
 
+
+    /* ---------- زرار تحميل التطبيق ---------- */
+    function loadAppVersion() {
+        var label = $('getapp-ver');
+        var link = $('getapp-link');
+        if (!label) return;
+        fetch('versions.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (d) {
+            if (!d || !d.version) return;
+            label.textContent = 'الإصدار ' + d.version;
+            if (link && d.url) link.setAttribute('href', d.url);
+        }).catch(function () { /* يسيب النص الثابت */ });
+    }
+
     var WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
     /* ---------- wiring ---------- */
@@ -1269,6 +1285,7 @@
     renderTasbeehDays();
     renderAdhkarAlert();
     renderAdhkar();
+    loadAppVersion();
     load();
 
     setInterval(function () {
