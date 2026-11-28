@@ -1755,6 +1755,15 @@ function setSrc(n, done) {
         var mgr = document.createElement('div');
         mgr.className = 'ls-off';
         mgr.innerHTML = '<p class="ls-off-info" id="ls-off-info"></p><div class="ls-off-btns"><select id="ls-off-sel" class="ls-sel" aria-label="حمّل للأوفلاين"></select><button type="button" class="ls-off-del" id="ls-off-all">امسح كل المحفوظ</button></div>';
+        var tgl = document.createElement('button');
+        tgl.type = 'button'; tgl.className = 'ls-off-toggle'; tgl.setAttribute('aria-expanded', 'false'); tgl.textContent = '⬇ تحميل للأوفلاين';
+        mgr.hidden = true;
+        tgl.addEventListener('click', function () {
+            var open = mgr.hidden; mgr.hidden = !open;
+            tgl.setAttribute('aria-expanded', open ? 'true' : 'false');
+            tgl.textContent = open ? '✕ اقفل التحميل للأوفلاين' : '⬇ تحميل للأوفلاين';
+        });
+        list.parentNode.insertBefore(tgl, list);
         list.parentNode.insertBefore(mgr, list);
         var offInfo = mgr.querySelector('#ls-off-info'), offSel = mgr.querySelector('#ls-off-sel'), offAll = mgr.querySelector('#ls-off-all');
         var JS = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1],[115,1]];
@@ -1769,7 +1778,7 @@ function setSrc(n, done) {
         function sumMb(q) { var s = 0; q.forEach(function (n) { s += estMb(n); }); return s; }
         function refresh() {
             if (!built) return;
-            if (!canOff()) { mgr.hidden = true; var d0 = list.querySelectorAll('.ls-dl'); for (var q = 0; q < d0.length; q++) d0[q].hidden = true; return; }
+            if (!canOff()) { mgr.hidden = true; tgl.hidden = true; var d0 = list.querySelectorAll('.ls-dl'); for (var q = 0; q < d0.length; q++) d0[q].hidden = true; return; }
             var items = list.querySelectorAll('.ls-item');
             for (var i = 0; i < items.length; i++) {
                 var n = i + 1, d = items[i].children[3], k = okey(st.r, n);
