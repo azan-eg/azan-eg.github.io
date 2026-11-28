@@ -454,6 +454,7 @@
             setStatus('');
             render();
             try { prefetchOffline(day); } catch (e) { /* ignore */ }
+            try { window.__pushSaveTimes && window.__pushSaveTimes([[stampOf(day), state.today], [stampOf(next), state.tomorrow]]); } catch (e) { /* ignore */ }
         }).catch(function () {
             var cached = read('timings.v1', null);
             if (cached && cached.city === city.name && cached.stamp === stampOf(new Date()) && cached.today) {
@@ -1539,6 +1540,120 @@
     renderAdhkar();
     loadAppVersion();
     checkAppUpdate();
+
+    /* ===== إشعار الأذان حتى لو الموقع مقفول (Web Push) ===== */
+    (function () {
+        var API = 'https://adhan-push.ahmedmohamedgamal1o1.workers.dev';
+        var KEY = 'BCy2Ih3zphqXnRekW5yuXvs5rcH43cQpOi_hqfGuG_9f727JZ3TNPBsSnnlwiCgMcpRAGBJDygvxGhQw8u6jb_Q';
+        var row = $('push-row'), tg = $('push-toggle'), txt = $('push-text');
+        if (!row || !tg) return;
+        if (window.AndroidApp) return; /* التطبيق عنده أذانه الخاص */
+        var on = read('push.v1', null) === null ? true : read('push.v1', true) === true;
+        var armed = false, busy = false;
+        var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+        var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+        row.hidden = false;
+
+        function say(t) { txt.textContent = t || ''; txt.hidden = !t; }
+        function paint() { tg.setAttribute('aria-checked', on ? 'true' : 'false'); tg.classList.toggle('on', on); }
+        function b64(s) {
+            var p = (s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+            var r = atob(p), o = new Uint8Array(r.length);
+            for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i);
+            return o;
+        }
+        function post(path, body) {
+            return fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+        }
+        function idb(fn) {
+            return new Promise(function (res) {
+                try {
+                    var rq = indexedDB.open('azan', 1);
+                    rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
+                    rq.onsuccess = function () { try { fn(rq.result, res); } catch (e) { res(null); } };
+                    rq.onerror = function () { res(null); };
+                } catch (e) { res(null); }
+            });
+        }
+        window.__pushSaveTimes = function (days) {
+            if (!supported) return;
+            var data = { city: city.name, lat: city.lat, lng: city.lng, days: {} };
+            days.forEach(function (d) {
+                var t = d[1] && d[1].timings; if (!t) return;
+                var o = {}; ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(function (p) { o[p] = String(t[p]).slice(0, 5); });
+                data.days[d[0]] = o;
+            });
+            idb(function (db, res) {
+                var tx = db.transaction('kv', 'readwrite');
+                tx.objectStore('kv').put(data, 'times');
+                tx.oncomplete = function () { db.close(); res(true); };
+            });
+            if (on && read('push.city', '') !== city.name && Notification.permission === 'granted') ensure();
+        };
+
+        function subscribe() {
+            return navigator.serviceWorker.ready.then(function (reg) {
+                return reg.pushManager.getSubscription().then(function (s) {
+                    return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(KEY) });
+                });
+            }).then(function (s) {
+                return post('/sub', { endpoint: s.endpoint, city: city.name }).then(function (r) {
+                    if (r && r.full) {
+                        s.unsubscribe().catch(function () { });
+                        say('الاشتراكات مكتملة دلوقتي. هيفضل تنبيه الأذان والصفحة مفتوحة شغال زي الأول.');
+                        return;
+                    }
+                    store('push.city', city.name);
+                    say('تمام، هيوصلك إشعار الأذان في وقته حتى لو الموقع مقفول.');
+                });
+            });
+        }
+        function ensure() {
+            if (!on || busy) return;
+            if (!supported) {
+                if (ios && !standalone) say('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.');
+                else say('المتصفح ده مش بيدعم إشعارات الأذان مع قفل الموقع.');
+                return;
+            }
+            if (ios && !standalone) { say('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.'); return; }
+            var p = Notification.permission;
+            if (p === 'denied') { say('الإشعارات مقفولة من إعدادات المتصفح للموقع. افتحها من هناك علشان الأذان يوصلك.'); return; }
+            if (p === 'granted') { busy = true; subscribe().catch(function () { say('معرفتش أفعّل الإشعار دلوقتي. هجرب تاني بعدين.'); }).then(function () { busy = false; }); return; }
+            say('دوس في أي حتة في الصفحة مرة واحدة، وهيطلب منك المتصفح إذن الإشعارات.');
+            if (armed) return;
+            armed = true;
+            var go = function () {
+                ['click', 'touchend', 'keydown'].forEach(function (e) { document.removeEventListener(e, go, true); });
+                armed = false;
+                if (!on) return;
+                try {
+                    Promise.resolve(Notification.requestPermission()).then(function () { ensure(); });
+                } catch (e) { ensure(); }
+            };
+            ['click', 'touchend', 'keydown'].forEach(function (e) { document.addEventListener(e, go, true); });
+        }
+        function off() {
+            if (supported) {
+                navigator.serviceWorker.ready.then(function (reg) {
+                    return reg.pushManager.getSubscription();
+                }).then(function (s) {
+                    if (!s) return;
+                    post('/unsub', { endpoint: s.endpoint }).catch(function () { });
+                    return s.unsubscribe();
+                }).catch(function () { });
+            }
+            store('push.city', '');
+            say('اتقفل. مش هيوصلك إشعار والموقع مقفول.');
+        }
+        tg.addEventListener('click', function () {
+            on = !on; store('push.v1', on); paint();
+            if (on) ensure(); else off();
+        });
+        paint();
+        if (on) ensure(); else say('');
+    })();
+
     load();
 
     setInterval(function () {
