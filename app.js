@@ -520,29 +520,6 @@
 
     var armedOnce = false;
 
-    function armOnFirstTouch() {
-        if (!state.alertOn) return;
-        if (armedOnce) {
-            // already unlocked once; just make sure the context is awake
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(function () {});
-            }
-            startKeepAlive();
-            requestWakeLock();
-            return;
-        }
-        armedOnce = true;
-        unlockEverything(false);
-        askNotifications();
-        requestWakeLock();
-    }
-
-    ['pointerdown', 'touchstart', 'touchend', 'keydown', 'click', 'wheel', 'scroll', 'touchmove']
-        .forEach(function (ev) {
-            document.addEventListener(ev, armOnFirstTouch, { passive: true });
-        });
-    window.addEventListener('scroll', armOnFirstTouch, { passive: true });
-
     /* Warm the audio path without a gesture. Browsers usually refuse this, so it
        never claims success: the page keeps saying it is waiting for a first touch. */
     function tryArmSilently() {
@@ -570,6 +547,45 @@
             }
         } catch (e) { /* ignore */ }
     }
+
+    function armOnFirstTouch() {
+        if (!state.alertOn) return;
+        if (armedOnce) {
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().then(function () {
+                    if (audioCtx.state === 'running') {
+                        state.sound = 'ready';
+                        renderAlert();
+                        startKeepAlive();
+                    }
+                }).catch(function () {});
+            }
+            requestWakeLock();
+            return;
+        }
+        armedOnce = true;
+        unlockEverything(false);
+        askNotifications();
+        requestWakeLock();
+    }
+
+    /* A real tap, key or click is what browsers accept as permission to play sound. */
+    ['pointerdown', 'touchstart', 'touchend', 'keydown', 'click'].forEach(function (ev) {
+        document.addEventListener(ev, armOnFirstTouch, { passive: true });
+    });
+
+    /* Scrolling or moving around does not count as permission, so it only warms
+       things up and never changes what the page says about the sound. */
+    function armSoftly() {
+        if (!state.alertOn) return;
+        tryArmSilently();
+        if (document.visibilityState === 'visible') requestWakeLock();
+    }
+
+    ['scroll', 'wheel', 'touchmove', 'mousemove'].forEach(function (ev) {
+        document.addEventListener(ev, armSoftly, { passive: true });
+    });
+    window.addEventListener('scroll', armSoftly, { passive: true });
 
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState !== 'visible') return;
