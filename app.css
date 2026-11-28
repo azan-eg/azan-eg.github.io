@@ -1728,3 +1728,15 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 .hadith-actions .btn { flex: 1; min-height: 48px; }
 
 .plog-day.future { opacity: .45; }
+
+/* يومك مع الله */
+.day-sum { margin: 0 0 10px; font-weight: 700; font-size: 17px; }
+.day-list { list-style: none; margin: 14px 0 8px; padding: 0; }
+.day-list li { border-bottom: 1px solid var(--hairline); }
+.day-list li:last-child { border-bottom: none; }
+.day-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 2px; min-height: 52px; font: inherit; font-size: 16px; cursor: pointer; background: none; border: 0; color: var(--ink); text-align: right; }
+.day-item .day-name { flex: 1; font-weight: 600; }
+.day-item .day-det { font-size: 13px; color: var(--ink-2); }
+.day-item.on .plog-tick { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
+.day-item.on .day-name { color: var(--brand-ink); }
+.day-item:active { opacity: .7; }
