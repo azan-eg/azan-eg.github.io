@@ -201,18 +201,52 @@
         el.className = 'status' + (kind ? ' ' + kind : '');
     }
 
+    /* جوه تطبيق الأندرويد، التطبيق بيحسب المواقيت بنفسه من غير نت ويسلمها للصفحة. */
+    function nativeDay(day) {
+        try {
+            if (!window.AndroidApp || !AndroidApp.timings) return null;
+            var raw = AndroidApp.timings(stampOf(day));
+            if (!raw) return null;
+            var o = JSON.parse(raw);
+            if (!o || !o.timings) return null;
+            return { timings: o.timings, hijri: o.hijri || '' };
+        } catch (e) {
+            return null;
+        }
+    }
+
     function fetchDay(c, day) {
         var url = 'https://api.aladhan.com/v1/timings/' + stampOf(day) +
             '?latitude=' + c.lat + '&longitude=' + c.lng + '&method=5';
-        return fetch(url).then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-        }).then(function (json) {
-            var h = json.data.date.hijri;
-            return {
-                timings: json.data.timings,
-                hijri: h.weekday.ar + ' ' + h.day + ' ' + h.month.ar + ' ' + h.year + ' هـ'
-            };
+        return new Promise(function (resolve, reject) {
+            var settled = false;
+            var timer = setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                var n = nativeDay(day);
+                if (n) resolve(n);
+                else reject(new Error('timeout'));
+            }, 4000);
+            fetch(url).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function (json) {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                var h = json.data.date.hijri;
+                resolve({
+                    timings: json.data.timings,
+                    hijri: h.weekday.ar + ' ' + h.day + ' ' + h.month.ar + ' ' + h.year + ' هـ'
+                });
+            }).catch(function (err) {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                var n = nativeDay(day);
+                if (n) resolve(n);
+                else reject(err);
+            });
         });
     }
 
@@ -1233,4 +1267,7 @@
             navigator.serviceWorker.register('sw.js').catch(function () {});
         });
     }
+
+    /* التطبيق بيستخدم دي علشان يعيد التحميل لو المدينة اتغيرت. */
+    window.__azanReload = load;
 })();
