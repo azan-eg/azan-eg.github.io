@@ -1,0 +1,36 @@
+import json, os, urllib.request, datetime as dt
+ACC = "ed6484d370cd58fd4389e99a080b3e8c"
+SITE = "040b93a0ac5c41e5a0f0a79c07d5f876"
+TOKEN = os.environ["CF_API_TOKEN"]
+today = dt.datetime.utcnow().date()
+since = today - dt.timedelta(days=int(os.environ.get("DAYS", "10")))
+q = """query($a:String!,$s:String!,$since:Date!,$until:Date!){viewer{accounts(filter:{accountTag:$a}){
+g:rumPageloadEventsAdaptiveGroups(limit:10000,filter:{siteTag:$s,date_geq:$since,date_leq:$until},orderBy:[date_ASC]){
+count sum{visits} dimensions{date countryName}}}}}"""
+body = json.dumps({"query": q, "variables": {"a": ACC, "s": SITE, "since": str(since), "until": str(today)}}).encode()
+req = urllib.request.Request("https://api.cloudflare.com/client/v4/graphql", data=body,
+    headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})
+res = json.load(urllib.request.urlopen(req, timeout=60))
+if res.get("errors"):
+    raise SystemExit("API error: %s" % res["errors"])
+rows = res["data"]["viewer"]["accounts"][0]["g"]
+new = {}
+for r in rows:
+    d = r["dimensions"]["date"]; c = r["dimensions"]["countryName"] or "??"
+    e = new.setdefault(d, {"v": 0, "pv": 0, "c": {}})
+    e["v"] += r["sum"]["visits"]; e["pv"] += r["count"]
+    e["c"][c] = e["c"].get(c, 0) + r["count"]
+try:
+    data = json.load(open("stats.json"))
+except Exception:
+    data = {"days": {}, "start": str(today)}
+data["days"].update(new)
+# fill zero days inside the fetched window so the table has no gaps
+d = max(since, dt.date.fromisoformat(data.get('start', str(since))))
+while d <= today:
+    data["days"].setdefault(str(d), {"v": 0, "pv": 0, "c": {}})
+    d += dt.timedelta(days=1)
+data["days"] = dict(sorted(data["days"].items()))
+data["updated"] = dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+json.dump(data, open("stats.json", "w"), ensure_ascii=False, indent=1)
+print("days:", len(data["days"]))
