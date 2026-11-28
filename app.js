@@ -1708,6 +1708,14 @@
         var now = $('ls-now'), title = $('ls-title'), seek = $('ls-seek'), msg = $('ls-msg'), play = $('ls-play'), auto = $('ls-auto');
         function save() { store('listen.v1', st); }
         function pad3(n) { return ('00' + n).slice(-3); }
+        var AYAH = [7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+        var EA = { husary: 'Husary_64kbps', alafasy: 'Alafasy_64kbps' }, RATIO = { husary: 0.5, alafasy: 0.55 };
+        var CN = 'quran-audio-v1', off = read('listen.off.v1', null) || {}, job = null, objUrl = null, tok = 0;
+        function okey(r, n) { return r + ':' + n; }
+        function creq(r, n) { return new Request('offline-audio/' + r + '/' + pad3(n)); }
+        function canOff() { return 'caches' in window && typeof Blob !== 'undefined'; }
+        function fmtMb(v) { return arNum((Math.round(v * 10) / 10).toString().replace('.', '٫')) + ' ميجا'; }
+        function estMb(n) { return (SIZES[st.r][n - 1] || 0) * (RATIO[st.r] || 1); }
         function url(n) { return 'https://cdn.mp3quran.net/audio/' + BASE[st.r] + '/' + pad3(n) + '.mp3'; }
         function mb(n) { var v = SIZES[st.r][n - 1]; return v ? arNum(String(v).replace('.', '٫')) + ' ميجا' : ''; }
         function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
@@ -1718,31 +1726,182 @@
             NAMES.forEach(function (nm, i) {
                 var n = i + 1, b = document.createElement('button');
                 b.type = 'button'; b.className = 'ls-item'; b.setAttribute('data-n', n);
-                b.innerHTML = '<span class="ls-num"></span><span class="ls-name"></span><span class="ls-size"></span>';
+                b.innerHTML = '<span class="ls-num"></span><span class="ls-name"></span><span class="ls-size"></span><span class="ls-dl" role="button" tabindex="0"></span>';
                 b.children[0].textContent = arNum(n);
                 b.children[1].textContent = 'سورة ' + nm;
                 b.children[2].textContent = mb(n);
                 list.appendChild(b);
             });
             built = true;
+            refresh();
         }
         function paint() {
             var items = list.querySelectorAll('.ls-item');
             for (var i = 0; i < items.length; i++) items[i].classList.toggle('on', Number(items[i].getAttribute('data-n')) === cur && !audio.paused);
             play.innerHTML = audio.paused ? '&#9654;' : '&#10074;&#10074;';
         }
+function setSrc(n, done) {
+            var t = ++tok, r = st.r;
+            if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (e) { /* ignore */ } objUrl = null; }
+            var stream = function () { if (t === tok) { audio.src = url(n); done(); } };
+            if (!off[okey(r, n)] || !canOff()) { stream(); return; }
+            caches.open(CN).then(function (c) { return c.match(creq(r, n)); }).then(function (res) { return res ? res.blob() : null; }).then(function (b) {
+                if (t !== tok) return;
+                if (!b || !b.size) { delete off[okey(r, n)]; store('listen.off.v1', off); refresh(); stream(); return; }
+                objUrl = URL.createObjectURL(b); audio.src = objUrl; done();
+            }).catch(stream);
+        }
+        function offTotals() {
+            var tot = 0, c = 0;
+            for (var k in off) { tot += off[k]; c++; }
+            return { mb: tot / 1048576, n: c };
+        }
+        var mgr = document.createElement('div');
+        mgr.className = 'ls-off';
+        mgr.innerHTML = '<p class="ls-off-info" id="ls-off-info"></p><div class="ls-off-btns"><button type="button" class="pushbar-btn" id="ls-off-juz"></button><button type="button" class="ls-off-del" id="ls-off-all">امسح كل المحفوظ</button></div>';
+        list.parentNode.insertBefore(mgr, list);
+        var offInfo = mgr.querySelector('#ls-off-info'), offJuz = mgr.querySelector('#ls-off-juz'), offAll = mgr.querySelector('#ls-off-all');
+        function juzMb() { var s = 0; for (var n = 78; n <= 114; n++) if (!off[okey(st.r, n)]) s += estMb(n); return s; }
+        function refresh() {
+            if (!built) return;
+            if (!canOff()) { mgr.hidden = true; var d0 = list.querySelectorAll('.ls-dl'); for (var q = 0; q < d0.length; q++) d0[q].hidden = true; return; }
+            var items = list.querySelectorAll('.ls-item');
+            for (var i = 0; i < items.length; i++) {
+                var n = i + 1, d = items[i].children[3], k = okey(st.r, n);
+                var active = job && job.r === st.r && job.cur === n;
+                if (active) { d.textContent = job.pct != null ? arNum(job.pct) + '٪ ✕' : '… ✕'; d.className = 'ls-dl busy'; d.setAttribute('aria-label', 'وقّف التحميل'); }
+                else if (off[k]) { d.textContent = '✓ ' + fmtMb(off[k] / 1048576); d.className = 'ls-dl done'; d.setAttribute('aria-label', 'محفوظة على الجهاز، دوس لمسحها'); }
+                else if (job && job.queue && job.r === st.r && job.queue.indexOf(n) > -1) { d.textContent = 'في الدور'; d.className = 'ls-dl busy'; }
+                else { d.textContent = '⬇ ' + fmtMb(estMb(n)); d.className = 'ls-dl'; d.setAttribute('aria-label', 'نزّل للأوفلاين'); }
+            }
+            var T = offTotals();
+            offInfo.textContent = T.n ? 'محفوظ للأوفلاين على جهازك: ' + arNum(T.n) + ' سورة (' + fmtMb(T.mb) + ').' : 'نزّل أي سورة على جهازك وهتشتغل من غير نت. الصوت بيتحمّل من المصدر لجهازك بس.';
+            offJuz.textContent = 'نزّل جزء عمّ (' + (juzMb() > 0 ? 'حوالي ' + fmtMb(juzMb()) : 'محفوظ') + ')';
+            offJuz.disabled = juzMb() <= 0;
+            offAll.hidden = !T.n;
+            if (navigator.storage && navigator.storage.estimate) {
+                navigator.storage.estimate().then(function (e) {
+                    if (e && e.quota) offInfo.textContent += ' المساحة المتاحة للموقع: حوالي ' + fmtMb((e.quota - (e.usage || 0)) / 1048576) + '.';
+                }).catch(function () { });
+            }
+        }
+        function getBlob(n, onProg, signal) {
+            var r = st.r;
+            function full() {
+                return fetch(url(n), { signal: signal }).then(function (res) {
+                    if (!res.ok) throw new Error('http');
+                    var total = Number(res.headers.get('content-length')) || 0;
+                    if (!res.body || !res.body.getReader) return res.blob();
+                    var rd = res.body.getReader(), parts = [], got = 0;
+                    function pump() {
+                        return rd.read().then(function (x) {
+                            if (x.done) return new Blob(parts, { type: 'audio/mpeg' });
+                            parts.push(x.value); got += x.value.length;
+                            if (total) onProg(Math.min(99, Math.round(got / total * 100)));
+                            return pump();
+                        });
+                    }
+                    return pump();
+                });
+            }
+            if (!EA[r]) return full();
+            var cnt = AYAH[n - 1], parts = new Array(cnt), next = 0, done = 0, failed = false;
+            function worker() {
+                if (failed || next >= cnt) return Promise.resolve();
+                var i = next++;
+                return fetch('https://everyayah.com/data/' + EA[r] + '/' + pad3(n) + pad3(i + 1) + '.mp3', { signal: signal }).then(function (res) {
+                    if (!res.ok) throw new Error('http');
+                    return res.arrayBuffer();
+                }).then(function (buf) {
+                    parts[i] = buf; done++; onProg(Math.min(99, Math.round(done / cnt * 100)));
+                    return worker();
+                });
+            }
+            var ws = []; for (var w = 0; w < 6; w++) ws.push(worker());
+            return Promise.all(ws).then(function () { return new Blob(parts, { type: 'audio/mpeg' }); }).catch(function (e) {
+                failed = true;
+                if (e && e.name === 'AbortError') throw e;
+                onProg(null);
+                return full();
+            });
+        }
+        function saveOne(n, signal) {
+            var r = st.r;
+            return getBlob(n, function (p) { if (job) { job.pct = p; refresh(); } }, signal).then(function (b) {
+                if (!b || !b.size) throw new Error('empty');
+                return caches.open(CN).then(function (c) { return c.put(creq(r, n), new Response(b, { headers: { 'content-type': 'audio/mpeg' } })); }).then(function () {
+                    off[okey(r, n)] = b.size; store('listen.off.v1', off);
+                });
+            });
+        }
+        function runQueue(r, list0) {
+            if (job) { say('فيه تحميل شغال دلوقتي. استنى يخلص أو وقّفه الأول.'); return; }
+            var ctl = ('AbortController' in window) ? new AbortController() : null;
+            job = { r: r, queue: list0.slice(), cur: 0, pct: null, ctl: ctl };
+            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+            var step = function () {
+                if (!job || !job.queue.length) { job = null; refresh(); return Promise.resolve(); }
+                job.cur = job.queue.shift(); job.pct = null; refresh();
+                return saveOne(job.cur, ctl ? ctl.signal : undefined).then(step);
+            };
+            step().catch(function (e) {
+                var aborted = e && e.name === 'AbortError';
+                job = null;
+                say(aborted ? 'وقفت التحميل.' : (navigator.onLine === false ? 'النت قطع. اللي اتحمّل قبل كده متحفظ، كمّل لما النت يرجع.' : (e && e.name === 'QuotaExceededError' ? 'مفيش مساحة كفاية على الجهاز لتحميل السورة دي.' : 'معرفتش أكمّل التحميل دلوقتي. جرّب تاني بعدين.')));
+                refresh();
+            });
+            refresh();
+        }
+        function confirmBig(totalMb) {
+            if (totalMb <= 50) return true;
+            return window.confirm('التحميل ده حوالي ' + fmtMb(totalMb) + ' وهياخد من الباقة ومساحة من الجهاز. تحب تكمّل؟ (يفضل واي فاي)');
+        }
+        function delOne(n) {
+            var r = st.r;
+            return caches.open(CN).then(function (c) { return c.delete(creq(r, n)); }).then(function () { delete off[okey(r, n)]; store('listen.off.v1', off); });
+        }
+        function clickDl(n) {
+            var k = okey(st.r, n);
+            if (job && job.r === st.r && job.cur === n) { if (job.ctl) job.ctl.abort(); return; }
+            if (off[k]) {
+                if (window.confirm('تمسح السورة دي من الجهاز؟ (' + fmtMb(off[k] / 1048576) + ')')) delOne(n).then(refresh).then(function () { if (cur === n && audio.src.indexOf('blob:') === 0) say('اتمسحت. التشغيل الحالي هيكمّل لحد ما يخلص.'); });
+                return;
+            }
+            if (!confirmBig(estMb(n))) return;
+            runQueue(st.r, [n]);
+        }
+        offJuz.addEventListener('click', function () {
+            var q = []; for (var n = 78; n <= 114; n++) if (!off[okey(st.r, n)]) q.push(n);
+            if (!q.length || !confirmBig(juzMb())) return;
+            runQueue(st.r, q);
+        });
+        offAll.addEventListener('click', function () {
+            if (!window.confirm('تمسح كل الصوت المحفوظ على الجهاز؟')) return;
+            if (job && job.ctl) job.ctl.abort();
+            caches.delete(CN).then(function () { off = {}; store('listen.off.v1', off); refresh(); });
+        });
+        if (canOff()) {
+            caches.open(CN).then(function (c) { return c.keys(); }).then(function (ks) {
+                var have = {}; ks.forEach(function (rq) { var m = /offline-audio\/(\w+)\/(\d+)$/.exec(rq.url); if (m) have[m[1] + ':' + Number(m[2])] = 1; });
+                var ch = false; for (var k in off) if (!have[k]) { delete off[k]; ch = true; }
+                if (ch) store('listen.off.v1', off);
+                refresh();
+            }).catch(function () { });
+        }
         function load(n, go) {
             if (n < 1 || n > 114) return;
             cur = n; st.s = n; save();
-            audio.src = url(n);
             now.hidden = false;
             title.textContent = 'سورة ' + NAMES[n - 1] + ' - ' + sel.options[sel.selectedIndex].text + (mb(n) ? ' (' + mb(n) + ')' : '');
             seek.value = 0; $('ls-cur').textContent = '0:00'; $('ls-dur').textContent = '0:00';
-            say(SIZES[st.r][n - 1] > 60 ? 'السورة دي كبيرة (' + mb(n) + ') وهتاخد من الباقة لو مش على واي فاي.' : '');
-            if (go) {
-                var p = audio.play();
-                if (p && p.catch) p.catch(function () { paint(); });
-            }
+            say(off[okey(st.r, n)] ? '' : SIZES[st.r][n - 1] > 60 ? 'السورة دي كبيرة (' + mb(n) + ') وهتاخد من الباقة لو مش على واي فاي. تقدر تنزّلها على الجهاز وتسمعها من غير نت.' : '');
+            setSrc(n, function () {
+                if (go) {
+                    var p = audio.play();
+                    if (p && p.catch) p.catch(function () { paint(); });
+                }
+                paint();
+            });
             paint();
             setMedia();
         }
@@ -1758,6 +1917,7 @@
             var b = e.target.closest ? e.target.closest('.ls-item') : null;
             if (!b) return;
             var n = Number(b.getAttribute('data-n'));
+            if (e.target.closest && e.target.closest('.ls-dl')) { e.stopPropagation(); clickDl(n); return; }
             if (n === cur && audio.src) { if (audio.paused) audio.play(); else audio.pause(); } else load(n, true);
         });
         play.addEventListener('click', function () {
@@ -1771,6 +1931,7 @@
             st.r = sel.value; save();
             var items = list.querySelectorAll('.ls-item');
             for (var i = 0; i < items.length; i++) items[i].children[2].textContent = mb(i + 1);
+            refresh();
             if (cur) { var wasPlaying = !audio.paused, t = audio.currentTime; load(cur, wasPlaying); audio.addEventListener('loadedmetadata', function f() { audio.removeEventListener('loadedmetadata', f); try { audio.currentTime = t; } catch (e) { /* ignore */ } }); }
         });
         seek.addEventListener('input', function () { seeking = true; });
