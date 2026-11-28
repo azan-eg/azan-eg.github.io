@@ -1718,3 +1718,11 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 .wird-goal { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
 .wird-goal strong { min-width: 28px; text-align: center; font-size: 20px; color: var(--ink); }
 .wird-khatma { margin: 12px 0 8px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+
+/* حديث النهارده */
+.hadith-text { margin: 0 0 12px; font-family: "Amiri", "Cairo", serif; font-size: 22px; line-height: 2.1; color: var(--ink); }
+.hadith-src { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--brand-ink); }
+.hadith-grade { margin: 0 0 4px; font-size: 13px; color: var(--ink-2); }
+.hadith-grade[hidden] { display: none; }
+.hadith-actions { display: flex; gap: 10px; margin: 14px 0 6px; flex-wrap: wrap; }
+.hadith-actions .btn { flex: 1; min-height: 48px; }
