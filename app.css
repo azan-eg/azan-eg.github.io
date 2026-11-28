@@ -1540,3 +1540,9 @@ body {
 }
 button, input, select, textarea { font-family: inherit; font-weight: 600; }
 .dhikr-text, .dua-text, .big-phrase { font-weight: 400; line-height: 2.1; }
+
+/* الشكل الفاتح: نص الهيدر الذهبي أوضح */
+html[data-theme="paper"] .hijri,
+html[data-theme="paper"] .next-value { color: #f3dc9c; }
+html[data-theme="paper"] .hero-note { color: #f6ecd2; }
+html[data-theme="paper"] .credit { border-color: rgba(246, 236, 210, 0.5); color: #f6ecd2; }
