@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v35';
+var CACHE = 'prayer-v36';
 var SHELL = [
     './',
     'index.html',
@@ -58,6 +58,7 @@ self.addEventListener('fetch', function (event) {
     }
 
     if (url.origin !== self.location.origin) return;
+    if (/stats(\.json|\.html)$/.test(url.pathname)) return;
 
     // Page loads: network first so updates land, offline falls back to the shell.
     if (req.mode === 'navigate') {
