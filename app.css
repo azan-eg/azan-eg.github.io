@@ -1674,3 +1674,25 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 .install-more .steps li { font-size: 15px; padding: 8px 34px 8px 0; }
 .install-more .steps li::before { top: 10px; }
 .install-done { text-align: center; color: var(--ink-2); }
+
+/* سجل الصلاة */
+.plog-sum { margin: 0 0 12px; font-weight: 700; font-size: 17px; color: var(--ink); }
+.plog-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.plog-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px; min-height: 64px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink); background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 14px; transition: background .2s, border-color .2s, transform .15s; }
+.plog-btn:active { transform: scale(0.95); }
+.plog-tick { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--panel-line); display: grid; place-items: center; font-size: 14px; line-height: 1; }
+.plog-btn.on { border-color: var(--brand-2); background: var(--soft); color: var(--brand-ink); }
+.plog-btn.on .plog-tick { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
+.plog-week { display: flex; justify-content: space-between; gap: 4px; margin: 14px 0 8px; }
+.plog-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; background: var(--soft-2); color: var(--ink-2); }
+.plog-day b { font-size: 15px; }
+.plog-day i { font-style: normal; font-size: 12px; }
+.plog-day.part { background: var(--soft); color: var(--brand-ink); }
+.plog-day.full { background: var(--brand-2); color: #fff; }
+.plog-streak { margin: 4px 0 8px; font-size: 14px; color: var(--ink-2); }
+/* المناسبات */
+.occ-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.occ-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--hairline); }
+.occ-list li:last-child { border-bottom: none; }
+.occ-name { font-weight: 700; font-size: 15px; }
+.occ-when { font-size: 13px; color: var(--ink-2); text-align: left; }
