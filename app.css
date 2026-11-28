@@ -20,7 +20,7 @@
     --soft: #dcefe8;
     --soft-2: #eef6f2;
     --chip: #eef1f0;
-    --chip-ink: #5f7a70;
+    --chip-ink: #4a645a;
     --shadow: rgba(37, 31, 33, 0.08);
     --dial: #f2f7f5;
 }
@@ -113,7 +113,7 @@ body {
     background: var(--page-bg);
     color: var(--ink);
     font-family: "Cairo", "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, -apple-system, sans-serif;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.8;
     transition: background 0.25s ease, color 0.25s ease;
 }
@@ -211,7 +211,7 @@ body {
 .hijri {
     color: var(--accent);
     font-weight: 600;
-    font-size: 14px;
+    font-size: 15px;
     margin: 0;
 }
 
@@ -223,7 +223,7 @@ body {
 
 .hero-lead {
     margin: 0 0 14px;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.9;
     color: var(--on-brand);
@@ -257,7 +257,7 @@ body {
 
 .hero-note {
     margin: 12px 0 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--accent);
     text-align: center;
 }
@@ -268,7 +268,7 @@ body {
     width: fit-content;
     margin: 12px 0 0 auto;
     font-weight: 600;
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.04em;
     color: var(--accent);
     opacity: 0.85;
@@ -281,7 +281,7 @@ body {
 
 .status {
     margin: 0 0 14px;
-    font-size: 14px;
+    font-size: 15px;
     color: var(--ink-2);
 }
 
@@ -338,7 +338,7 @@ html[data-theme="navy"] .status.warn {
 .next-label {
     color: var(--on-brand);
     opacity: 0.82;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .next-value {
@@ -372,7 +372,7 @@ html[data-theme="navy"] .status.warn {
 
 .card-name {
     font-weight: 600;
-    font-size: 14px;
+    font-size: 15px;
     color: var(--brand-ink);
 }
 
@@ -383,7 +383,7 @@ html[data-theme="navy"] .status.warn {
 }
 
 .card-note {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--ink-2);
 }
 
@@ -401,7 +401,7 @@ html[data-theme="navy"] .status.warn {
     align-self: flex-start;
     background: var(--accent);
     color: var(--accent-ink);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     border-radius: 999px;
     padding: 2px 10px;
@@ -433,7 +433,7 @@ html[data-theme="navy"] .status.warn {
 
 .compass-letter {
     position: absolute;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--ink-2);
     line-height: 1;
@@ -576,7 +576,7 @@ html[data-theme="navy"] .status.warn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--ink-2);
     background: var(--panel);
@@ -624,7 +624,7 @@ html[data-theme="navy"] .status.warn {
 }
 
 .qibla-side {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--ink-2);
     background: var(--soft);
@@ -656,7 +656,7 @@ html[data-theme="navy"] .status.warn {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--chip-ink);
     background: var(--chip);
@@ -686,14 +686,14 @@ html[data-theme="navy"] .status.warn {
 
 .panel-text {
     margin: 0;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.8;
     color: var(--ink-2);
 }
 
 .panel-note {
     margin: 0;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.8;
     color: var(--ink-2);
 }
@@ -774,7 +774,7 @@ html[data-theme="navy"] .status.warn {
     position: relative;
     padding: 10px 34px 10px 0;
     border-bottom: 1px solid var(--hairline);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.8;
     color: var(--ink);
 }
@@ -793,7 +793,7 @@ html[data-theme="navy"] .status.warn {
     border-radius: 50%;
     background: var(--soft);
     color: var(--brand-ink);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     text-align: center;
     line-height: 22px;
@@ -804,7 +804,7 @@ html[data-theme="navy"] .status.warn {
     background: var(--soft-2);
     border-radius: 10px;
     padding: 12px 14px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.8;
     color: var(--ink-2);
 }
@@ -887,7 +887,7 @@ html[data-theme="navy"] .status.warn {
 }
 
 .big-hint {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--on-brand);
     opacity: 0.75;
 }
@@ -899,7 +899,7 @@ html[data-theme="navy"] .status.warn {
     flex-wrap: wrap;
     justify-content: center;
     color: var(--ink-2);
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .tasbeeh-meta .progress {
@@ -938,7 +938,7 @@ html[data-theme="navy"] .status.warn {
 
 .dhikr-text {
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 2.1;
     color: var(--ink);
 }
@@ -952,7 +952,7 @@ html[data-theme="navy"] .status.warn {
 }
 
 .dhikr-count {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--brand-ink);
     background: var(--soft);
@@ -980,14 +980,14 @@ html[data-theme="navy"] .status.warn {
 
 .caption {
     color: var(--ink-2);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.8;
     margin: 10px 0 0;
 }
 
 .closing {
     color: var(--ink-2);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.9;
     border-top: 1px solid var(--hairline);
     padding-top: 16px;
@@ -1023,7 +1023,7 @@ html[data-theme="navy"] .status.warn {
 .adhan-kicker {
     color: var(--accent);
     font-weight: 600;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .adhan-name {
@@ -1035,7 +1035,7 @@ html[data-theme="navy"] .status.warn {
 .adhan-time {
     color: var(--on-brand);
     opacity: 0.85;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .adhan-dismiss {
@@ -1062,7 +1062,7 @@ html[data-theme="navy"] .status.warn {
 }
 
 .switch-label {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     color: var(--ink);
 }
@@ -1150,7 +1150,7 @@ html[data-theme="navy"] .status.warn {
 .sound-toggle {
     min-height: 36px;
     padding: 4px 14px;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .sound-toggle[aria-pressed="false"] {
@@ -1198,7 +1198,7 @@ html[data-theme="navy"] .status.warn {
 
 .dua-text-2 {
     margin-top: 8px;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--ink-2);
 }
 
@@ -1312,7 +1312,7 @@ html.js-reveal .block.is-in {
 
 .cal-week span {
     text-align: center;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--ink-2);
     font-weight: 600;
 }
@@ -1338,12 +1338,12 @@ html.js-reveal .block.is-in {
 
 .cal-cell .hd {
     font-weight: 700;
-    font-size: 14px;
+    font-size: 15px;
     color: var(--ink);
 }
 
 .cal-cell .gd {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--ink-2);
 }
 
@@ -1395,7 +1395,7 @@ html.js-reveal .block.is-in {
 }
 
 .ramadan-times span {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--ink-2);
 }
 
@@ -1414,7 +1414,7 @@ html.js-reveal .block.is-in {
 }
 
 .friday-list li {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.9;
     color: var(--ink);
 }
@@ -1444,7 +1444,7 @@ html.js-reveal .block.is-in {
 }
 
 .day-name {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--ink-2);
     min-width: 52px;
 }
@@ -1467,7 +1467,7 @@ html.js-reveal .block.is-in {
 }
 
 .day-num {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--ink);
     min-width: 30px;
@@ -1519,11 +1519,24 @@ html.js-reveal .block.is-in {
 }
 
 .getapp-label {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
 }
 
 .getapp-ver {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--ink-2);
 }
+
+/* ---------- وضوح الخط ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+    font-weight: 500;
+    line-height: 1.85;
+    letter-spacing: 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+}
+button, input, select, textarea { font-family: inherit; font-weight: 600; }
+.dhikr-text, .dua-text, .big-phrase { font-weight: 400; line-height: 2.1; }
