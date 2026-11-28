@@ -680,10 +680,15 @@
     var qiblaDeg = 0;
 
     function drawNeedle() {
-        var angle = compassHeading === null ? qiblaDeg : qiblaDeg - compassHeading;
+        var heading = compassHeading === null ? 0 : compassHeading;
+        var angle = qiblaDeg - heading;
         $('needle').style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
-        var head = document.querySelector('.needle-head');
-        if (head) head.style.transform = 'translateX(-50%) rotate(' + (-angle).toFixed(1) + 'deg)';
+        var face = $('dial-face');
+        if (face) face.style.transform = 'rotate(' + (-heading).toFixed(1) + 'deg)';
+        var kaaba = $('kaaba');
+        if (kaaba) {
+            kaaba.style.transform = 'rotate(' + angle.toFixed(1) + 'deg) translateY(-74px) rotate(' + (-angle).toFixed(1) + 'deg)';
+        }
     }
 
     function renderQibla() {
