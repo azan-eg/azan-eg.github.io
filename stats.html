@@ -42,6 +42,7 @@ h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
 <div class="sub" id="upd">جاري التحميل…</div>
 <div class="cards" style="grid-template-columns:repeat(2,1fr)">
  <div class="card" style="grid-column:1/-1"><b id="rv">–</b><span>أشخاص حقيقيين (زيارات من مصر، من غير بوتات واختبارات)</span></div>
+ <div class="card" style="grid-column:1/-1"><b id="pc">–</b><span>مشتركين في إشعار الأذان (حتى لو الموقع مقفول)، الرقم لحظي</span></div>
  <div class="card"><b id="rw">–</b><span>منهم من المتصفح</span></div>
  <div class="card"><b id="ra">–</b><span>منهم من التطبيق</span></div>
  <div class="card"><b id="tw">–</b><span>زيارات الموقع الخام (متصفح)</span></div>
@@ -110,6 +111,8 @@ fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(functi
   var up=document.getElementById("upd");up.textContent+=" · التحميلات لحظية (الساعة "+new Date().toLocaleTimeString("ar-EG",{timeStyle:"short"})+")";
  }).catch(function(){})}catch(e){}
 }).catch(function(){document.getElementById("upd").textContent="مقدرتش أحمّل الأرقام."});
+
+try{fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/count').then(function(r){return r.json()}).then(function(j){document.getElementById('pc').textContent=String(j.count)}).catch(function(){})}catch(e){}
 </script>
 </body>
 </html>
