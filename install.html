@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ثبّت تذكير الصلاة</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="تذكير الصلاة">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="ثبّت تذكير الصلاة">
+<meta property="og:description" content="اللهم أعنّي على ذكرك وشكرك وحسن عبادتك">
+<meta property="og:url" content="https://azan-eg.github.io/install.html">
+<meta property="og:image" content="https://azan-eg.github.io/icons/og-share-v3.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1512">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/favicon-32-v3.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v3.png">
+<style>
+@font-face{font-family:"Cairo";font-weight:200 1000;font-display:swap;src:url("fonts/cairo-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
+@font-face{font-family:"Cairo";font-weight:200 1000;font-display:swap;src:url("fonts/cairo-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b1512;color:#e8efe9;font-family:"Cairo",system-ui,-apple-system,Tahoma,sans-serif;font-size:17px;line-height:1.8;display:flex;align-items:center;justify-content:center;padding:20px}
+main{width:100%;max-width:440px;text-align:center}
+img.logo{width:84px;height:84px;border-radius:20px;margin-bottom:8px}
+h1{font-size:1.5rem;margin:4px 0 6px;color:#5fd0b0}
+p{margin:6px 0}
+.sub{color:#a9bdb3;font-size:.95rem}
+.box{background:#13211c;border:1px solid #22382f;border-radius:18px;padding:18px;margin-top:16px;text-align:right}
+.btn{display:block;width:100%;background:#2fae8d;color:#06130f;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:1.05rem;text-decoration:none;text-align:center;cursor:pointer;margin-top:12px}
+.btn.alt{background:transparent;color:#e8efe9;border:1.5px solid #2c4a3f}
+ol{margin:8px 0 0;padding:0 22px 0 0}
+li{margin:10px 0}
+li b{color:#5fd0b0}
+.warn{background:#3a2a12;border:1px solid #7a5a1e;color:#f3d58f;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:.95rem;text-align:right}
+.note{color:#a9bdb3;font-size:.85rem;margin-top:12px}
+.ico{display:inline-block;vertical-align:middle;width:22px;height:22px;margin:0 3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="icons/icon-192-v3.png" alt="">
+  <h1>تذكير الصلاة</h1>
+  <p class="sub" id="lead">مواقيت الصلاة في مصر، أذكار، قبلة، وتنبيهات</p>
+
+  <section id="android" hidden>
+    <div class="box">
+      <p id="a-status"><b>التحميل بدأ.</b> لو ماظهرش، دوس الزرار تحت.</p>
+      <a class="btn" id="a-btn" href="https://github.com/azan-eg/azan-eg.github.io/releases/latest/download/azan.apk" rel="noopener">حمّل تطبيق الأندرويد <span id="a-ver"></span></a>
+      <ol>
+        <li>افتح الملف اللي اتحمّل.</li>
+        <li>لو الموبايل قالك «مصدر غير معروف»، دوس <b>إعدادات</b> واسمح بالتثبيت من المتصفح.</li>
+        <li>دوس <b>تثبيت</b>.</li>
+      </ol>
+    </div>
+    <div class="warn" id="a-inapp" hidden>إنت فاتح الرابط جوه تطبيق (فيسبوك أو غيره)، والتحميل ممكن مايشتغلش هنا. دوس على النقط فوق واختار «فتح في المتصفح» أو كروم.</div>
+    <a class="btn alt" href="./">أو افتح الموقع بدون تثبيت</a>
+  </section>
+
+  <section id="ios" hidden>
+    <div class="warn" id="i-inapp" hidden>
+      إنت فاتح الرابط من جوه تطبيق (زي واتساب)، وهنا مفيش «إضافة للشاشة الرئيسية». انسخ الرابط وافتحه في <b>سفاري</b>.
+      <button type="button" class="btn alt" id="i-copy">انسخ الرابط</button>
+    </div>
+    <div class="box">
+      <p><b>3 خطوات بس على الايفون:</b></p>
+      <ol>
+        <li>دوس زرار المشاركة
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#5fd0b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="مشاركة"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+          (تحت في سفاري).</li>
+        <li>اسحب لتحت واختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
+        <li>دوس <b>«إضافة»</b>. الأيقونة هتظهر زي أي تطبيق.</li>
+      </ol>
+    </div>
+    <a class="btn alt" href="./">أو افتح الموقع بدون تثبيت</a>
+    <p class="note">الايفون مابيسمحش بتثبيت ملف تطبيق (APK) زي الأندرويد. اللي بيتثبت هو الموقع نفسه، ويفتح بملء الشاشة. التنبيه الصوتي والإشعارات في الخلفية على الايفون محدودة أكتر من تطبيق الأندرويد.</p>
+  </section>
+
+  <section id="other" hidden>
+    <div class="box">
+      <p>اختار جهازك:</p>
+      <a class="btn" id="o-apk" href="https://github.com/azan-eg/azan-eg.github.io/releases/latest/download/azan.apk" rel="noopener">أندرويد: حمّل التطبيق</a>
+      <button type="button" class="btn alt" id="o-ios">ايفون: خطوات التثبيت</button>
+      <a class="btn alt" href="./">افتح الموقع</a>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
+  var isAndroid=/Android/i.test(ua);
+  var inApp=/FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|Twitter|MicroMessenger/i.test(ua);
+  var apk='https://github.com/azan-eg/azan-eg.github.io/releases/latest/download/azan.apk';
+  function show(id){['android','ios','other'].forEach(function(x){document.getElementById(x).hidden=(x!==id)});}
+  fetch('versions.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    if(d&&d.url){apk=d.url;['a-btn','o-apk'].forEach(function(i){document.getElementById(i).href=apk})}
+    if(d&&d.version)document.getElementById('a-ver').textContent='(الإصدار '+d.version+')';
+  }).catch(function(){});
+  if(isIOS){
+    show('ios');
+    if(!/Safari\//.test(ua)||inApp)document.getElementById('i-inapp').hidden=false;
+    document.getElementById('i-copy').onclick=function(){
+      var b=this,u=location.href;
+      function ok(){b.textContent='اتنسخ ✓'}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt('انسخ الرابط',u)})}
+      else{prompt('انسخ الرابط',u)}
+    };
+  }else if(isAndroid){
+    show('android');
+    if(inApp){document.getElementById('a-inapp').hidden=false;document.getElementById('a-status').innerHTML='دوس الزرار تحت لتحميل التطبيق.';}
+    else setTimeout(function(){
+      var a=document.createElement('a');a.href=apk;a.rel='noopener';document.body.appendChild(a);a.click();
+    },900);
+  }else{
+    show('other');
+    document.getElementById('o-ios').onclick=function(){show('ios')};
+  }
+})();
+</script>
+</body>
+</html>
