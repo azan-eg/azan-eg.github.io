@@ -948,6 +948,12 @@
     }
 
     var platform = detectPlatform();
+    if (platform === 'ios') {
+        try {
+            var ga = document.querySelector('.getapp');
+            if (ga) ga.hidden = true;
+        } catch (e) { /* ignore */ }
+    }
 
     function renderSteps() {
         var list = $('install-steps-list');
