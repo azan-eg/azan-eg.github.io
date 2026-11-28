@@ -698,7 +698,7 @@
         if (!state.alertOn) {
             text.textContent = 'التنبيه مقفول.';
         } else if (ready) {
-            text.textContent = 'الأذان هيشتغل أول ما يدخل وقته والصفحة مفتوحة.' + notifLine;
+            text.textContent = 'الأذان هيشتغل في وقته.' + notifLine;
         } else if (state.sound === 'blocked') {
             text.textContent = 'دوس في أي حتة أو «فعّل الصوت» علشان الصوت يشتغل.';
         } else {
@@ -1512,6 +1512,7 @@
 
     $('alert-toggle').addEventListener('click', function () {
         setAlert(!state.alertOn);
+        if (window.__pushSet) window.__pushSet(state.alertOn);
     });
     $('alert-sound').addEventListener('click', function () {
         unlockEverything(true);
@@ -1559,7 +1560,7 @@
         var checked = false;
         var inapp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|MicroMessenger|Line\/|; wv\)/i.test(navigator.userAgent);
         var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-        row.hidden = false;
+        row.hidden = true; /* سويتش واحد بس في الإعدادات: سويتش أذان وقت الصلاة بيتحكم في الاثنين */
 
         function quick() {
             tg.setAttribute('aria-checked', subOk ? 'true' : 'false'); tg.classList.toggle('on', subOk);
@@ -1575,7 +1576,7 @@
                 qbtn.textContent = copyMode ? 'انسخ الرابط' : needInstall ? 'إزاي' : 'فعّل';
             }
         }
-        function say(t) { txt.textContent = t || ''; txt.hidden = !t; quick(); }
+        function say(t) { txt.textContent = t || ''; txt.hidden = !t; var at = $('alert-text'); if (at) at.hidden = !!t; quick(); }
         function paint() { tg.setAttribute('aria-checked', on ? 'true' : 'false'); tg.classList.toggle('on', on); quick(); }
         function b64(s) {
             var p = (s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
@@ -1646,7 +1647,7 @@
                 try { Promise.resolve(Notification.requestPermission()).then(function () { ensure(); }); } catch (e) { ensure(); }
                 return;
             }
-            say('دوس السويتش علشان يوصلك إشعار الأذان.');
+            say('إشعار الأذان مش مفعّل لسه. اقفل السويتش وافتحه تاني علشان تفعّله.');
         }
                 function off() {
             if (supported) {
@@ -1711,6 +1712,10 @@
             if (read('push.v1', null) === false) return;
             on = true; paint(); ensure();
         });
+        window.__pushSet = function (v) {
+            if (v) { on = true; store('push.v1', true); paint(); ensure(true); }
+            else if (subOk || read('push.v1', null) !== false) { on = false; store('push.v1', false); paint(); off(); }
+        };
         paint();
         initSync();
         /* السويتش في الإعدادات دايمًا ظاهر، ولو مش متاح بنقول ليه */
