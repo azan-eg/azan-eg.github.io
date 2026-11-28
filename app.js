@@ -708,14 +708,14 @@
 
     var notifAsked = false;
 
-    function askNotifications() {
+    function askNotifications(explicit) {
         if (typeof Notification === 'undefined') return;
         if (Notification.permission !== 'default') {
             state.notifPerm = Notification.permission;
             renderAlert();
             return;
         }
-        if (notifAsked) return;
+        if (!explicit || notifAsked) return;
         notifAsked = true;
         var p = null;
         try { p = Notification.requestPermission(); } catch (e) { p = null; }
@@ -755,7 +755,7 @@
         renderAlert();
         if (on) {
             unlockEverything(false);
-            askNotifications();
+            askNotifications(true);
             requestWakeLock();
         } else {
             if (wakeLock) {
@@ -1553,6 +1553,7 @@
         var qb = $('push-quick'), qbtn = $('push-quick-btn');
         var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+        var dismissed = read('push.dismiss.v1', false) === true;
         var inapp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|MicroMessenger|Line\/|; wv\)/i.test(navigator.userAgent);
         var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
         row.hidden = false;
@@ -1561,7 +1562,7 @@
             if (!qb) return;
             var needInstall = ios && !standalone;
             var copyMode = !supported && !ios && inapp;
-            var show = needInstall || copyMode ? true : (supported && !subOk && !full && (!on || Notification.permission !== 'denied'));
+            var show = dismissed ? false : needInstall || copyMode ? true : (supported && !subOk && !full && (!on || Notification.permission !== 'denied'));
             qb.hidden = !show || subOk;
             qbtn.setAttribute('data-mode', copyMode ? 'copy' : needInstall ? 'install' : 'ask');
             if (!qb.hidden) {
@@ -1625,7 +1626,7 @@
                 });
             });
         }
-        function ensure() {
+        function ensure(gesture) {
             if (!on || busy) return;
             if (!supported) {
                 if (ios && !standalone) say('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.');
@@ -1636,20 +1637,13 @@
             var p = Notification.permission;
             if (p === 'denied') { say('الإشعارات مقفولة من إعدادات المتصفح للموقع. افتحها من هناك علشان الأذان يوصلك.'); return; }
             if (p === 'granted') { busy = true; subscribe().catch(function () { say('معرفتش أفعّل الإشعار دلوقتي. هجرب تاني بعدين.'); }).then(function () { busy = false; }); return; }
-            say('دوس زر "فعّل" فوق، وهيطلب منك المتصفح إذن الإشعارات.');
-            if (armed) return;
-            armed = true;
-            var go = function () {
-                ['click', 'touchend', 'keydown'].forEach(function (e) { document.removeEventListener(e, go, true); });
-                armed = false;
-                if (!on) return;
-                try {
-                    Promise.resolve(Notification.requestPermission()).then(function () { ensure(); });
-                } catch (e) { ensure(); }
-            };
-            ['click', 'touchend', 'keydown'].forEach(function (e) { document.addEventListener(e, go, true); });
+            if (gesture) {
+                try { Promise.resolve(Notification.requestPermission()).then(function () { ensure(); }); } catch (e) { ensure(); }
+                return;
+            }
+            say('دوس زر "فعّل" في أول الصفحة الرئيسية علشان يوصلك إشعار الأذان.');
         }
-        function off() {
+                function off() {
             if (supported) {
                 navigator.serviceWorker.ready.then(function (reg) {
                     return reg.pushManager.getSubscription();
@@ -1665,8 +1659,10 @@
         }
         tg.addEventListener('click', function () {
             on = !on; store('push.v1', on); paint();
-            if (on) ensure(); else off();
+            if (on) ensure(true); else off();
         });
+        var qx = $('push-quick-x');
+        if (qx) qx.addEventListener('click', function () { dismissed = true; store('push.dismiss.v1', true); quick(); });
         if (qbtn) qbtn.addEventListener('click', function () {
             var m = qbtn.getAttribute('data-mode');
             if (m === 'copy') {
@@ -1682,7 +1678,7 @@
                 try { Promise.resolve(Notification.requestPermission()).then(function () { ensure(); }); } catch (e) { ensure(); }
                 return;
             }
-            ensure();
+            ensure(true);
         });
         if (supported && Notification.permission === 'granted') {
             navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { if (s && read('push.city', '') === city.name) { subOk = true; quick(); } }).catch(function () { });
@@ -1758,10 +1754,19 @@ function setSrc(n, done) {
         }
         var mgr = document.createElement('div');
         mgr.className = 'ls-off';
-        mgr.innerHTML = '<p class="ls-off-info" id="ls-off-info"></p><div class="ls-off-btns"><button type="button" class="pushbar-btn" id="ls-off-juz"></button><button type="button" class="ls-off-del" id="ls-off-all">امسح كل المحفوظ</button></div>';
+        mgr.innerHTML = '<p class="ls-off-info" id="ls-off-info"></p><div class="ls-off-btns"><select id="ls-off-sel" class="ls-sel" aria-label="حمّل للأوفلاين"></select><button type="button" class="ls-off-del" id="ls-off-all">امسح كل المحفوظ</button></div>';
         list.parentNode.insertBefore(mgr, list);
-        var offInfo = mgr.querySelector('#ls-off-info'), offJuz = mgr.querySelector('#ls-off-juz'), offAll = mgr.querySelector('#ls-off-all');
-        function juzMb() { var s = 0; for (var n = 78; n <= 114; n++) if (!off[okey(st.r, n)]) s += estMb(n); return s; }
+        var offInfo = mgr.querySelector('#ls-off-info'), offSel = mgr.querySelector('#ls-off-sel'), offAll = mgr.querySelector('#ls-off-all');
+        var JS = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1],[115,1]];
+        function ord(s, a) { return s * 1000 + a; }
+        function juzSurahs(j) {
+            var lo = ord(JS[j - 1][0], JS[j - 1][1]), hi = ord(JS[j][0], JS[j][1]) - 1, q = [];
+            for (var s = 1; s <= 114; s++) if (ord(s, 1) <= hi && ord(s, AYAH[s - 1]) >= lo) q.push(s);
+            return q;
+        }
+        function allSurahs() { var q = []; for (var s = 1; s <= 114; s++) q.push(s); return q; }
+        function todo(q) { return q.filter(function (n) { return !off[okey(st.r, n)]; }); }
+        function sumMb(q) { var s = 0; q.forEach(function (n) { s += estMb(n); }); return s; }
         function refresh() {
             if (!built) return;
             if (!canOff()) { mgr.hidden = true; var d0 = list.querySelectorAll('.ls-dl'); for (var q = 0; q < d0.length; q++) d0[q].hidden = true; return; }
@@ -1772,12 +1777,18 @@ function setSrc(n, done) {
                 if (active) { d.textContent = job.pct != null ? arNum(job.pct) + '٪ ✕' : '… ✕'; d.className = 'ls-dl busy'; d.setAttribute('aria-label', 'وقّف التحميل'); }
                 else if (off[k]) { d.textContent = '✓ ' + fmtMb(off[k] / 1048576); d.className = 'ls-dl done'; d.setAttribute('aria-label', 'محفوظة على الجهاز، دوس لمسحها'); }
                 else if (job && job.queue && job.r === st.r && job.queue.indexOf(n) > -1) { d.textContent = 'في الدور'; d.className = 'ls-dl busy'; }
-                else { d.textContent = '⬇ ' + fmtMb(estMb(n)); d.className = 'ls-dl'; d.setAttribute('aria-label', 'نزّل للأوفلاين'); }
+                else { d.textContent = '⬇'; d.className = 'ls-dl'; d.setAttribute('aria-label', 'نزّل للأوفلاين'); }
             }
             var T = offTotals();
             offInfo.textContent = T.n ? 'محفوظ للأوفلاين على جهازك: ' + arNum(T.n) + ' سورة (' + fmtMb(T.mb) + ').' : 'نزّل أي سورة على جهازك وهتشتغل من غير نت. الصوت بيتحمّل من المصدر لجهازك بس.';
-            offJuz.textContent = 'نزّل جزء عمّ (' + (juzMb() > 0 ? 'حوالي ' + fmtMb(juzMb()) : 'محفوظ') + ')';
-            offJuz.disabled = juzMb() <= 0;
+            var opts = [['', '⬇ حمّل للأوفلاين...']], fq = todo(allSurahs()), jam = todo(juzSurahs(30));
+            if (jam.length) opts.push(['j30', 'جزء عمّ (حوالي ' + fmtMb(sumMb(jam)) + ')']);
+            for (var j = 1; j <= 29; j++) { var jq = todo(juzSurahs(j)); if (jq.length) opts.push(['j' + j, 'الجزء ' + arNum(j) + ' (حوالي ' + fmtMb(sumMb(jq)) + ')']); }
+            if (fq.length) opts.push(['all', (fq.length < 114 ? 'كمّل المصحف كله' : 'المصحف كله') + ' (حوالي ' + fmtMb(sumMb(fq)) + ')']);
+            var sig = opts.map(function (o) { return o[1]; }).join('|');
+            if (sig !== offSel.getAttribute('data-sig')) { offSel.setAttribute('data-sig', sig);
+            offSel.innerHTML = '';
+            opts.forEach(function (o) { var e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; offSel.appendChild(e); }); }
             offAll.hidden = !T.n;
             if (navigator.storage && navigator.storage.estimate) {
                 navigator.storage.estimate().then(function (e) {
@@ -1852,9 +1863,18 @@ function setSrc(n, done) {
             });
             refresh();
         }
-        function confirmBig(totalMb) {
-            if (totalMb <= 50) return true;
-            return window.confirm('التحميل ده حوالي ' + fmtMb(totalMb) + ' وهياخد من الباقة ومساحة من الجهاز. تحب تكمّل؟ (يفضل واي فاي)');
+        function confirmBig(totalMb, go) {
+            var run = function () {
+                if (totalMb > 50 && !window.confirm('التحميل ده حوالي ' + fmtMb(totalMb) + ' وهياخد من الباقة ومساحة من الجهاز. تحب تكمّل؟ (يفضل واي فاي)')) return;
+                go();
+            };
+            if (navigator.storage && navigator.storage.estimate) {
+                navigator.storage.estimate().then(function (e) {
+                    var free = e && e.quota ? (e.quota - (e.usage || 0)) / 1048576 : null;
+                    if (free !== null && totalMb * 1.1 > free) { say('المساحة المتاحة للموقع (حوالي ' + fmtMb(free) + ') مش كفاية للتحميل ده (حوالي ' + fmtMb(totalMb) + '). جرّب جزء أصغر أو امسح حاجة محفوظة.'); return; }
+                    run();
+                }).catch(run);
+            } else run();
         }
         function delOne(n) {
             var r = st.r;
@@ -1867,13 +1887,14 @@ function setSrc(n, done) {
                 if (window.confirm('تمسح السورة دي من الجهاز؟ (' + fmtMb(off[k] / 1048576) + ')')) delOne(n).then(refresh).then(function () { if (cur === n && audio.src.indexOf('blob:') === 0) say('اتمسحت. التشغيل الحالي هيكمّل لحد ما يخلص.'); });
                 return;
             }
-            if (!confirmBig(estMb(n))) return;
-            runQueue(st.r, [n]);
+            confirmBig(estMb(n), function () { runQueue(st.r, [n]); });
         }
-        offJuz.addEventListener('click', function () {
-            var q = []; for (var n = 78; n <= 114; n++) if (!off[okey(st.r, n)]) q.push(n);
-            if (!q.length || !confirmBig(juzMb())) return;
-            runQueue(st.r, q);
+        offSel.addEventListener('change', function () {
+            var v = offSel.value; offSel.value = '';
+            if (!v) return;
+            var q = todo(v === 'all' ? allSurahs() : juzSurahs(Number(v.slice(1))));
+            if (!q.length) return;
+            confirmBig(sumMb(q), function () { runQueue(st.r, q); });
         });
         offAll.addEventListener('click', function () {
             if (!window.confirm('تمسح كل الصوت المحفوظ على الجهاز؟')) return;
