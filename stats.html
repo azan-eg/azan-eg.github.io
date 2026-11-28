@@ -7,32 +7,34 @@
 <meta name="theme-color" content="#0e1424">
 <title>إحصاءات أذان</title>
 <style>
+@font-face{font-family:"Cairo";font-weight:200 1000;font-display:swap;src:url("fonts/cairo-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
+@font-face{font-family:"Cairo";font-weight:200 1000;font-display:swap;src:url("fonts/cairo-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 *{box-sizing:border-box}
-body{margin:0;background:#0e1424;color:#e9e4d4;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:720px;margin-inline:auto}
+body{margin:0;background:#0e1424;color:#e9e4d4;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;font-weight:500;line-height:1.7;-webkit-font-smoothing:antialiased;padding:16px;max-width:720px;margin-inline:auto}
 h1{font-size:1.35rem;color:#e0b95a;margin:6px 0 2px}
-.sub{color:#9aa3b8;font-size:.85rem;margin-bottom:14px}
+.sub{color:#b4bccf;font-size:.9rem;margin-bottom:14px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .card{background:#172038;border:1px solid #26314f;border-radius:14px;padding:12px;text-align:center}
 .card b{display:block;font-size:1.5rem;color:#e0b95a}
-.card span{font-size:.78rem;color:#9aa3b8}
+.card span{font-size:.85rem;color:#b4bccf}
 .years{display:flex;gap:8px;margin-bottom:12px}
 .years button{background:#172038;color:#e9e4d4;border:1px solid #26314f;border-radius:10px;padding:6px 14px;font:inherit}
 .years button.on{background:#e0b95a;color:#0e1424;font-weight:700}
 .month{background:#172038;border:1px solid #26314f;border-radius:14px;margin-bottom:10px;overflow:hidden}
 .mh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;gap:8px}
 .mh .n{font-weight:700}
-.mh .t{color:#9aa3b8;font-size:.85rem}
+.mh .t{color:#b4bccf;font-size:.9rem}
 .mh .t b{color:#e0b95a}
 .bar{height:5px;background:#26314f}
 .bar i{display:block;height:100%;background:#e0b95a}
-table{width:100%;border-collapse:collapse;font-size:.9rem;display:none}
+table{width:100%;border-collapse:collapse;font-size:1rem;display:none}
 .month.open table{display:table}
 td,th{padding:7px 14px;text-align:right;border-top:1px solid #26314f}
-th{color:#9aa3b8;font-weight:500;font-size:.78rem}
+th{color:#b4bccf;font-weight:600;font-size:.85rem}
 td.z{color:#5d6784}
 h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
 .c{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #26314f}
-.note{color:#9aa3b8;font-size:.78rem;margin-top:18px;line-height:1.6}
+.note{color:#b4bccf;font-size:.85rem;margin-top:18px;line-height:1.6}
 </style>
 </head>
 <body>
