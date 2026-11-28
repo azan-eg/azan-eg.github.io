@@ -368,6 +368,7 @@
         });
 
         checkAlert(now);
+        checkAdhkar(now);
         renderRamadan();
     }
 
@@ -661,14 +662,13 @@
         }
     }
 
-    function notify(name, when) {
+    function notifyRaw(title, body, tag) {
         if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-        var title = 'حان الآن وقت صلاة ' + name;
         var options = {
-            body: timeFmt.format(when) + ' في ' + city.name,
+            body: body,
             icon: 'icons/icon-192-v3.png',
             badge: 'icons/favicon-32-v3.png',
-            tag: 'adhan',
+            tag: tag,
             lang: 'ar',
             dir: 'rtl'
         };
@@ -684,6 +684,10 @@
         } else {
             local();
         }
+    }
+
+    function notify(name, when) {
+        notifyRaw('حان الآن وقت صلاة ' + name, timeFmt.format(when) + ' في ' + city.name, 'adhan');
     }
 
     function fire(name, when, isTest) {
@@ -920,6 +924,7 @@
 
         tasbeeh.counts[phrase] = next;
         store('tasbeeh-counts.v1', tasbeeh.counts);
+        logTasbeeh();
 
         replayClass($('tasbeeh-tap'), 'tap', 320);
         replayClass($('big-count'), 'pop', 340);
@@ -1258,6 +1263,8 @@
     renderInstall();
     renderTasbeeh();
     renderTasbeehMute();
+    renderTasbeehDays();
+    renderAdhkarAlert();
     renderAdhkar();
     load();
 
@@ -1267,6 +1274,149 @@
         tick();
     }, 1000);
 
+
+
+    /* ---------- تنبيهات أذكار الصباح والمساء ---------- */
+    var WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    var adhkarAlert = {
+        morning: read('adhkar-alert-morning.v1', true) !== false,
+        evening: read('adhkar-alert-evening.v1', true) !== false
+    };
+    var adhkarFired = read('adhkar-fired.v1', null) || { date: '', morning: false, evening: false };
+
+    function adhkarTimes() {
+        if (!state.today) return null;
+        var now = state.now || new Date();
+        var fajr = at(now, state.today.timings.Fajr);
+        var asr = at(now, state.today.timings.Asr);
+        return {
+            morning: new Date(fajr.getTime() + 20 * 60000),
+            evening: new Date(asr.getTime() + 20 * 60000)
+        };
+    }
+
+    function syncAdhkarNative() {
+        try {
+            if (window.AndroidApp && AndroidApp.setAdhkar) {
+                AndroidApp.setAdhkar(adhkarAlert.morning, adhkarAlert.evening);
+            }
+        } catch (e) { /* browser */ }
+    }
+
+    function renderAdhkarAlert() {
+        var mBtn = $('adhkar-morning');
+        var eBtn = $('adhkar-evening');
+        if (mBtn) {
+            mBtn.setAttribute('aria-checked', adhkarAlert.morning ? 'true' : 'false');
+            mBtn.classList.toggle('on', adhkarAlert.morning);
+        }
+        if (eBtn) {
+            eBtn.setAttribute('aria-checked', adhkarAlert.evening ? 'true' : 'false');
+            eBtn.classList.toggle('on', adhkarAlert.evening);
+        }
+        var t = adhkarTimes();
+        var note = $('adhkar-note');
+        if (note && t) {
+            note.textContent = 'الصباح بعد الفجر بـ20 دقيقة (' + timeFmt.format(t.morning) +
+                ')، والمساء بعد العصر بـ20 دقيقة (' + timeFmt.format(t.evening) + ').';
+        }
+        syncAdhkarNative();
+    }
+
+    function toggleAdhkar(which) {
+        adhkarAlert[which] = !adhkarAlert[which];
+        store('adhkar-alert-' + which + '.v1', adhkarAlert[which]);
+        renderAdhkarAlert();
+    }
+
+    function checkAdhkar(now) {
+        var t = adhkarTimes();
+        if (!t) return;
+        var today = stampOf(now);
+        if (adhkarFired.date !== today) {
+            adhkarFired = { date: today, morning: false, evening: false };
+            store('adhkar-fired.v1', adhkarFired);
+        }
+        var current = now.getTime();
+        ['morning', 'evening'].forEach(function (which) {
+            if (!adhkarAlert[which] || adhkarFired[which]) return;
+            var when = t[which].getTime();
+            if (current >= when && current - when < 5 * 60000) {
+                adhkarFired[which] = true;
+                store('adhkar-fired.v1', adhkarFired);
+                var label = which === 'morning' ? 'الصباح' : 'المساء';
+                notifyRaw('وقت أذكار ' + label, 'اقرا أذكار ' + label + ' — ' + timeFmt.format(t[which]), 'adhkar-' + which);
+                adhkarTab = which;
+                renderAdhkar();
+                try {
+                    var box = $('adhkar-list');
+                    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } catch (e) { /* old browser */ }
+            }
+        });
+    }
+
+    /* ---------- سجل التسبيح اليومي ---------- */
+    var tasbeehDays = read('tasbeeh-days.v1', {}) || {};
+
+    function logTasbeeh() {
+        var key = stampOf(new Date());
+        tasbeehDays[key] = (tasbeehDays[key] || 0) + 1;
+        var keys = Object.keys(tasbeehDays).sort();
+        while (keys.length > 40) {
+            delete tasbeehDays[keys.shift()];
+        }
+        store('tasbeeh-days.v1', tasbeehDays);
+        renderTasbeehDays();
+    }
+
+    function renderTasbeehDays() {
+        var box = $('tasbeeh-days');
+        if (!box) return;
+        var days = [];
+        var i;
+        for (i = 6; i >= 0; i--) {
+            var d = new Date();
+            d.setDate(d.getDate() - i);
+            var key = stampOf(d);
+            days.push({ count: tasbeehDays[key] || 0, label: WEEKDAYS[d.getDay()] });
+        }
+        var max = 1;
+        days.forEach(function (x) { if (x.count > max) max = x.count; });
+        box.innerHTML = '';
+        days.forEach(function (x) {
+            var row = document.createElement('div');
+            row.className = 'day-row';
+
+            var name = document.createElement('span');
+            name.className = 'day-name';
+            name.textContent = x.label;
+
+            var bar = document.createElement('span');
+            bar.className = 'day-bar';
+            var fill = document.createElement('span');
+            fill.style.width = Math.round((x.count / max) * 100) + '%';
+            bar.appendChild(fill);
+
+            var num = document.createElement('span');
+            num.className = 'day-num';
+            num.dir = 'ltr';
+            num.textContent = x.count;
+
+            row.appendChild(name);
+            row.appendChild(bar);
+            row.appendChild(num);
+            box.appendChild(row);
+        });
+    }
+
+    try {
+        var mSwitch = $('adhkar-morning');
+        var eSwitch = $('adhkar-evening');
+        if (mSwitch) mSwitch.addEventListener('click', function () { toggleAdhkar('morning'); });
+        if (eSwitch) eSwitch.addEventListener('click', function () { toggleAdhkar('evening'); });
+    } catch (e) { /* no switches */ }
 
     /* ---------- التقويم الهجري ---------- */
     var HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
