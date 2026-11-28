@@ -1680,12 +1680,13 @@
         var wk = $('plog-week');
         wk.innerHTML = '';
         var dn = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
-        for (var i = 6; i >= 0; i--) {
-            var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-            var c = plogDone(stampOf(d));
+        var sinceSat = (now.getDay() + 1) % 7;
+        for (var i = 0; i < 7; i++) {
+            var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - sinceSat + i);
+            var c = d > now ? 0 : plogDone(stampOf(d));
             var cell = document.createElement('span');
-            cell.className = 'plog-day' + (c === 5 ? ' full' : (c > 0 ? ' part' : ''));
-            cell.innerHTML = '<b>' + c + '</b><i>' + dn[d.getDay()] + '</i>';
+            cell.className = 'plog-day' + (c === 5 ? ' full' : (c > 0 ? ' part' : '')) + (d > now ? ' future' : '');
+            cell.innerHTML = '<b>' + (d > now ? '·' : c) + '</b><i>' + dn[d.getDay()] + '</i>';
             wk.appendChild(cell);
         }
         var streak = 0;
@@ -1717,7 +1718,8 @@
             if (run > best) best = run;
         });
         var week = 0, i;
-        for (i = 0; i < 7; i++) week += plogDone(stampOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+        var sSat = (now.getDay() + 1) % 7;
+        for (i = 0; i <= sSat; i++) week += plogDone(stampOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
         var total = 0;
         Object.keys(plog).forEach(function (k) { total += plogDone(k); });
         var td = read('tasbeeh-days.v1', {}) || {};
@@ -1733,7 +1735,7 @@
         if (card) {
             if (w && w.days) {
                 var wk = 0;
-                for (i = 0; i < 7; i++) wk += Number(w.days[stampOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i))]) || 0;
+                for (i = 0; i <= sSat; i++) wk += Number(w.days[stampOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i))]) || 0;
                 $('ach-wird').textContent = wk;
                 card.hidden = false;
             } else card.hidden = true;
