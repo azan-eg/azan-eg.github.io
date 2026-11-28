@@ -1562,6 +1562,7 @@
         row.hidden = false;
 
         function quick() {
+            tg.setAttribute('aria-checked', subOk ? 'true' : 'false'); tg.classList.toggle('on', subOk);
             if (!qb) return;
             var needInstall = ios && !standalone;
             var copyMode = !supported && !ios && inapp;
@@ -1645,7 +1646,7 @@
                 try { Promise.resolve(Notification.requestPermission()).then(function () { ensure(); }); } catch (e) { ensure(); }
                 return;
             }
-            say('دوس زر "فعّل" في أول الصفحة الرئيسية علشان يوصلك إشعار الأذان.');
+            say('دوس السويتش علشان يوصلك إشعار الأذان.');
         }
                 function off() {
             if (supported) {
@@ -1662,8 +1663,9 @@
             say('اتقفل. مش هيوصلك إشعار والموقع مقفول.');
         }
         tg.addEventListener('click', function () {
-            on = !on; store('push.v1', on); paint();
-            if (on) ensure(true); else off();
+            if (subOk) { on = false; store('push.v1', false); paint(); off(); return; }
+            on = true; store('push.v1', true); paint();
+            ensure(true);
         });
         var qx = $('push-quick-x');
         if (qx) qx.addEventListener('click', function () { dismissed = true; store('push.dismiss.v1', Date.now()); quick(); });
@@ -1706,6 +1708,10 @@
         }
         paint();
         initSync();
+        /* السويتش في الإعدادات دايمًا ظاهر، ولو مش متاح بنقول ليه */
+        if (!supported) say(ios && !standalone ? 'على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.' : 'المتصفح ده مش بيدعم إشعارات الأذان مع قفل الموقع. افتح الموقع في Chrome.');
+        else if (ios && !standalone) say('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.');
+        else if (Notification.permission === 'denied') say('الإشعارات مقفولة من إعدادات المتصفح للموقع. افتحها من هناك علشان الأذان يوصلك.');
         if (on && supported && Notification.permission !== 'granted') ensure(); else if (!on) say('');
         if (!supported) { checked = true; quick(); }
     })();
