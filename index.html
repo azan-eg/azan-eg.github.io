@@ -25,7 +25,7 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=13" />
+<link rel="stylesheet" href="app.css?v=14" />
 </head>
 <body>
 <main class="page">
@@ -216,6 +216,22 @@
   </section>
 
   <footer class="closing">المواقيت من Aladhan API. الشروق معروض للعلم بس، ومش محسوب ضمن الصلوات.</footer>
+
+  <div class="getapp">
+    <a class="getapp-btn" id="getapp-link" href="https://github.com/azan-eg/azan-eg.github.io/releases/latest/download/azan.apk" rel="noopener">
+      <svg class="getapp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M7.2 9.6 5.7 6.9M16.8 9.6l1.5-2.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M5.6 10.4h12.8c.44 0 .8.36.8.8v5.6c0 1.55-1.25 2.8-2.8 2.8H7.6c-1.55 0-2.8-1.25-2.8-2.8v-5.6c0-.44.36-.8.8-.8Z" fill="currentColor" opacity=".18"/>
+        <rect x="4.8" y="10.4" width="14.4" height="9.2" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="9" cy="14.2" r=".95" fill="currentColor"/>
+        <circle cx="15" cy="14.2" r=".95" fill="currentColor"/>
+      </svg>
+      <span class="getapp-text">
+        <span class="getapp-label">تحميل تطبيق الأندرويد</span>
+        <span class="getapp-ver" id="getapp-ver" dir="rtl">الإصدار 1.5</span>
+      </span>
+    </a>
+  </div>
 </main>
 
 <dialog id="adhan-dialog" class="adhan-dialog" aria-label="تنبيه وقت الصلاة">
@@ -230,6 +246,6 @@
 <audio id="adhan-audio" src="audio/adhan.mp3?v=4" preload="none"></audio>
 
 <script src="data.js?v=3"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>
