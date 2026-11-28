@@ -573,6 +573,17 @@
         tab.addEventListener('click', function () {
             platform = tab.dataset.platform;
             renderSteps();
+            if (platform === 'android' && deferredPrompt) {
+                var p = deferredPrompt;
+                deferredPrompt = null;
+                try { p.prompt(); } catch (e) { /* ignore */ }
+                var choice = p.userChoice;
+                if (choice && choice.then) {
+                    choice.then(renderInstall).catch(renderInstall);
+                } else {
+                    renderInstall();
+                }
+            }
         });
     });
 
@@ -583,8 +594,8 @@
     function renderInstall() {
         var installed = isStandalone();
         $('install-installed').hidden = !installed;
-        $('install-steps').hidden = installed || !!deferredPrompt;
-        $('install-ready').hidden = installed || !deferredPrompt;
+        $('install-tabs').hidden = installed;
+        $('install-steps-list').hidden = installed;
         renderSteps();
     }
 
@@ -597,19 +608,6 @@
     window.addEventListener('appinstalled', function () {
         deferredPrompt = null;
         renderInstall();
-    });
-
-    $('install-btn').addEventListener('click', function () {
-        if (!deferredPrompt) return;
-        var p = deferredPrompt;
-        deferredPrompt = null;
-        p.prompt();
-        var choice = p.userChoice;
-        if (choice && choice.then) {
-            choice.then(function () { renderInstall(); }).catch(function () { renderInstall(); });
-        } else {
-            renderInstall();
-        }
     });
 
     /* ---------- tasbeeh ---------- */
