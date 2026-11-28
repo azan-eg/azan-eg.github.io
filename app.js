@@ -1781,9 +1781,8 @@ function setSrc(n, done) {
             }
             var T = offTotals();
             offInfo.textContent = T.n ? 'محفوظ للأوفلاين على جهازك: ' + arNum(T.n) + ' سورة (' + fmtMb(T.mb) + ').' : 'نزّل أي سورة على جهازك وهتشتغل من غير نت. الصوت بيتحمّل من المصدر لجهازك بس.';
-            var opts = [['', '⬇ حمّل للأوفلاين...']], fq = todo(allSurahs()), jam = todo(juzSurahs(30));
-            if (jam.length) opts.push(['j30', 'جزء عمّ (حوالي ' + fmtMb(sumMb(jam)) + ')']);
-            for (var j = 1; j <= 29; j++) { var jq = todo(juzSurahs(j)); if (jq.length) opts.push(['j' + j, 'الجزء ' + arNum(j) + ' (حوالي ' + fmtMb(sumMb(jq)) + ')']); }
+            var opts = [['', '⬇ حمّل للأوفلاين...']], fq = todo(allSurahs());
+            for (var j = 1; j <= 30; j++) { var jq = todo(juzSurahs(j)); if (jq.length) opts.push(['j' + j, 'الجزء ' + arNum(j) + ' (حوالي ' + fmtMb(sumMb(jq)) + ')']); }
             if (fq.length) opts.push(['all', (fq.length < 114 ? 'كمّل المصحف كله' : 'المصحف كله') + ' (حوالي ' + fmtMb(sumMb(fq)) + ')']);
             var sig = opts.map(function (o) { return o[1]; }).join('|');
             if (sig !== offSel.getAttribute('data-sig')) { offSel.setAttribute('data-sig', sig);
