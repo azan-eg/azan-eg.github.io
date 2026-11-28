@@ -1783,6 +1783,7 @@ function setSrc(n, done) {
             var items = list.querySelectorAll('.ls-item');
             for (var i = 0; i < items.length; i++) {
                 var n = i + 1, d = items[i].children[3], k = okey(st.r, n);
+                items[i].children[2].hidden = !!off[k];
                 var active = job && job.r === st.r && job.cur === n;
                 if (active) { d.textContent = job.pct != null ? arNum(job.pct) + '٪ ✕' : '… ✕'; d.className = 'ls-dl busy'; d.setAttribute('aria-label', 'وقّف التحميل'); }
                 else if (off[k]) { d.textContent = '✓ ' + fmtMb(off[k] / 1048576); d.className = 'ls-dl done'; d.setAttribute('aria-label', 'محفوظة على الجهاز، دوس لمسحها'); }
@@ -3147,8 +3148,23 @@ function setSrc(n, done) {
     } catch (e) { /* keep everything visible */ }
 
     if ('serviceWorker' in navigator) {
+        var hadCtl = !!navigator.serviceWorker.controller, reloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (!hadCtl) { hadCtl = true; return; }
+            var go = function () {
+                if (reloading) return;
+                if (window.__azanBusy && window.__azanBusy()) { setTimeout(go, 20000); return; }
+                reloading = true; location.reload();
+            };
+            go();
+        });
         window.addEventListener('load', function () {
-            navigator.serviceWorker.register('sw.js').catch(function () {});
+            navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+                var chk = function () { try { reg.update(); } catch (e) { /* ignore */ } };
+                chk();
+                document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') chk(); });
+                setInterval(chk, 30 * 60000);
+            }).catch(function () {});
         });
     }
 
