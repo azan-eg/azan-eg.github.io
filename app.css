@@ -51,28 +51,28 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="gold"] {
-    --page-bg: #070604;
-    --surface: #0d0b07;
-    --ink: #f6ecd4;
-    --ink-2: #d3bd8e;
-    --hairline: #2b2416;
-    --brand-1: #0c0a06;
-    --brand-2: #2a2210;
-    --brand-3: #6b5219;
-    --on-brand: #f9f0d8;
-    --on-brand-soft: rgba(232, 201, 111, 0.14);
-    --on-brand-line: rgba(232, 201, 111, 0.4);
-    --accent: #e8c96f;
-    --accent-ink: #0d0b07;
-    --brand-ink: #e8c96f;
-    --panel: #12100a;
-    --panel-line: #2a2416;
-    --soft: #241d0f;
-    --soft-2: #1a1509;
-    --chip: #221b0f;
-    --chip-ink: #bda97e;
-    --shadow: rgba(0, 0, 0, 0.6);
-    --dial: #100d08;
+    --page-bg: #15110d;
+    --surface: #1b1611;
+    --ink: #ece3d0;
+    --ink-2: #b7a688;
+    --hairline: #2f2720;
+    --brand-1: #241c13;
+    --brand-2: #3d2e1a;
+    --brand-3: #6b5329;
+    --on-brand: #f4ead4;
+    --on-brand-soft: rgba(217, 187, 114, 0.13);
+    --on-brand-line: rgba(217, 187, 114, 0.32);
+    --accent: #d9bb72;
+    --accent-ink: #241c13;
+    --brand-ink: #d9bb72;
+    --panel: #211b15;
+    --panel-line: #332b23;
+    --soft: #2b2319;
+    --soft-2: #231d16;
+    --chip: #2b2319;
+    --chip-ink: #b7a688;
+    --shadow: rgba(0, 0, 0, 0.4);
+    --dial: #1e1912;
 }
 
 * {
@@ -156,7 +156,7 @@ body {
 }
 
 .theme-dot[data-theme="gold"] {
-    background: linear-gradient(135deg, #e8c96f, #8a6a1f);
+    background: linear-gradient(135deg, #d9bb72, #8f6f2c);
 }
 
 .theme-dot[aria-pressed="true"] {
