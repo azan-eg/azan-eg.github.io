@@ -1428,6 +1428,9 @@ html.js-reveal .block.is-in {
 .tasbeeh-days {
     display: flex;
     flex-direction: column;
+    align-self: stretch;
+    width: 100%;
+    box-sizing: border-box;
     gap: 7px;
     margin-top: 16px;
     padding-top: 14px;
