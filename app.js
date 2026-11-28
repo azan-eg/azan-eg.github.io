@@ -215,6 +215,98 @@
         renderQibla();
     });
 
+    /* ---------- اختيار المدينة: قايمة المحافظات (أكورديون) ---------- */
+    var cpsEl = $('cps'), cpsList = $('cps-list'), cityBtnT = $('city-btn-t');
+    var sortedGroups = CITY_GROUPS.slice().sort(function (g1, g2) {
+        return cityKey(g1.label).localeCompare(cityKey(g2.label), 'ar');
+    });
+
+    function paintCityBtn() { if (cityBtnT) cityBtnT.textContent = city.name; }
+
+    function buildCityList(openLabel) {
+        cpsList.innerHTML = '';
+        sortedGroups.forEach(function (g) {
+            var open = g.label === openLabel;
+            var sec = document.createElement('div');
+            sec.className = 'cps-g' + (open ? ' open' : '');
+            var head = document.createElement('button');
+            head.type = 'button';
+            head.className = 'cps-gh';
+            head.setAttribute('aria-expanded', open ? 'true' : 'false');
+            head.innerHTML = '<span class="cps-gn"></span><span class="cps-gc"></span><span class="cps-chev" aria-hidden="true"></span>';
+            head.querySelector('.cps-gn').textContent = g.label;
+            head.querySelector('.cps-gc').textContent = g.cities.length;
+            var body = document.createElement('div');
+            body.className = 'cps-gb';
+            g.cities.slice().sort(function (x, y) {
+                return cityKey(x.name).localeCompare(cityKey(y.name), 'ar');
+            }).forEach(function (c) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cps-c' + (c.name === city.name ? ' sel' : '');
+                b.textContent = c.name;
+                b.addEventListener('click', function () {
+                    citySelect.value = c.name;
+                    citySelect.dispatchEvent(new Event('change', { bubbles: true }));
+                    closeCityList();
+                });
+                body.appendChild(b);
+            });
+            head.addEventListener('click', function () {
+                var wasOpen = sec.classList.contains('open');
+                Array.prototype.forEach.call(cpsList.children, function (s) {
+                    s.classList.remove('open');
+                    s.firstChild.setAttribute('aria-expanded', 'false');
+                });
+                if (!wasOpen) {
+                    sec.classList.add('open');
+                    head.setAttribute('aria-expanded', 'true');
+                    setTimeout(function () { try { sec.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (e) { /* ignore */ } }, 30);
+                }
+            });
+            sec.appendChild(head);
+            sec.appendChild(body);
+            cpsList.appendChild(sec);
+        });
+    }
+
+    function groupOfCity(name) {
+        for (var k = 0; k < CITY_GROUPS.length; k++) {
+            for (var m = 0; m < CITY_GROUPS[k].cities.length; m++) {
+                if (CITY_GROUPS[k].cities[m].name === name) return CITY_GROUPS[k].label;
+            }
+        }
+        return '';
+    }
+
+    function openCityList() {
+        buildCityList(groupOfCity(city.name));
+        cpsEl.hidden = false;
+        document.documentElement.classList.add('cps-open');
+        setTimeout(function () {
+            var sel = cpsList.querySelector('.cps-c.sel');
+            if (sel) { try { sel.scrollIntoView({ block: 'center' }); } catch (e) { /* ignore */ } }
+        }, 40);
+    }
+
+    function closeCityList() {
+        cpsEl.hidden = true;
+        document.documentElement.classList.remove('cps-open');
+    }
+
+    if (cpsEl && $('city-btn')) {
+        $('city-btn').addEventListener('click', openCityList);
+        $('cps-x').addEventListener('click', closeCityList);
+        $('cps-back').addEventListener('click', closeCityList);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cpsEl.hidden) closeCityList(); });
+        citySelect.addEventListener('change', function () {
+            city = CITIES.filter(function (c) { return c.name === citySelect.value; })[0] || city;
+            paintCityBtn();
+        });
+        paintCityBtn();
+    }
+
+
     /* ---------- data ---------- */
 
     function setStatus(text, kind) {
