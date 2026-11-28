@@ -1654,6 +1654,106 @@
         if (on) ensure(); else say('');
     })();
 
+
+    /* ===== استماع للقرآن: بث من MP3Quran.net، من غير ما نرفع أو نحمّل أي ملف ===== */
+    (function () {
+        var sel = $('ls-reciter'), list = $('ls-list');
+        if (!sel || !list) return;
+        var NAMES = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","ابراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبإ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الانسان","المرسلات","النبإ","النازعات","عبس","التكوير","الإنفطار","المطففين","الإنشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+        var SIZES = {"husary": [0.9, 182.5, 105.1, 105.3, 84.8, 95.8, 98.8, 38.2, 79.1, 54.5, 50.4, 52.4, 24.9, 25.3, 20.8, 53.4, 46.1, 43.8, 22.7, 35.2, 33.7, 38.7, 32.5, 40.9, 26.9, 45.5, 39.1, 48.1, 31.2, 26.4, 17.6, 12.6, 37.1, 22.6, 21.8, 21.9, 31.5, 23.2, 35.5, 35.8, 22.8, 26.2, 28.6, 12.8, 16.4, 17.6, 16.7, 15.7, 11.9, 12.1, 10.5, 9.1, 10.5, 11.2, 15.7, 15.2, 16.9, 15.3, 12.9, 9.3, 6.5, 5.0, 6.0, 7.8, 8.3, 8.9, 10.3, 10.4, 7.3, 6.6, 6.4, 7.9, 5.9, 6.8, 4.7, 8.0, 6.8, 6.2, 6.1, 4.3, 3.3, 2.8, 6.2, 3.6, 3.7, 2.1, 2.5, 3.4, 5.0, 2.8, 2.0, 2.6, 1.5, 1.0, 1.3, 2.4, 1.0, 2.9, 1.4, 1.5, 1.4, 1.1, 0.6, 1.2, 0.9, 0.8, 1.1, 0.5, 1.0, 0.8, 0.9, 0.6, 0.8, 0.9], "abdulbasit": [0.2, 37.0, 20.1, 20.2, 15.5, 18.5, 21.8, 6.4, 12.5, 9.1, 9.3, 8.4, 4.1, 3.9, 3.2, 9.4, 8.5, 8.9, 5.4, 7.3, 7.0, 7.1, 5.9, 6.3, 3.9, 7.1, 7.1, 8.6, 5.7, 4.5, 2.4, 1.7, 6.1, 3.9, 3.7, 3.3, 4.4, 3.8, 6.5, 6.5, 4.6, 4.9, 5.1, 2.1, 2.9, 3.9, 3.2, 3.1, 1.9, 1.9, 2.1, 1.8, 1.9, 2.1, 2.4, 2.4, 3.1, 2.6, 2.6, 2.2, 1.2, 1.0, 1.0, 1.3, 1.6, 1.6, 1.9, 1.8, 1.6, 1.3, 1.4, 1.6, 1.1, 1.6, 1.0, 1.4, 1.1, 1.1, 1.0, 0.8, 0.6, 0.5, 1.0, 0.6, 0.6, 0.4, 0.4, 0.5, 0.7, 0.4, 0.3, 0.4, 0.2, 0.1, 0.2, 0.4, 0.2, 0.5, 0.2, 0.2, 0.2, 0.2, 0.1, 0.2, 0.1, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1], "minshawi": [0.8, 125.4, 79.5, 78.9, 61.6, 61.1, 66.7, 27.2, 49.6, 39.7, 43.9, 41.2, 17.6, 17.1, 13.1, 34.0, 29.3, 32.1, 19.3, 24.8, 26.3, 25.3, 21.6, 26.7, 16.5, 24.7, 22.4, 27.1, 19.0, 15.8, 9.7, 6.8, 25.3, 16.5, 15.3, 14.5, 19.1, 15.3, 23.0, 21.9, 14.8, 15.5, 15.6, 6.6, 8.9, 11.0, 9.9, 11.0, 7.2, 6.8, 6.7, 5.7, 9.5, 6.9, 8.1, 9.6, 13.0, 9.1, 8.7, 7.2, 4.1, 3.2, 3.5, 4.4, 5.7, 5.6, 6.4, 6.5, 6.0, 5.0, 5.1, 5.8, 4.2, 5.7, 3.6, 6.1, 4.8, 4.8, 4.5, 3.6, 2.5, 2.0, 4.3, 2.7, 2.7, 1.6, 1.8, 2.3, 3.5, 2.0, 1.5, 2.0, 1.1, 0.7, 0.9, 1.7, 0.8, 2.4, 1.0, 1.0, 1.0, 0.8, 0.4, 0.9, 0.6, 0.5, 0.7, 0.3, 0.7, 0.5, 0.6, 0.3, 0.5, 0.6], "tablawi": [0.8, 125.2, 80.0, 81.1, 61.7, 70.8, 66.8, 24.7, 51.4, 39.4, 40.1, 37.1, 15.7, 15.4, 13.5, 33.1, 31.2, 28.4, 17.9, 24.2, 22.6, 23.8, 22.8, 27.3, 17.0, 27.1, 22.9, 25.5, 16.9, 17.2, 10.4, 7.7, 25.7, 16.5, 13.6, 13.7, 21.7, 17.3, 81.9, 29.1, 19.1, 19.4, 21.0, 8.5, 9.2, 12.2, 10.9, 11.3, 7.7, 7.3, 7.8, 7.3, 7.4, 8.4, 10.6, 8.8, 10.6, 9.5, 8.9, 7.5, 4.3, 3.0, 3.3, 4.6, 5.3, 4.9, 6.6, 7.0, 6.3, 5.7, 4.9, 5.4, 4.2, 6.0, 3.9, 6.0, 5.3, 4.3, 4.2, 3.7, 2.6, 2.1, 4.5, 2.7, 3.4, 2.0, 2.2, 2.9, 4.3, 2.5, 1.8, 2.4, 1.3, 0.8, 1.2, 2.1, 0.9, 2.7, 1.2, 1.4, 1.3, 1.1, 0.6, 1.1, 0.9, 0.8, 1.1, 0.5, 1.0, 0.7, 0.8, 0.4, 0.7, 0.9], "alafasy": [0.8, 115.1, 71.0, 73.0, 57.5, 66.2, 75.9, 27.8, 55.3, 41.1, 42.3, 38.5, 18.6, 18.7, 14.6, 38.6, 32.3, 30.5, 19.6, 24.8, 24.0, 27.1, 22.7, 28.1, 16.8, 28.0, 24.0, 29.1, 19.4, 17.9, 10.9, 8.0, 26.6, 17.4, 16.1, 16.2, 22.1, 16.3, 24.9, 23.9, 17.7, 17.9, 18.7, 8.8, 9.9, 14.6, 11.3, 11.0, 7.7, 8.5, 8.3, 7.4, 7.0, 7.4, 10.4, 10.9, 12.3, 9.4, 9.6, 6.9, 4.5, 3.3, 3.9, 5.0, 5.5, 5.5, 7.0, 7.0, 6.2, 4.9, 4.3, 5.1, 3.7, 5.0, 3.2, 4.8, 4.4, 4.5, 3.9, 3.4, 2.4, 2.1, 4.7, 2.5, 3.0, 1.5, 1.7, 2.1, 3.3, 1.8, 1.3, 1.7, 1.0, 0.7, 1.0, 1.5, 0.7, 1.9, 0.9, 1.1, 1.0, 1.0, 0.4, 0.9, 0.7, 0.7, 0.9, 0.4, 0.8, 0.5, 0.6, 0.3, 0.5, 0.8]};
+        var BASE = { husary: 'mahmoud-husary/r1', abdulbasit: 'abdulbasit-abdulsamad/r3', minshawi: 'muhammad-minshawi/r1', tablawi: 'muhammad-tablawi/r1', alafasy: 'mishary-alafasy/r1' };
+        var st = read('listen.v1', null) || {};
+        if (!BASE[st.r]) st.r = 'husary';
+        if (st.auto === undefined) st.auto = true;
+        sel.value = st.r;
+        var audio = new Audio(), cur = 0, seeking = false, built = false;
+        audio.preload = 'none';
+        var now = $('ls-now'), title = $('ls-title'), seek = $('ls-seek'), msg = $('ls-msg'), play = $('ls-play'), auto = $('ls-auto');
+        function save() { store('listen.v1', st); }
+        function pad3(n) { return ('00' + n).slice(-3); }
+        function url(n) { return 'https://cdn.mp3quran.net/audio/' + BASE[st.r] + '/' + pad3(n) + '.mp3'; }
+        function mb(n) { var v = SIZES[st.r][n - 1]; return v ? arNum(String(v).replace('.', '٫')) + ' ميجا' : ''; }
+        function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+        function say(t) { msg.textContent = t || ''; msg.hidden = !t; }
+        function paintAuto() { auto.setAttribute('aria-checked', st.auto ? 'true' : 'false'); auto.classList.toggle('on', st.auto); }
+        function build() {
+            list.innerHTML = '';
+            NAMES.forEach(function (nm, i) {
+                var n = i + 1, b = document.createElement('button');
+                b.type = 'button'; b.className = 'ls-item'; b.setAttribute('data-n', n);
+                b.innerHTML = '<span class="ls-num"></span><span class="ls-name"></span><span class="ls-size"></span>';
+                b.children[0].textContent = arNum(n);
+                b.children[1].textContent = 'سورة ' + nm;
+                b.children[2].textContent = mb(n);
+                list.appendChild(b);
+            });
+            built = true;
+        }
+        function paint() {
+            var items = list.querySelectorAll('.ls-item');
+            for (var i = 0; i < items.length; i++) items[i].classList.toggle('on', Number(items[i].getAttribute('data-n')) === cur && !audio.paused);
+            play.innerHTML = audio.paused ? '&#9654;' : '&#10074;&#10074;';
+        }
+        function load(n, go) {
+            if (n < 1 || n > 114) return;
+            cur = n; st.s = n; save();
+            audio.src = url(n);
+            now.hidden = false;
+            title.textContent = 'سورة ' + NAMES[n - 1] + ' - ' + sel.options[sel.selectedIndex].text + (mb(n) ? ' (' + mb(n) + ')' : '');
+            seek.value = 0; $('ls-cur').textContent = '0:00'; $('ls-dur').textContent = '0:00';
+            say(SIZES[st.r][n - 1] > 60 ? 'السورة دي كبيرة (' + mb(n) + ') وهتاخد من الباقة لو مش على واي فاي.' : '');
+            if (go) {
+                var p = audio.play();
+                if (p && p.catch) p.catch(function () { paint(); });
+            }
+            paint();
+            setMedia();
+        }
+        function setMedia() {
+            try {
+                if (!('mediaSession' in navigator)) return;
+                navigator.mediaSession.metadata = new MediaMetadata({ title: 'سورة ' + NAMES[cur - 1], artist: sel.options[sel.selectedIndex].text, album: 'مواقيت الصلاة في مصر' });
+                navigator.mediaSession.setActionHandler('nexttrack', function () { load(cur + 1, true); });
+                navigator.mediaSession.setActionHandler('previoustrack', function () { load(cur - 1, true); });
+            } catch (e) { /* ignore */ }
+        }
+        list.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('.ls-item') : null;
+            if (!b) return;
+            var n = Number(b.getAttribute('data-n'));
+            if (n === cur && audio.src) { if (audio.paused) audio.play(); else audio.pause(); } else load(n, true);
+        });
+        play.addEventListener('click', function () {
+            if (!audio.src) { load(st.s || 1, true); return; }
+            if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () { }); } else audio.pause();
+        });
+        $('ls-next').addEventListener('click', function () { load(cur + 1, true); });
+        $('ls-prev').addEventListener('click', function () { load(cur - 1, true); });
+        auto.addEventListener('click', function () { st.auto = !st.auto; save(); paintAuto(); });
+        sel.addEventListener('change', function () {
+            st.r = sel.value; save();
+            var items = list.querySelectorAll('.ls-item');
+            for (var i = 0; i < items.length; i++) items[i].children[2].textContent = mb(i + 1);
+            if (cur) { var wasPlaying = !audio.paused, t = audio.currentTime; load(cur, wasPlaying); audio.addEventListener('loadedmetadata', function f() { audio.removeEventListener('loadedmetadata', f); try { audio.currentTime = t; } catch (e) { /* ignore */ } }); }
+        });
+        seek.addEventListener('input', function () { seeking = true; });
+        seek.addEventListener('change', function () { if (audio.duration) audio.currentTime = audio.duration * seek.value / 1000; seeking = false; });
+        audio.addEventListener('timeupdate', function () {
+            if (!seeking && audio.duration) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
+            $('ls-cur').textContent = fmt(audio.currentTime);
+        });
+        audio.addEventListener('loadedmetadata', function () { $('ls-dur').textContent = fmt(audio.duration); });
+        audio.addEventListener('play', function () { say(''); paint(); });
+        audio.addEventListener('pause', paint);
+        audio.addEventListener('ended', function () { if (st.auto && cur < 114) load(cur + 1, true); else paint(); });
+        audio.addEventListener('error', function () {
+            paint();
+            say(navigator.onLine === false ? 'مفيش نت دلوقتي. الصوت محتاج اتصال، جرّب تاني لما النت يرجع.' : 'مش قادر أشغّل الصوت دلوقتي. ممكن مصدر الصوت واقف مؤقتاً، جرّب بعد شوية أو اختار قارئ تاني.');
+        });
+        build(); paintAuto();
+        if (st.s) { cur = st.s; }
+    })();
+
     load();
 
     setInterval(function () {
