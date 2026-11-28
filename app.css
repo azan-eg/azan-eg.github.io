@@ -1195,3 +1195,9 @@ html[data-theme="navy"] .status.warn {
     line-height: 2.1;
     color: var(--ink);
 }
+
+.dua-text-2 {
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--ink-2);
+}
