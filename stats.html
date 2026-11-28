@@ -38,16 +38,19 @@ h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
 <body>
 <h1>📊 إحصاءات أذان</h1>
 <div class="sub" id="upd">جاري التحميل…</div>
-<div class="cards">
+<div class="cards" style="grid-template-columns:repeat(2,1fr)">
  <div class="card"><b id="tv">–</b><span>زيارات (الكل)</span></div>
  <div class="card"><b id="tp">–</b><span>مشاهدات (الكل)</span></div>
  <div class="card"><b id="td">–</b><span>أيام مسجلة</span></div>
+ <div class="card"><b id="tdl">–</b><span>تحميلات التطبيق (الكل)</span></div>
 </div>
 <div class="years" id="years"></div>
 <div id="months"></div>
+<h2>تحميلات التطبيق حسب النسخة</h2>
+<div id="apk"></div>
 <h2>الدول</h2>
 <div id="countries"></div>
-<div class="note">الأرقام من Cloudflare وبتتسجل أوتوماتيك كل يوم الصبح. اليوم بيتحسب بتوقيت UTC. الأرقام أقل من الحقيقي بـ10 لـ20% بسبب مانعات الإعلانات، ومستخدمي التطبيق بيتعدوا لما يكون في نت. السجل بدأ من <span id="st"></span>.</div>
+<div class="note">الأرقام من Cloudflare وبتتسجل أوتوماتيك كل يوم الصبح. اليوم بيتحسب بتوقيت UTC. الأرقام أقل من الحقيقي بـ10 لـ20% بسبب مانعات الإعلانات، ومستخدمي التطبيق بيتعدوا لما يكون في نت. تحميلات التطبيق من صفحات GitHub، وبتتسجل كل يوم (الجديد = الفرق عن اليوم اللي قبله، وأول يوم بيتحسب أساس). السجل بدأ من <span id="st"></span>.</div>
 <script>
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var AR=function(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})};
@@ -60,6 +63,12 @@ fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(functi
  document.getElementById("st").textContent=D.start||keys[0]||"";
  var u=D.updated?new Date(D.updated):null;
  document.getElementById("upd").textContent=u?"آخر تحديث: "+u.toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"";
+ var DL=D.downloads||{},dk=Object.keys(DL).sort(),dd={},last=null,lastTot=0,allTot=0,lastSnap={};
+ dk.forEach(function(k){var t=0;for(var v in DL[k])t+=DL[k][v];dd[k]=last===null?0:Math.max(0,t-lastTot);last=k;lastTot=t});
+ if(dk.length){lastSnap=DL[dk[dk.length-1]];allTot=lastTot}
+ document.getElementById("tdl").textContent=AR(allTot);
+ var vs=Object.keys(lastSnap).sort(function(a,b){return a<b?1:-1});
+ document.getElementById("apk").innerHTML=vs.length?vs.map(function(v){return '<div class="c"><span>'+v.replace("azan-","")+"</span><b>"+AR(lastSnap[v])+"</b></div>"}).join(""):'<div class="sub">لسه مفيش.</div>';
  var yrs=[];keys.forEach(function(k){var y=k.slice(0,4);if(yrs.indexOf(y)<0)yrs.push(y)});
  if(!yrs.length)yrs=[String(new Date().getFullYear())];
  var cur=yrs[yrs.length-1];
@@ -72,10 +81,10 @@ fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(functi
   var mx=1;ms.forEach(function(m){var s=0;mon[m].forEach(function(k){s+=days[k].v});mx=Math.max(mx,s)});
   if(!ms.length)box.innerHTML='<div class="sub">مفيش بيانات للسنة دي لسه.</div>';
   ms.forEach(function(m,i){
-   var v=0,p=0;mon[m].forEach(function(k){v+=days[k].v;p+=days[k].pv});
+   var v=0,p=0,dl=0;mon[m].forEach(function(k){v+=days[k].v;p+=days[k].pv;dl+=dd[k]||0});
    var el=document.createElement("div");el.className="month"+(i==0?" open":"");
-   var rows=mon[m].slice().reverse().map(function(k){var d=days[k];return "<tr><td>"+AR(k.slice(8))+" "+MN[+m-1]+"</td><td"+(d.v?"":' class="z"')+">"+AR(d.v)+"</td><td"+(d.pv?"":' class="z"')+">"+AR(d.pv)+"</td></tr>"}).join("");
-   el.innerHTML='<div class="mh"><span class="n">'+MN[+m-1]+" "+AR(cur)+'</span><span class="t"><b>'+AR(v)+"</b> زيارة · <b>"+AR(p)+"</b> مشاهدة</span></div><div class=\"bar\"><i style=\"width:"+Math.round(v/mx*100)+'%"></i></div><table><tr><th>اليوم</th><th>زيارات</th><th>مشاهدات</th></tr>'+rows+"</table>";
+   var rows=mon[m].slice().reverse().map(function(k){var d=days[k];return "<tr><td>"+AR(k.slice(8))+" "+MN[+m-1]+"</td><td"+(d.v?"":' class="z"')+">"+AR(d.v)+"</td><td"+(d.pv?"":' class="z"')+">"+AR(d.pv)+"</td><td"+(dd[k]?"":' class="z"')+">"+AR(dd[k]||0)+"</td></tr>"}).join("");
+   el.innerHTML='<div class="mh"><span class="n">'+MN[+m-1]+" "+AR(cur)+'</span><span class="t"><b>'+AR(v)+"</b> زيارة · <b>"+AR(p)+"</b> مشاهدة · <b>"+AR(dl)+"</b> تحميل</span></div><div class=\"bar\"><i style=\"width:"+Math.round(v/mx*100)+'%"></i></div><table><tr><th>اليوم</th><th>زيارات</th><th>مشاهدات</th><th>تحميلات</th></tr>'+rows+"</table>";
    el.firstChild.onclick=function(){el.classList.toggle("open")};
    box.appendChild(el);
   });
