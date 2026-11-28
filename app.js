@@ -351,6 +351,7 @@
         renderFriday();
         renderPlog();
         renderOccasions();
+        renderWird();
         renderAch();
         renderAdhkarAlert();
     }
@@ -1717,7 +1718,7 @@
         $('ach-total').textContent = total;
         $('ach-tas-today').textContent = td[today] || 0;
         $('ach-tas-total').textContent = tt;
-        var w = read('wird.v1', null);
+        var w = (typeof wird !== 'undefined') ? wird : null;
         var card = $('ach-wird-card');
         if (card) {
             if (w && w.days) {
@@ -1728,6 +1729,54 @@
             } else card.hidden = true;
         }
     }
+
+
+    /* ---------- ورد القرآن (عدّاد صفحات) ---------- */
+    var wird = read('wird.v1', null);
+    if (!wird || typeof wird !== 'object' || !wird.days) wird = { goal: 5, days: {} };
+
+    function wirdTotal() {
+        var t = 0;
+        Object.keys(wird.days).forEach(function (k) { t += Number(wird.days[k]) || 0; });
+        return t;
+    }
+
+    function renderWird() {
+        var sum = $('wird-sum');
+        if (!sum) return;
+        var today = stampOf(new Date());
+        var n = Number(wird.days[today]) || 0, g = wird.goal || 5;
+        sum.textContent = n >= g ? ('خلّصت ورد النهارده: ' + n + ' صفحة، تقبّل الله') : ('قريت ' + n + ' من ' + g + ' صفحة النهارده');
+        $('wird-fill').style.width = Math.min(100, Math.round(n / g * 100)) + '%';
+        $('wird-goal').textContent = g;
+        var total = wirdTotal();
+        var cycle = total % 604, done = Math.floor(total / 604);
+        var left = 604 - cycle;
+        var days = Math.ceil(left / g);
+        var txt = 'قريت ' + cycle + ' من 604 صفحة في الختمة الحالية، فاضل ' + left + ' (حوالي ' + days + ' يوم بهدفك)';
+        if (done > 0) txt += '. ختمات اتممتها: ' + done;
+        $('wird-khatma').textContent = txt;
+        try { renderAch(); } catch (e) { /* later */ }
+    }
+
+    function wirdAdd(delta) {
+        var today = stampOf(new Date());
+        var n = Math.max(0, (Number(wird.days[today]) || 0) + delta);
+        wird.days[today] = n;
+        var keys = Object.keys(wird.days);
+        if (n === 0) delete wird.days[today];
+        store('wird.v1', wird);
+        renderWird();
+    }
+
+    try {
+        if ($('wird-plus')) {
+            $('wird-plus').addEventListener('click', function () { wirdAdd(1); });
+            $('wird-minus').addEventListener('click', function () { wirdAdd(-1); });
+            $('goal-plus').addEventListener('click', function () { wird.goal = Math.min(100, (wird.goal || 5) + 1); store('wird.v1', wird); renderWird(); });
+            $('goal-minus').addEventListener('click', function () { wird.goal = Math.max(1, (wird.goal || 5) - 1); store('wird.v1', wird); renderWird(); });
+        }
+    } catch (e) { /* no wird */ }
 
     /* ---------- المناسبات الإسلامية ---------- */
     var OCCASIONS = [
