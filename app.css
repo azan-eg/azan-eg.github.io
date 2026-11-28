@@ -112,7 +112,7 @@ body {
     margin: 0;
     background: var(--page-bg);
     color: var(--ink);
-    font-family: "SF Arabic", "Segoe UI", "Noto Sans Arabic", "Noto Kufi Arabic", Tahoma, system-ui, -apple-system, sans-serif;
+    font-family: "Cairo", "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, -apple-system, sans-serif;
     font-size: 15px;
     line-height: 1.8;
     transition: background 0.25s ease, color 0.25s ease;
@@ -1204,4 +1204,69 @@ html[data-theme="navy"] .status.warn {
 
 .big-phrase.pop {
     animation: tasbeehPop 0.3s ease;
+}
+
+
+/* ---------- الخطوط محفوظة جوه الصفحة، مش من النت ---------- */
+@font-face{font-family:"Cairo";font-style:normal;font-weight:200 1000;font-display:swap;src:url("fonts/cairo-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:"Cairo";font-style:normal;font-weight:200 1000;font-display:swap;src:url("fonts/cairo-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Amiri";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/amiri-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:"Amiri";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/amiri-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+.dhikr-text, .dua-text, .big-phrase {
+    font-family: "Amiri", "Cairo", "Noto Naskh Arabic", serif;
+}
+
+/* ---------- الشكل الفاتح ---------- */
+html[data-theme="paper"] {
+    --page-bg: #f2ebdd;
+    --surface: #fbf6ec;
+    --ink: #2a241c;
+    --ink-2: #6d6153;
+    --hairline: #e3d8c4;
+    --brand-1: #7d5f28;
+    --brand-2: #9a7734;
+    --brand-3: #b8934a;
+    --on-brand: #fdf8ee;
+    --on-brand-soft: rgba(125, 95, 40, 0.12);
+    --on-brand-line: rgba(125, 95, 40, 0.26);
+    --accent: #b8934a;
+    --accent-ink: #2a241c;
+    --brand-ink: #7d5f28;
+    --panel: #f7f0e2;
+    --panel-line: #e6dbc7;
+    --soft: #efe3cd;
+    --soft-2: #f7f0e2;
+    --chip: #efe6d5;
+    --chip-ink: #6d6153;
+    --shadow: rgba(72, 55, 24, 0.10);
+    --dial: #f7f0e2;
+}
+
+html[data-theme="paper"] .status.error { color: #9c3b25; }
+html[data-theme="paper"] .status.warn { color: #8a6a2f; }
+
+.theme-dot[data-theme="paper"] {
+    background: linear-gradient(135deg, #fdf8ee, #c9ab6d);
+}
+
+/* ---------- انتقالات ناعمة ---------- */
+body, .hero, .panel, .block, .next, .tab, .btn, .status, .dhikr, .big-btn, footer.closing {
+    transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+
+html.js-reveal .block {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+html.js-reveal .block.is-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity .6s ease, transform .6s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.js-reveal .block { opacity: 1 !important; transform: none !important; }
+    * { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
