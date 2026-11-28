@@ -18,14 +18,14 @@
 (function () {
     try {
         var t = String(localStorage.getItem('theme.v1') || '').replace(/"/g, '');
-        if (t !== 'gold' && t !== 'navy') t = 'dark';
+        if (t !== 'gold' && t !== 'navy' && t !== 'paper') t = 'dark';
         document.documentElement.setAttribute('data-theme', t);
         var m = document.getElementById('theme-color');
-        if (m) m.setAttribute('content', t === 'gold' ? '#070604' : (t === 'navy' ? '#0f1724' : '#0b1512'));
+        if (m) m.setAttribute('content', t === 'gold' ? '#070604' : (t === 'navy' ? '#0f1724' : (t === 'paper' ? '#f2ebdd' : '#0b1512')));
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=8" />
+<link rel="stylesheet" href="app.css?v=9" />
 </head>
 <body>
 <main class="page">
@@ -36,6 +36,7 @@
         <button type="button" class="theme-dot" data-theme="dark" aria-label="الداكن" aria-pressed="true"></button>
         <button type="button" class="theme-dot" data-theme="gold" aria-label="الذهبي" aria-pressed="false"></button>
         <button type="button" class="theme-dot" data-theme="navy" aria-label="الكحلي" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme="paper" aria-label="الفاتح" aria-pressed="false"></button>
       </div>
     </div>
 
@@ -174,6 +175,6 @@
 <audio id="adhan-audio" src="audio/adhan.mp3?v=4" preload="none"></audio>
 
 <script src="data.js?v=3"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
