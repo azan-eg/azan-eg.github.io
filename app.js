@@ -541,6 +541,7 @@
         renderMyDay();
         renderAch();
         renderAdhkarAlert();
+        renderNight();
     }
 
     function tick() {
@@ -572,6 +573,8 @@
 
         checkAlert(now);
         checkAdhkar(now);
+        checkQiyam(now);
+        if (now.getSeconds() % 30 === 0) { try { renderNight(); } catch (e) { /* later */ } }
         renderRamadan();
     }
 
@@ -2117,6 +2120,95 @@
         }
     } catch (e) { /* no hadith */ }
 
+
+
+    /* ---------- الضحى وقيام الليل ---------- */
+    var qiyamOn = read('qiyam.v1', false) === true;
+    var qiyamFired = read('qiyam-fired.v1', '');
+
+    function nightInfo(now) {
+        if (!state.today || !state.tomorrow) return null;
+        var fajrToday = at(now, state.today.timings.Fajr);
+        var m = at(now, state.today.timings.Maghrib);
+        var f;
+        if (now.getTime() < fajrToday.getTime()) {
+            m = new Date(m.getTime() - 86400000);
+            f = fajrToday;
+        } else {
+            f = at(now, state.tomorrow.timings.Fajr);
+            f.setDate(f.getDate() + 1);
+        }
+        var third = new Date(m.getTime() + (f.getTime() - m.getTime()) * 2 / 3);
+        return { start: third, end: f, key: stampOf(third) };
+    }
+
+    function duhaInfo(now) {
+        if (!state.today) return null;
+        var sr = at(now, state.today.timings.Sunrise);
+        var dh = at(now, state.today.timings.Dhuhr);
+        return { start: new Date(sr.getTime() + 15 * 60000), end: new Date(dh.getTime() - 10 * 60000) };
+    }
+
+    function syncQiyamNative() {
+        try { if (window.AndroidApp && AndroidApp.setQiyam) AndroidApp.setQiyam(qiyamOn); } catch (e) { /* browser */ }
+    }
+
+    function renderNight() {
+        var sec = $('night-sec');
+        if (!sec) return;
+        var now = new Date();
+        var d = duhaInfo(now), n = nightInfo(now);
+        if (!d || !n) return;
+        $('duha-time').textContent = 'من ' + timeFmt.format(d.start) + ' لحد ' + timeFmt.format(d.end);
+        var inDuha = now >= d.start && now < d.end;
+        $('duha-badge').hidden = !inDuha;
+        var today = stampOf(now);
+        var done = ((dayPlan[today] || []).indexOf('duha') > -1);
+        var lb = $('duha-log');
+        lb.setAttribute('aria-pressed', done ? 'true' : 'false');
+        lb.classList.toggle('on', done);
+        lb.textContent = done ? 'اتعلّمت ✓ (دوس تشيلها)' : 'علّمت الضحى النهارده';
+        $('qiyam-time').textContent = 'آخر ثلث الليل: من ' + timeFmt.format(n.start) + ' لحد الفجر ' + timeFmt.format(n.end);
+        $('qiyam-badge').hidden = !(now >= n.start && now < n.end);
+        var sw = $('qiyam-switch');
+        sw.setAttribute('aria-checked', qiyamOn ? 'true' : 'false');
+        sw.classList.toggle('on', qiyamOn);
+        var app = !!(window.AndroidApp && AndroidApp.setQiyam);
+        $('night-note').textContent = 'الضحى من 15 دقيقة بعد الشروق لحد 10 دقايق قبل الظهر. وآخر ثلث الليل محسوب من المغرب لحد الفجر بنفس مواقيت الهيئة. ' +
+            (app ? 'تنبيه قيام الليل بيوصلك كإشعار من التطبيق حتى لو مقفول.' : 'تنبيه قيام الليل هنا بيشتغل والصفحة مفتوحة بس، وفي تطبيق الأندرويد بيشتغل حتى لو مقفول.');
+        syncQiyamNative();
+    }
+
+    function checkQiyam(now) {
+        if (!qiyamOn) return;
+        var n = nightInfo(now);
+        if (!n || qiyamFired === n.key) return;
+        var cur = now.getTime(), when = n.start.getTime();
+        if (cur >= when && cur - when < 5 * 60000) {
+            qiyamFired = n.key;
+            store('qiyam-fired.v1', qiyamFired);
+            notifyRaw('وقت قيام الليل', 'بدأ آخر ثلث الليل، وقت الدعاء والاستغفار. ' + timeFmt.format(n.start), 'qiyam');
+        }
+    }
+
+    try {
+        $('qiyam-switch').addEventListener('click', function () {
+            qiyamOn = !qiyamOn;
+            store('qiyam.v1', qiyamOn);
+            if (qiyamOn && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                try { Notification.requestPermission(); } catch (e) { /* ignore */ }
+            }
+            renderNight();
+        });
+        $('duha-log').addEventListener('click', function () {
+            var t = stampOf(new Date()), cur = dayPlan[t] || [], i = cur.indexOf('duha');
+            if (i > -1) cur.splice(i, 1); else cur.push('duha');
+            dayPlan[t] = cur;
+            store('dayplan.v1', dayPlan);
+            renderMyDay();
+            renderNight();
+        });
+    } catch (e) { /* night section missing */ }
 
     /* ---------- يومك مع الله ---------- */
     var dayPlan = read('dayplan.v1', {}) || {};
