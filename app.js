@@ -353,6 +353,7 @@
         renderOccasions();
         renderWird();
         renderHadith();
+        renderMyDay();
         renderAch();
         renderAdhkarAlert();
     }
@@ -1006,6 +1007,7 @@
 
     function saveAdhkar() {
         store('adhkar.v1', { date: stampOf(new Date()), items: adhkarDone });
+        try { renderMyDay(); } catch (e) { /* later */ }
     }
 
     function renderAdhkar() {
@@ -1426,7 +1428,7 @@
         }
         store('tasbeeh-days.v1', tasbeehDays);
         renderTasbeehDays();
-        try { renderAch(); } catch (e) { /* later */ }
+        try { renderAch(); renderMyDay(); } catch (e) { /* later */ }
     }
 
     function renderTasbeehDays() {
@@ -1672,6 +1674,7 @@
                 store('plog.v1', plog);
                 renderPlog();
                 renderAch();
+                renderMyDay();
             });
             row.appendChild(b);
         });
@@ -1768,7 +1771,7 @@
         var txt = 'قريت ' + cycle + ' من 604 صفحة في الختمة الحالية، فاضل ' + left + ' (حوالي ' + days + ' يوم بهدفك)';
         if (done > 0) txt += '. ختمات اتممتها: ' + done;
         $('wird-khatma').textContent = txt;
-        try { renderAch(); } catch (e) { /* later */ }
+        try { renderAch(); renderMyDay(); } catch (e) { /* later */ }
     }
 
     function wirdAdd(delta) {
@@ -1897,6 +1900,70 @@
             $('hadith-share').addEventListener('click', shareHadith);
         }
     } catch (e) { /* no hadith */ }
+
+
+    /* ---------- يومك مع الله ---------- */
+    var dayPlan = read('dayplan.v1', {}) || {};
+
+    function adhkarComplete(tab) {
+        var list = tab === 'morning' ? MORNING : EVENING;
+        return list.every(function (d) { return (adhkarDone[tab + '-' + d.id] || 0) >= d.count; });
+    }
+
+    function renderMyDay() {
+        var ul = $('day-list');
+        if (!ul) return;
+        var now = new Date(), today = stampOf(now);
+        var manual = dayPlan[today] || [];
+        var wirdN = (typeof wird !== 'undefined' && wird.days) ? (Number(wird.days[today]) || 0) : 0;
+        var wirdG = (typeof wird !== 'undefined' && wird.goal) ? wird.goal : 5;
+        var tas = (read('tasbeeh-days.v1', {}) || {})[today] || 0;
+        var items = [
+            { t: 'الصلوات الخمس', d: plogDone(today) + ' من 5', ok: plogDone(today) === 5, go: 'plog' },
+            { t: 'أذكار الصباح', d: '', ok: adhkarComplete('morning'), go: 'adhkar-sec' },
+            { t: 'أذكار المساء', d: '', ok: adhkarComplete('evening'), go: 'adhkar-sec' },
+            { t: 'ورد القرآن', d: wirdN + ' من ' + wirdG + ' صفحة', ok: wirdN >= wirdG, go: 'wird' },
+            { t: 'تسبيح 100 مرة', d: tas + ' من 100', ok: tas >= 100, go: 'tasbeeh-sec' },
+            { t: 'صلاة الضحى', id: 'duha' },
+            { t: 'السنن الرواتب', id: 'sunan' },
+            { t: 'الوتر', id: 'witr' },
+            { t: 'صدقة ولو بسيطة', id: 'sadaqa' }
+        ];
+        if (now.getDay() === 5) items.push({ t: 'سورة الكهف', id: 'kahf' });
+        var done = 0;
+        ul.innerHTML = '';
+        items.forEach(function (it) {
+            var ok = it.id ? manual.indexOf(it.id) > -1 : it.ok;
+            if (ok) done++;
+            var li = document.createElement('li');
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'day-item' + (ok ? ' on' : '');
+            b.innerHTML = '<span class="plog-tick" aria-hidden="true">' + (ok ? '✓' : '') + '</span><span class="day-name"></span><span class="day-det"></span>';
+            b.children[1].textContent = it.t;
+            b.children[2].textContent = ok && it.d ? it.d : (it.d || '');
+            if (it.id) {
+                b.setAttribute('aria-pressed', ok ? 'true' : 'false');
+                b.addEventListener('click', function () {
+                    var cur = dayPlan[today] || [], i = cur.indexOf(it.id);
+                    if (i > -1) cur.splice(i, 1); else cur.push(it.id);
+                    dayPlan[today] = cur;
+                    var keys = Object.keys(dayPlan).sort();
+                    store('dayplan.v1', dayPlan);
+                    renderMyDay();
+                });
+            } else {
+                b.addEventListener('click', function () {
+                    var t = $(it.go);
+                    if (t) t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+                });
+            }
+            li.appendChild(b);
+            ul.appendChild(li);
+        });
+        $('day-sum').textContent = done === items.length ? 'ما شاء الله، كمّلت يومك كله، تقبّل الله' : ('كمّلت ' + done + ' من ' + items.length + ' النهارده');
+        $('day-fill').style.width = Math.round(done / items.length * 100) + '%';
+    }
 
     /* ---------- المناسبات الإسلامية ---------- */
     var OCCASIONS = [
