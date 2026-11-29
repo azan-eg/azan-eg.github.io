@@ -222,6 +222,8 @@
         now: new Date()
     };
 
+    /* في التطبيق: أول تشغيل من غير مدينة محفوظة = المستخدم يختار مدينته الأول، مفيش مدينة افتراضية. */
+    var needCity = !!(window.AndroidApp && window.AndroidApp.setTimes && read('city.v1', null) === null);
     var city = CITIES.filter(function (c) { return c.name === state.cityName; })[0] || CITIES.filter(function (c) { return c.name === 'الجيزة'; })[0] || CITIES[0];
     var prevTick = Date.now();
     var audioCtx = null;
@@ -254,6 +256,7 @@
         city = CITIES.filter(function (c) { return c.name === citySelect.value; })[0] || CITIES[0];
         state.cityName = city.name;
         store('city.v1', city.name);
+        needCity = false;
         state.today = null;
         state.tomorrow = null;
         load();
@@ -416,14 +419,19 @@
         var tag = stampOf(day) + '|' + city.name;
         if (read('prefetch.v1', '') === tag) return;
         store('prefetch.v1', tag);
+        var cc = city;
         var i = 2;
         (function step() {
-            if (i > 8) return;
+            if (i > 8 || city !== cc) return;
             var d = new Date(day.getTime());
             d.setDate(d.getDate() + i);
             i++;
             fetch('https://api.aladhan.com/v1/timings/' + stampOf(d) +
-                '?latitude=' + city.lat + '&longitude=' + city.lng + '&method=5').catch(function () { /* ignore */ });
+                '?latitude=' + cc.lat + '&longitude=' + cc.lng + '&method=5').then(function (r) {
+                return r.json();
+            }).then(function (j) {
+                if (city === cc && window.__nativeTimes && j && j.data) window.__nativeTimes(cc, [[stampOf(d), { timings: j.data.timings }]]);
+            }).catch(function () { /* ignore */ });
             setTimeout(step, 700);
         })();
         var hp = state.today && state.today.hp;
@@ -453,6 +461,7 @@
             });
             setStatus('');
             render();
+            try { window.__nativeTimes && window.__nativeTimes(city, [[stampOf(day), state.today], [stampOf(next), state.tomorrow]]); } catch (e) { /* ignore */ }
             try { prefetchOffline(day); } catch (e) { /* ignore */ }
             try { window.__pushSaveTimes && window.__pushSaveTimes([[stampOf(day), state.today], [stampOf(next), state.tomorrow]]); } catch (e) { /* ignore */ }
         }).catch(function () {
@@ -1494,6 +1503,7 @@
                 try { seen = Number(localStorage.getItem('upd.seen.v1')) || 0; } catch (e) { /* ignore */ }
                 if (seen >= d.versionCode) return;
                 $('upd-v').textContent = d.version ? '(' + d.version + ')' : '';
+                if (d.note && $('upd-n')) { $('upd-n').textContent = d.note; $('upd-n').style.display = 'block'; $('upd-n').hidden = false; }
                 $('upd').hidden = false;
                 $('upd-go').onclick = function () {
                     try { window.AndroidApp.openUrl(d.url); } catch (e) { /* ignore */ }
@@ -1828,11 +1838,25 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         if (st.s) { cur = st.s; }
     })();
 
-    load();
+    if (needCity) {
+        setStatus('اختار مدينتك علشان تظهر المواقيت.');
+        var pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'btn';
+        pickBtn.style.marginTop = '10px';
+        pickBtn.textContent = 'اختار مدينتك';
+        pickBtn.addEventListener('click', openCityList);
+        $('status').appendChild(document.createElement('br'));
+        $('status').appendChild(pickBtn);
+        var sk0 = $('skeleton'); if (sk0) sk0.hidden = true;
+        setTimeout(openCityList, 600);
+    } else {
+        load();
+    }
 
     setInterval(function () {
         var now = new Date();
-        if (stampOf(now) !== stampOf(state.now)) load();
+        if (!needCity && stampOf(now) !== stampOf(state.now)) load();
         tick();
     }, 1000);
 
