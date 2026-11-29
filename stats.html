@@ -48,33 +48,30 @@ h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
  <div class="card"><b id="uva">–</b><span>منهم من التطبيق النهارده</span></div>
  <div class="card"><b id="uvy">–</b><span>أجهزة مختلفة امبارح</span></div>
  <div class="card"><b id="uvr">–</b><span>أجهزة راجعة النهارده (جيت قبل كده في يوم تاني)</span></div>
-<div class="card" style="grid-column:1/-1"><b id="uvs">–</b><span>أجهزة مختلفة آخر ٧ أيام (مجموع الأيام)</span></div>
  <div class="card"><b id="rw">–</b><span>منهم من المتصفح</span></div>
  <div class="card"><b id="ra">–</b><span>منهم من التطبيق</span></div>
- <div class="card"><b id="tw">–</b><span>زيارات من لينكات، الموقع الخام (متصفح)</span></div>
- <div class="card"><b id="ta">–</b><span>زيارات من لينكات، التطبيق الخام</span></div>
- <div class="card"><b id="tv">–</b><span>زيارات من لينكات (الكل)</span></div>
- <div class="card"><b id="tp">–</b><span>مشاهدات الصفحة (الكل)</span></div>
- <div class="card"><b id="td">–</b><span>أيام مسجلة</span></div>
- <div class="card"><b id="tdl">–</b><span>تحميلات التطبيق (الكل)</span></div>
+ <div class="card" style="grid-column:1/-1"><b id="tdl">–</b><span>تحميلات التطبيق (الكل)</span></div>
 </div>
 <div class="years" id="years"></div>
 <div id="months"></div>
 <h2>تحميلات التطبيق حسب النسخة</h2>
 <div id="apk"></div>
-<h2>الدول</h2>
+<h2>الدول (مشاهدات الصفحة، من غير البوتات)</h2>
 <div id="countries"></div>
-<div class="note">"المشاهدات" هي كل مرة الصفحة اتفتحت. "الزيارات من لينكات" بتتعد بس لما الشخص يجي من لينك (فيسبوك، بحث، مشاركة)، فالفتح المباشر أو من التطبيق أو إعادة الفتح بيظهر مشاهدة من غير زيارة. عشان كده المشاهدات هي الرقم الأساسي، والفرق بينها وبين الزيارات هو الفتح المباشر والرجوع. "زيارات التطبيق" هي اللي جاية من جوه تطبيق الأندرويد (بيتعرف عليها من نوع الـWebView)، و"الموقع" هي اللي من المتصفح. التقسيم بدأ من يوم 28 نوفمبر، وقبل كده الأرقام مش مقسّمة. "مشاهدات من مصر" عدد مشاهدات الصفحة من مستخدمين في مصر بس، وهي الأقرب للمستخدمين الحقيقيين. زياراتي الاختبارية من المطوّر مستثناة من النهارده. "أشخاص حقيقيين" = زيارات من مصر بعد استبعاد المتصفحات اللي بتعرّف نفسها بوت أو headless أو معاينة روابط، وزياراتي الاختبارية بتتمنع من الكود. ده تقدير: لو في مصري بره مصر مش هيتعدّ هنا، وبوت بيتخفّى ممكن يعدّي. الأرقام الخام تحت للمقارنة. الأرقام من Cloudflare وبتتحدّث أوتوماتيك كل نص ساعة تقريباً (ممكن تتأخر شوية لو GitHub مزدحم). اليوم بيتحسب بتوقيت UTC. الأرقام أقل من الحقيقي بـ10 لـ20% بسبب مانعات الإعلانات، ومستخدمي التطبيق بيتعدوا لما يكون في نت. تحميلات التطبيق من صفحات GitHub، وعدد التحميلات الكلي لحظي (الجديد في الجدول اليومي = الفرق عن اليوم اللي قبله، وأول يوم بيتحسب أساس). السجل بدأ من <span id="st"></span>.</div>
+<h2>جاي منين (المصدر)</h2>
+<div id="refs"></div>
+<h2>نوع الجهاز</h2>
+<div id="devs"></div>
+<div class="note">"الدول" و"جاي منين" و"نوع الجهاز" بدون البوتات والمتصفحات الـheadless، وبتبدأ من أول تحديث بعد التعديل ده (الأيام اللي قبله بتظهر في الدول بس). "مباشر أو من التطبيق" يعني مفيش لينك جابه. "المشاهدات" هي كل مرة الصفحة اتفتحت. "الزيارات من لينكات" بتتعد بس لما الشخص يجي من لينك (فيسبوك، بحث، مشاركة)، فالفتح المباشر أو من التطبيق أو إعادة الفتح بيظهر مشاهدة من غير زيارة. عشان كده المشاهدات هي الرقم الأساسي، والفرق بينها وبين الزيارات هو الفتح المباشر والرجوع. "زيارات التطبيق" هي اللي جاية من جوه تطبيق الأندرويد (بيتعرف عليها من نوع الـWebView)، و"الموقع" هي اللي من المتصفح. التقسيم بدأ من يوم 28 نوفمبر، وقبل كده الأرقام مش مقسّمة. "مشاهدات من مصر" عدد مشاهدات الصفحة من مستخدمين في مصر بس، وهي الأقرب للمستخدمين الحقيقيين. زياراتي الاختبارية من المطوّر مستثناة من النهارده. "أشخاص حقيقيين" = زيارات من مصر بعد استبعاد المتصفحات اللي بتعرّف نفسها بوت أو headless أو معاينة روابط، وزياراتي الاختبارية بتتمنع من الكود. ده تقدير: لو في مصري بره مصر مش هيتعدّ هنا، وبوت بيتخفّى ممكن يعدّي. الأرقام من Cloudflare وبتتحدّث أوتوماتيك كل نص ساعة تقريباً (ممكن تتأخر شوية لو GitHub مزدحم). اليوم بيتحسب بتوقيت UTC. الأرقام أقل من الحقيقي بـ10 لـ20% بسبب مانعات الإعلانات، ومستخدمي التطبيق بيتعدوا لما يكون في نت. تحميلات التطبيق من صفحات GitHub، وعدد التحميلات الكلي لحظي (الجديد في الجدول اليومي = الفرق عن اليوم اللي قبله، وأول يوم بيتحسب أساس). السجل بدأ من <span id="st"></span>.</div>
 <script>
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var AR=function(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})};
 fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(function(D){
- var days=D.days||{},keys=Object.keys(days).sort(),tv=0,tp=0,cc={};
- var ta=0,rv=0,ra=0;keys.forEach(function(k){var d=days[k];if(d.r){rv+=d.r.v;ra+=d.r.av}ta+=(d.a?d.a.v:0);tv+=d.v;tp+=d.pv;for(var c in d.c)cc[c]=(cc[c]||0)+d.c[c]});
- document.getElementById("tv").textContent=AR(tv);document.getElementById("ta").textContent=AR(ta);document.getElementById("rv").textContent=AR(rv);document.getElementById("ra").textContent=AR(ra);document.getElementById("rw").textContent=AR(rv-ra);document.getElementById("tw").textContent=AR(tv-ta);
- document.getElementById("tp").textContent=AR(tp);document.getElementById("te").textContent=AR(cc.EG||0);
- document.getElementById("td").textContent=AR(keys.length);
- document.getElementById("st").textContent=D.start||keys[0]||"";
+ var days=D.days||{},keys=Object.keys(days).sort(),tv=0,tp=0,cc={},rf={},dtt={};
+ var ta=0,rv=0,ra=0;keys.forEach(function(k){var d=days[k];if(d.r){rv+=d.r.v;ra+=d.r.av}ta+=(d.a?d.a.v:0);tv+=d.v;tp+=d.pv;var cs0=d.cn||d.c;for(var c in cs0)cc[c]=(cc[c]||0)+cs0[c];if(d.rf)for(var h in d.rf)rf[h]=(rf[h]||0)+d.rf[h];if(d.dt)for(var t in d.dt)dtt[t]=(dtt[t]||0)+d.dt[t]});
+ document.getElementById("rv").textContent=AR(rv);document.getElementById("ra").textContent=AR(ra);document.getElementById("rw").textContent=AR(rv-ra);
+ document.getElementById("te").textContent=AR(cc.EG||0);
+  document.getElementById("st").textContent=D.start||keys[0]||"";
  var u=D.updated?new Date(D.updated):null;
  document.getElementById("upd").textContent=u?"آخر تحديث: "+u.toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"";
  var DL=D.downloads||{},dk=Object.keys(DL).sort(),dd={},last=null,lastTot=0,allTot=0,lastSnap={};
@@ -108,6 +105,13 @@ fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(functi
  var names;try{names=new Intl.DisplayNames(["ar"],{type:"region"})}catch(e){}
  cb.innerHTML=cs.length?cs.slice(0,15).map(function(c){var n=c;try{n=names.of(c)}catch(e){}return '<div class="c"><span>'+n+"</span><b>"+AR(cc[c])+"</b></div>"}).join(""):'<div class="sub">لسه مفيش.</div>';
 
+
+ var SN={"":"مباشر أو من التطبيق","azan-eg.github.io":"مباشر أو من التطبيق","l.facebook.com":"فيسبوك","m.facebook.com":"فيسبوك","facebook.com":"فيسبوك","lm.facebook.com":"فيسبوك","www.google.com":"جوجل","google.com":"جوجل","t.co":"تويتر / X","l.instagram.com":"إنستجرام","web.whatsapp.com":"واتساب","com.google.android.gm":"Gmail"};
+ function top(o,f){var m={};for(var k in o){var n=f(k);m[n]=(m[n]||0)+o[k]}return m}
+ function list(id,m,max){var ks=Object.keys(m).sort(function(a,b){return m[b]-m[a]}),tot=0;ks.forEach(function(k){tot+=m[k]});document.getElementById(id).innerHTML=ks.length?ks.slice(0,max).map(function(k){return '<div class="c"><span>'+k+"</span><b><bdi>"+AR(m[k])+"</bdi> <bdi>("+AR(Math.round(m[k]/tot*100))+"٪)</bdi></b></div>"}).join(""):'<div class="sub">لسه مفيش (بيظهر بعد أول تحديث).</div>'}
+ list("refs",top(rf,function(h){return SN[h]||h}),10);
+ var DN={mobile:"موبايل",desktop:"كمبيوتر",tablet:"تابلت",unknown:"غير معروف"};
+ list("devs",top(dtt,function(t){return DN[t]||t}),6);
  try{fetch("https://api.github.com/repos/azan-eg/azan-eg.github.io/releases?per_page=100").then(function(r){return r.json()}).then(function(R){
   var snap={},tot=0;R.forEach(function(r){var n=0;(r.assets||[]).forEach(function(a){n+=a.download_count||0});snap[r.tag_name]=n;tot+=n});
   document.getElementById("tdl").textContent=AR(tot);
@@ -117,7 +121,7 @@ fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(functi
  }).catch(function(){})}catch(e){}
 }).catch(function(){document.getElementById("upd").textContent="مقدرتش أحمّل الأرقام."});
 
-try{fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/uv').then(function(r){return r.json()}).then(function(j){var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'});var t=f.format(new Date()),y=f.format(new Date(Date.now()-864e5));var s=0;for(var i=0;i<7;i++){s+=j.days[f.format(new Date(Date.now()-i*864e5))]||0}document.getElementById('uvt').textContent=AR(j.days[t]||0);document.getElementById('uva').textContent=AR((j.app&&j.app[t])||0);document.getElementById('uvy').textContent=AR(j.days[y]||0);document.getElementById('uvr').textContent=j.ret?AR(j.ret[t]||0):'–';document.getElementById('uvs').textContent=AR(s)}).catch(function(){})}catch(e){}
+try{fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/uv').then(function(r){return r.json()}).then(function(j){var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'});var t=f.format(new Date()),y=f.format(new Date(Date.now()-864e5));document.getElementById('uvt').textContent=AR(j.days[t]||0);document.getElementById('uva').textContent=AR((j.app&&j.app[t])||0);document.getElementById('uvy').textContent=AR(j.days[y]||0);document.getElementById('uvr').textContent=j.ret?AR(j.ret[t]||0):'–';}).catch(function(){})}catch(e){}
 try{fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/count').then(function(r){return r.json()}).then(function(j){document.getElementById('pc').textContent=String(j.count)}).catch(function(){})}catch(e){}
 </script>
 </body>
