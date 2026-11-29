@@ -45,6 +45,7 @@ h2{font-size:1rem;color:#e0b95a;margin:18px 0 8px}
  <div class="card" style="grid-column:1/-1"><b id="rv">–</b><span>زيارات من لينكات (من مصر، من غير بوتات واختبارات)</span></div>
  <div class="card" style="grid-column:1/-1"><b id="pc">–</b><span>مشتركين في إشعار الأذان (حتى لو الموقع مقفول)، الرقم لحظي</span></div>
  <div class="card"><b id="uvt">–</b><span>أجهزة مختلفة النهارده (حقيقي)</span></div>
+ <div class="card"><b id="uva">–</b><span>منهم من التطبيق النهارده</span></div>
  <div class="card"><b id="uvy">–</b><span>أجهزة مختلفة امبارح</span></div>
  <div class="card" style="grid-column:1/-1"><b id="uvs">–</b><span>أجهزة مختلفة آخر ٧ أيام (مجموع الأيام)</span></div>
  <div class="card"><b id="rw">–</b><span>منهم من المتصفح</span></div>
@@ -115,7 +116,7 @@ fetch("stats.json?t="+Date.now()).then(function(r){return r.json()}).then(functi
  }).catch(function(){})}catch(e){}
 }).catch(function(){document.getElementById("upd").textContent="مقدرتش أحمّل الأرقام."});
 
-try{fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/uv').then(function(r){return r.json()}).then(function(j){var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'});var t=f.format(new Date()),y=f.format(new Date(Date.now()-864e5));var s=0;for(var i=0;i<7;i++){s+=j.days[f.format(new Date(Date.now()-i*864e5))]||0}document.getElementById('uvt').textContent=AR(j.days[t]||0);document.getElementById('uvy').textContent=AR(j.days[y]||0);document.getElementById('uvs').textContent=AR(s)}).catch(function(){})}catch(e){}
+try{fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/uv').then(function(r){return r.json()}).then(function(j){var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'});var t=f.format(new Date()),y=f.format(new Date(Date.now()-864e5));var s=0;for(var i=0;i<7;i++){s+=j.days[f.format(new Date(Date.now()-i*864e5))]||0}document.getElementById('uvt').textContent=AR(j.days[t]||0);document.getElementById('uva').textContent=AR((j.app&&j.app[t])||0);document.getElementById('uvy').textContent=AR(j.days[y]||0);document.getElementById('uvs').textContent=AR(s)}).catch(function(){})}catch(e){}
 try{fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/count').then(function(r){return r.json()}).then(function(j){document.getElementById('pc').textContent=String(j.count)}).catch(function(){})}catch(e){}
 </script>
 </body>
