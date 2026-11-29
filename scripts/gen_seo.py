@@ -64,7 +64,8 @@ def city_page(g, c):
     p = p.replace('<meta name="viewport"', '<base href="/" />\n<meta name="viewport"', 1)
     p = p.replace("<h1>مواقيت الصلاة في مصر</h1>", "<h1>مواقيت الصلاة في %s</h1>" % E(c), 1)
     p = re.sub(r'<p class="hero-lead">.*?</p>', '<p class="hero-lead">مواعيد الفجر والظهر والعصر والمغرب والعشاء في %s، %s، مع إمكانية تفعيل التنبيه لكل صلاة. تقدر تغيّر المدينة من الزر تحت.</p>' % (E(c), E(g)), p, 1)
-    p = p.replace('<script src="data.js', '<script>window.__CITY=%s;</script>\n<script src="data.js' % json.dumps(c, ensure_ascii=False), 1)
+    assert '<script defer src="data.js' in p
+    p = p.replace('<script defer src="data.js', '<script>window.__CITY=%s;</script>\n<script defer src="data.js' % json.dumps(c, ensure_ascii=False), 1)
     p = re.sub(r'<style>\n\.seo\{.*?</nav>', lambda m: seo_city(g, c), p, 1, flags=re.S)
     return p
 shutil.rmtree(DIR, ignore_errors=True)

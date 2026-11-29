@@ -24,6 +24,9 @@
 <meta name="theme-color" content="#0b1512" id="theme-color" />
 <link rel="canonical" href="https://azan-eg.github.io/%D9%85%D9%88%D8%A7%D9%82%D9%8A%D8%AA-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9/%D8%A7%D9%84%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84%D9%8A%D8%A9/" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "تذكير الصلاة", "item": "https://azan-eg.github.io/"}, {"@type": "ListItem", "position": 2, "name": "الإسماعيلية", "item": "https://azan-eg.github.io/%D9%85%D9%88%D8%A7%D9%82%D9%8A%D8%AA-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9/%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9-%D8%A7%D9%84%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84%D9%8A%D8%A9/"}, {"@type": "ListItem", "position": 3, "name": "الإسماعيلية", "item": "https://azan-eg.github.io/%D9%85%D9%88%D8%A7%D9%82%D9%8A%D8%AA-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9/%D8%A7%D9%84%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84%D9%8A%D8%A9/"}]}</script>
+<script>/* show only the active tab from the first paint */(function(){var h=String(location.hash||'').replace('#','');document.documentElement.setAttribute('data-view',['home','adhkar','quran','cal','ach','more'].indexOf(h)>-1?h:'home')})();</script>
+<style>html[data-view="home"] [data-view]:not([data-view="home"]){display:none!important}html[data-view="adhkar"] [data-view]:not([data-view="adhkar"]){display:none!important}html[data-view="quran"] [data-view]:not([data-view="quran"]){display:none!important}html[data-view="cal"] [data-view]:not([data-view="cal"]){display:none!important}html[data-view="ach"] [data-view]:not([data-view="ach"]){display:none!important}html[data-view="more"] [data-view]:not([data-view="more"]){display:none!important}</style>
+<link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="manifest" href="manifest.webmanifest?v=3" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v3.png" />
 <link rel="icon" href="icons/favicon-32-v3.png" sizes="32x32" type="image/png" />
@@ -458,6 +461,9 @@
   <footer class="closing" data-view="more">المواقيت من Aladhan API. الشروق معروض للعلم بس، ومش محسوب ضمن الصلوات.<br><span class="credits">نص المصحف: <a href="https://tanzil.net" rel="noopener">Tanzil Project</a> (CC BY 3.0)</span></footer>
 
 
+
+
+
 <style>
 .seo{max-width:720px;margin:28px auto 96px;padding:0 16px;color:var(--ink-2,#b9c7c1);font-size:15px;line-height:1.9}
 .seo h2{font-size:17px;margin:18px 0 8px;color:var(--ink,#eef4f1)}
@@ -524,10 +530,10 @@
   </div>
 </div>
 <script>window.__CITY="الإسماعيلية";</script>
-<script src="data.js?v=3"></script>
-<script src="hadith.js?v=1"></script>
-<script src="app-bridge.js?v=1"></script>
-<script src="app.js?v=83"></script>
+<script defer src="data.js?v=3"></script>
+<script defer src="hadith.js?v=1"></script>
+<script defer src="app-bridge.js?v=1"></script>
+<script defer src="app.js?v=83"></script>
 <script>(function(){try{if(localStorage.getItem('no-track'))return;var d=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());if(localStorage.getItem('uv.day')===d)return;var id=localStorage.getItem('uv.id');if(!id){var a=new Uint8Array(16);crypto.getRandomValues(a);id=Array.from(a).map(function(x){return x.toString(16).padStart(2,'0')}).join('');localStorage.setItem('uv.id',id)}fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/visit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,app:!!window.AndroidApp}),keepalive:true}).then(function(r){if(r.ok)localStorage.setItem('uv.day',d)}).catch(function(){})}catch(e){}})();</script>
 <!-- Cloudflare Web Analytics --><script>(function(){try{if(/[?&]notrack=1/.test(location.search))localStorage.setItem('no-track','1');if(/[?&]notrack=0/.test(location.search))localStorage.removeItem('no-track');if(localStorage.getItem('no-track')==='1')return;}catch(e){}var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "195eeda8e90249619caa609f4f99bacb"}');document.head.appendChild(s);})();</script><!-- End Cloudflare Web Analytics -->
 </body>
