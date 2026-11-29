@@ -450,7 +450,7 @@ window.__APPV = 97;
         cpsList.innerHTML = '';
         var tabs = $('cps-ctry');
         if (tabs) {
-            tabs.hidden = IN_APP;
+            tabs.hidden = IN_APP || !!window.__CITY;
             Array.prototype.forEach.call(tabs.querySelectorAll('button'), function (b) {
                 b.classList.toggle('on', b.getAttribute('data-c') === pickerCountry);
             });
