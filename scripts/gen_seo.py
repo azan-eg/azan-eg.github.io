@@ -26,8 +26,10 @@ def links(items):
     return "<ul>" + "".join('<li><a href="%s">%s</a></li>' % (E(h), E(t)) for h, t in items) + "</ul>"
 def rel(*parts): return "/" + "/".join(urllib.parse.quote(p) for p in parts) + "/"
 def seo_home():
+    return ""  # removed by request: no visible links block on the main tab
     return STYLE + '<nav class="seo" aria-label="المحافظات" data-view="home"><h2>مواقيت الصلاة حسب المحافظة</h2>' + links([(rel(DIR, gslug(g)), g) for g, _ in groups]) + "</nav>"
 def seo_city(g, c):
+    return ""  # removed by request
     sib = [(rel(DIR, slug(x)), x) for x in dict(groups)[g] if x != c]
     return STYLE + '<nav class="seo" aria-label="مدن أخرى" data-view="home"><h2>مواقيت الصلاة في مدن أخرى بمحافظة %s</h2>%s<h2>روابط</h2>%s</nav>' % (
         E(g), links(sib), links([(rel(DIR, gslug(g)), "كل مدن " + g), ("/", "كل المحافظات")]))
