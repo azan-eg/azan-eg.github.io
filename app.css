@@ -1905,3 +1905,15 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 
 .pushbar-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); font-size: 20px; line-height: 1; cursor: pointer; }
 
+
+/* header card: ~18% smaller */
+.hero { padding: 11px 15px 13px; margin-bottom: 12px; border-radius: 20px; }
+.hero-top { margin-bottom: 4px; }
+.hero h1 { font-size: 22px; margin-bottom: 1px; }
+@media (min-width: 768px) { .hero h1 { font-size: 26px; } }
+.hijri { font-size: 13px; }
+.hero .city-picker { margin-top: 8px; }
+.city-btn { min-height: 44px; padding: 8px 14px; font-size: 15px; border-radius: 12px; }
+.hero-note { margin-top: 9px; font-size: 12px; }
+.credit { margin-top: 9px; font-size: 10px; padding: 1px 7px; }
+.status { font-size: 12.5px; margin-bottom: 11px; line-height: 1.5; }
