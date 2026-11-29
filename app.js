@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 88;
+window.__APPV = 89;
 (function () {
     'use strict';
 
@@ -3366,8 +3366,12 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                         io.unobserve(en.target);
                     }
                 });
-            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-            blocks.forEach(function (b) { io.observe(b); });
+            }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+            blocks.forEach(function (b) {
+                /* tall sections (ابنِ جنتك) never reach the 5% ratio on small phones, so never hide them */
+                if (b.getAttribute('data-view') === 'more') { b.classList.add('is-in'); return; }
+                io.observe(b);
+            });
         }
     } catch (e) { /* keep everything visible */ }
 
