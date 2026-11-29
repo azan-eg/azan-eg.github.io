@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 99;
+window.__APPV = 102;
 (function () {
     'use strict';
 
@@ -363,9 +363,15 @@ window.__APPV = 99;
     var city = CITIES.filter(function (c) { return c.name === state.cityName; })[0] || CITIES.filter(function (c) { return c.name === 'الجيزة'; })[0] || CITIES[0];
     /* الدولة: مصر هي الأساس. السعودية بتتفتح بس لو المستخدم اختارها (مش في تطبيق الأندرويد دلوقتي). */
     var SA_V = 1, SA_OFF = 180, COUNTRY = 'EG';
-    if (!window.__CITY && !IN_APP && read('country.v1', 'EG') === 'SA') {
-        var savedSa = read('city.sa.v1', null);
-        if (savedSa && savedSa.id && savedSa.lat) { city = savedSa; COUNTRY = 'SA'; }
+    var OFFC = {
+        SA: { dir: 'sa', off: 180, key: 'city.sa.v1', title: 'مواقيت الصلاة في السعودية', note: 'المواقيت حسب تقويم أم القرى (الجهة الرسمية في السعودية)' },
+        JO: { dir: 'jo', off: 180, key: 'city.jo.v1', title: 'مواقيت الصلاة في الأردن', note: 'المواقيت حسب وزارة الأوقاف الأردنية (التقويم السنوي الرسمي 2026)' },
+        AE: { dir: 'ae', off: 240, key: 'city.ae.v1', title: 'مواقيت الصلاة في الإمارات', note: 'محسوبة حسب طريقة الهيئات الإماراتية (الفجر والعشاء 18.2°) (مش جدول رسمي)' },
+        DZ: { dir: 'dz', off: 60, key: 'city.dz.v1', title: 'مواقيت الصلاة في الجزائر', note: 'محسوبة حسب طريقة وزارة الشؤون الدينية الجزائرية (الفجر 18° والعشاء 17°) (مش جدول رسمي)' }
+    };
+    if (!window.__CITY && !IN_APP && OFFC[read('country.v1', 'EG')]) {
+        var savedOff = read(OFFC[read('country.v1', 'EG')].key, null);
+        if (savedOff && savedOff.id && savedOff.lat && savedOff.cc === read('country.v1', 'EG')) { city = savedOff; COUNTRY = savedOff.cc; }
     }
     function ckey() { return city.cc ? city.cc + ':' + city.name : city.name; }
     var prevTick = Date.now();
@@ -416,20 +422,21 @@ window.__APPV = 99;
     function paintCityBtn() { if (cityBtnT) cityBtnT.textContent = city.name; }
     applyCountryUI();
 
-    var pickerCountry = 'EG', saIndex = null, saGroups = null;
-    function loadSaIndex() {
-        if (saIndex) return saIndex;
-        saIndex = fetch('sa/cities.json?v=' + SA_V).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
-            saGroups = j.regions.map(function (r) {
-                return { label: r.n, cities: r.cities.map(function (c) { return { id: c.id, name: c.n, lat: c.la, lng: c.lo, cc: 'SA', tz: SA_OFF }; }) };
+    var pickerCountry = 'EG', offIdx = {}, offGroups = {};
+    function loadSaIndex(cc) {
+        cc = cc || pickerCountry;
+        if (offIdx[cc]) return offIdx[cc];
+        offIdx[cc] = fetch(OFFC[cc].dir + '/cities.json?v=' + SA_V).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
+            offGroups[cc] = j.regions.map(function (r) {
+                return { label: r.n, cities: r.cities.map(function (c) { return { id: c.id, g: c.g || c.id, name: c.n, lat: c.la, lng: c.lo, cc: cc, tz: OFFC[cc].off }; }) };
             }).sort(function (a, b) { return cityKey(a.label).localeCompare(cityKey(b.label), 'ar'); });
-            return saGroups;
-        }).catch(function (e) { saIndex = null; throw e; });
-        return saIndex;
+            return offGroups[cc];
+        }).catch(function (e) { delete offIdx[cc]; throw e; });
+        return offIdx[cc];
     }
     function chooseSA(c) {
-        city = c; COUNTRY = 'SA';
-        store('country.v1', 'SA'); store('city.sa.v1', c);
+        city = c; COUNTRY = c.cc;
+        store('country.v1', c.cc); store(OFFC[c.cc].key, c);
         needCity = false;
         state.today = null; state.tomorrow = null;
         applyCountryUI(); paintCityBtn();
@@ -437,13 +444,13 @@ window.__APPV = 99;
     }
     function applyCountryUI() {
         var hn = document.querySelector('.hero-note'), h1 = document.querySelector('header h1');
-        var sa = COUNTRY === 'SA';
+        var sa = !!OFFC[COUNTRY];
         if (hn) {
-            var base = sa ? 'المواقيت حسب تقويم أم القرى (الجهة الرسمية في السعودية)' : 'المواقيت حسب الهيئة المصرية العامة للمساحة';
-            if (sa && -new Date().getTimezoneOffset() !== SA_OFF) base += '، ومعروضة بتوقيت جهازك';
+            var base = sa ? OFFC[COUNTRY].note : 'المواقيت حسب الهيئة المصرية العامة للمساحة';
+            if (sa && -new Date().getTimezoneOffset() !== OFFC[COUNTRY].off) base += '، ومعروضة بتوقيت جهازك';
             hn.textContent = base;
         }
-        if (h1) h1.textContent = sa ? 'مواقيت الصلاة في السعودية' : 'مواقيت الصلاة في مصر';
+        if (h1) h1.textContent = sa ? OFFC[COUNTRY].title : 'مواقيت الصلاة في مصر';
         try { if (window.__pushCountry) window.__pushCountry(); } catch (e) { /* ignore */ }
     }
     function normAr(s) {
@@ -452,10 +459,10 @@ window.__APPV = 99;
     function cityBtn(c) {
                 var b = document.createElement('button');
                 b.type = 'button';
-                b.className = 'cps-c' + ((pickerCountry === COUNTRY && (pickerCountry === 'SA' ? c.id === city.id : c.name === city.name)) ? ' sel' : '');
+                b.className = 'cps-c' + ((pickerCountry === COUNTRY && (pickerCountry !== 'EG' ? c.id === city.id : c.name === city.name)) ? ' sel' : '');
                 b.textContent = c.name;
                 b.addEventListener('click', function () {
-                    if (pickerCountry === 'SA') { chooseSA(c); closeCityList(); return; }
+                    if (pickerCountry !== 'EG') { chooseSA(c); closeCityList(); return; }
                     citySelect.value = c.name;
                     citySelect.dispatchEvent(new Event('change', { bubbles: true }));
                     closeCityList();
@@ -473,17 +480,18 @@ window.__APPV = 99;
                 if (on && $('cps-cn')) $('cps-cn').textContent = b.textContent;
             });
         }
-        if (pickerCountry === 'SA' && !saGroups) {
+        if (pickerCountry !== 'EG' && !offGroups[pickerCountry]) {
             cpsList.textContent = 'جاري تحميل المدن…';
-            loadSaIndex().then(function () { if (pickerCountry === 'SA' && !cpsEl.hidden) buildCityList(groupOfCity(city.name)); }, function () {
-                cpsList.textContent = 'مش قادر أحمّل مدن السعودية. اتأكد من النت وجرب تاني.';
+            var pc0 = pickerCountry;
+            loadSaIndex(pc0).then(function () { if (pickerCountry === pc0 && !cpsEl.hidden) buildCityList(groupOfCity(city.name)); }, function () {
+                cpsList.textContent = 'مش قادر أحمّل المدن. اتأكد من النت وجرب تاني.';
             });
             return;
         }
         var qEl = $('cps-q'), qn = qEl ? normAr(qEl.value) : '';
         if (qn) {
             var hits = [];
-            (pickerCountry === 'SA' ? saGroups : sortedGroups).forEach(function (g) {
+            (pickerCountry !== 'EG' ? offGroups[pickerCountry] : sortedGroups).forEach(function (g) {
                 g.cities.forEach(function (c) { if (normAr(c.name).indexOf(qn) !== -1) hits.push(c); });
             });
             if (!hits.length) { var em = document.createElement('div'); em.className = 'cps-empty'; em.textContent = 'مفيش مدينة بالاسم ده'; cpsList.appendChild(em); return; }
@@ -493,7 +501,7 @@ window.__APPV = 99;
             cpsList.appendChild(flat);
             return;
         }
-        (pickerCountry === 'SA' ? saGroups : sortedGroups).forEach(function (g) {
+        (pickerCountry !== 'EG' ? offGroups[pickerCountry] : sortedGroups).forEach(function (g) {
             var open = g.label === openLabel;
             var sec = document.createElement('div');
             sec.className = 'cps-g' + (open ? ' open' : '');
@@ -506,7 +514,7 @@ window.__APPV = 99;
             head.querySelector('.cps-gc').textContent = g.cities.length;
             var body = document.createElement('div');
             body.className = 'cps-gb';
-            (pickerCountry === 'SA' ? g.cities : g.cities.slice().sort(function (x, y) {
+            (pickerCountry !== 'EG' ? g.cities : g.cities.slice().sort(function (x, y) {
                 return cityKey(x.name).localeCompare(cityKey(y.name), 'ar');
             })).forEach(function (c) {
                 body.appendChild(cityBtn(c));
@@ -530,9 +538,10 @@ window.__APPV = 99;
     }
 
     function groupOfCity(name) {
-        if (pickerCountry === 'SA') {
-            for (var q = 0; saGroups && q < saGroups.length; q++) {
-                for (var w = 0; w < saGroups[q].cities.length; w++) if (saGroups[q].cities[w].id === city.id) return saGroups[q].label;
+        if (pickerCountry !== 'EG') {
+            var sg = offGroups[pickerCountry];
+            for (var q = 0; sg && q < sg.length; q++) {
+                for (var w = 0; w < sg[q].cities.length; w++) if (sg[q].cities[w].id === city.id) return sg[q].label;
             }
             return '';
         }
@@ -611,25 +620,26 @@ window.__APPV = 99;
     }
 
     /* ---------- السعودية: مواقيت تقويم أم القرى الرسمية من ملفات ثابتة (sa/) ---------- */
-    var saYears = {}, saHij = null;
-    function saYear(id, y) {
-        var k = id + '-' + y;
+    var saYears = {}, saHij = {};
+    function saYear(c, y) {
+        var k = c.cc + '-' + (c.g || c.id) + '-' + y;
         if (!saYears[k]) {
-            saYears[k] = fetch('sa/t-' + id + '-' + y + '.json?v=' + SA_V).then(function (r) {
+            saYears[k] = fetch(OFFC[c.cc].dir + '/t-' + (c.g || c.id) + '-' + y + '.json?v=' + SA_V).then(function (r) {
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 return r.json();
             }).then(function (j) { return j.t; }).catch(function (e) { delete saYears[k]; throw e; });
         }
         return saYears[k];
     }
-    function saHijriTable() {
-        if (!saHij) {
-            saHij = fetch('sa/hijri.json?v=' + SA_V).then(function (r) {
+    function saHijriTable(cc) {
+        cc = cc || COUNTRY;
+        if (!saHij[cc]) {
+            saHij[cc] = fetch(OFFC[cc].dir + '/hijri.json?v=' + SA_V).then(function (r) {
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 return r.json();
-            }).then(function (j) { return j.m; }).catch(function (e) { saHij = null; throw e; });
+            }).then(function (j) { return j.m; }).catch(function (e) { delete saHij[cc]; throw e; });
         }
-        return saHij;
+        return saHij[cc];
     }
     function isoOf(u) { return u.getUTCFullYear() + '-' + pad(u.getUTCMonth() + 1) + '-' + pad(u.getUTCDate()); }
     function saHijriOf(tab, u) {
@@ -647,7 +657,7 @@ window.__APPV = 99;
         var years = {};
         cands.forEach(function (u) { years[u.getUTCFullYear()] = 1; });
         var ys = Object.keys(years);
-        return Promise.all([Promise.all(ys.map(function (y) { return saYear(c.id, +y); })), saHijriTable()]).then(function (r) {
+        return Promise.all([Promise.all(ys.map(function (y) { return saYear(c, +y); })), saHijriTable(c.cc)]).then(function (r) {
             var rows = {};
             ys.forEach(function (y, i) { rows[y] = r[0][i]; });
             var tab = r[1];
@@ -661,7 +671,7 @@ window.__APPV = 99;
                     var row = rows[yr] && rows[yr][idx];
                     if (!row) return;
                     var hm = row.split(' ')[i];
-                    var inst = new Date(Date.UTC(yr, u.getUTCMonth(), u.getUTCDate(), +hm.slice(0, 2), +hm.slice(2)) - SA_OFF * 60000);
+                    var inst = new Date(Date.UTC(yr, u.getUTCMonth(), u.getUTCDate(), +hm.slice(0, 2), +hm.slice(2)) - (c.tz || SA_OFF) * 60000);
                     if (inst.getFullYear() === D.y && inst.getMonth() === D.m && inst.getDate() === D.d) { pick = { inst: inst, u: u }; }
                 });
                 if (!pick) throw new Error('sa-day');
@@ -679,7 +689,7 @@ window.__APPV = 99;
     }
 
     function fetchDay(c, day) {
-        if (c.cc === 'SA') return saDay(c, day);
+        if (c.cc && OFFC[c.cc]) return saDay(c, day);
         var url = 'https://api.aladhan.com/v1/timings/' + stampOf(day) +
             '?latitude=' + c.lat + '&longitude=' + c.lng + '&method=5';
         return new Promise(function (resolve, reject) {
@@ -717,7 +727,7 @@ window.__APPV = 99;
 
     /* بعد أول تحميل ناجح: نخزن مواقيت الأسبوع الجاي وشهر هجري، علشان الموقع يفتح من غير نت. */
     function prefetchOffline(day) {
-        if (city.cc === 'SA') return;
+        if (city.cc && OFFC[city.cc]) return;
         var tag = stampOf(day) + '|' + city.name;
         if (read('prefetch.v1', '') === tag) return;
         store('prefetch.v1', tag);
@@ -767,6 +777,10 @@ window.__APPV = 99;
             try { prefetchOffline(day); } catch (e) { /* ignore */ }
             try { window.__pushSaveTimes && window.__pushSaveTimes([[stampOf(day), state.today], [stampOf(next), state.tomorrow]]); } catch (e) { /* ignore */ }
         }).catch(function () {
+            if (city.cc === 'JO' && next.getFullYear() >= 2027) {
+                setStatus('مواقيت الأردن الرسمية متاحة لحد آخر 2026 بس. مستنيين التقويم الجديد من وزارة الأوقاف الأردنية وهنضيفه أول ما ينزل.', 'warn');
+                return;
+            }
             var cached = read('timings.v1', null);
             if (cached && cached.city === ckey() && cached.stamp === stampOf(new Date()) && cached.today) {
                 state.today = cached.today;
@@ -2383,10 +2397,10 @@ function setSrc(n, done) { audio.src = url(n); done(); }
     }
 
     function fetchHijriMonth(y, m) {
-        var key = (COUNTRY === 'SA' ? 'sa-' : '') + y + '-' + m;
+        var key = (OFFC[COUNTRY] ? COUNTRY.toLowerCase() + '-' : '') + y + '-' + m;
         if (hijriMonths[key]) return Promise.resolve(hijriMonths[key]);
-        if (COUNTRY === 'SA') {
-            return saHijriTable().then(function (tab) {
+        if (OFFC[COUNTRY]) {
+            return saHijriTable(COUNTRY).then(function (tab) {
                 var i = -1;
                 for (var q = 0; q < tab.length; q++) if (tab[q][1] === y && tab[q][2] === m) { i = q; break; }
                 if (i < 0 || i === tab.length - 1) throw new Error('sa-hijri-range');
