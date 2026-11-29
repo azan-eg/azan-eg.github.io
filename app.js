@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 103;
+window.__APPV = 104;
 (function () {
     'use strict';
 
@@ -235,7 +235,8 @@ window.__APPV = 103;
                 { name: 'جرجا', lat: 26.3374, lng: 31.8912 },
                 { name: 'طهطا', lat: 26.7676, lng: 31.4956 },
                 { name: 'أخميم', lat: 26.5627, lng: 31.7434 },
-                { name: 'المراغة', lat: 26.7, lng: 31.6 }
+                { name: 'المراغة', lat: 26.7, lng: 31.6 },
+                { name: 'دار السلام', lat: 26.2795, lng: 32.0586 }
             ]
         },
         {

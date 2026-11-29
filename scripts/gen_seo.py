@@ -8,7 +8,7 @@ blk = app[app.index("var CITY_GROUPS"):app.index("var CITIES = []")]
 groups = []
 for m in re.finditer(r"label: '([^']*)',\s*cities: \[(.*?)\]\s*\}", blk, re.S):
     groups.append((m.group(1), re.findall(r"name: '([^']*)'", m.group(2))))
-assert len(groups) == 27 and sum(len(g[1]) for g in groups) == 141, (len(groups))
+assert len(groups) == 27 and sum(len(g[1]) for g in groups) == 142, (len(groups))
 slug = lambda n: n.replace(" ", "-")
 def url(*parts): return ROOT + "/" + "/".join(urllib.parse.quote(p) for p in parts) + "/"
 gslug = lambda g: "محافظة-" + slug(g)
