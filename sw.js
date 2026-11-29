@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v96';
+var CACHE = 'prayer-v97';
 var SHELL = [
     './',
     'index.html',
@@ -143,6 +143,13 @@ function prayerNow() {
             .catch(function () { clearTimeout(to); return null; });
     }).catch(function () { return null; });
 }
+var LINES = {
+    Fajr: 'الصلاة خير من النوم',
+    Dhuhr: 'قوموا إلى صلاتكم يرحمكم الله',
+    Asr: 'حافظوا على الصلوات والصلاة الوسطى',
+    Maghrib: 'أذّن المغرب، أرحنا بها يا بلال',
+    Isha: 'صلاة العشاء نور لك، لا تفوّتها'
+};
 self.addEventListener('push', function (event) {
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
@@ -150,8 +157,8 @@ self.addEventListener('push', function (event) {
                 if (list[i].visibilityState === 'visible' && list[i].focused) return null; /* الصفحة مفتوحة قدامك وبتنبّه لوحدها */
             }
             return prayerNow().then(function (k) {
-                return self.registration.showNotification(k ? 'حان الآن موعد أذان ' + AR[k] : 'حان الآن موعد الأذان', {
-                    body: 'تقبل الله ورزقكم الفردوس الأعلى',
+                return self.registration.showNotification(k ? 'حان الآن موعد ' + (k === 'Fajr' ? 'أذان ' : 'صلاة ') + AR[k] : 'حان الآن موعد الأذان', {
+                    body: LINES[k] || LINES.Dhuhr,
                     icon: 'icons/icon-192-v3.png',
                     badge: 'icons/icon-192-v3.png',
                     tag: 'adhan-' + (k || 'x'),
