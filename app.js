@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 92;
+window.__APPV = 93;
 (function () {
     'use strict';
 
@@ -2702,6 +2702,79 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         return list.every(function (d) { return (adhkarDone[tab + '-' + d.id] || 0) >= d.count; });
     }
 
+    /* ---------- تشجيع وتحفيل: رسالة قصيرة + كونفتي خفيف ---------- */
+    var CHEERS = ['ما شاء الله، استمر', 'بارك الله فيك', 'ثبّتك الله، كمّل', 'ما شاء الله، ماشي كويس', 'جزاك الله خير'];
+    var cheerN = 0, cheerTimer = null, dayPrev = null, dayPrevStamp = '', dayLastStreak = -1;
+    var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function cheerToast(text, strong) {
+        var t = $('cheer');
+        if (!t) {
+            t = document.createElement('div'); t.id = 'cheer'; t.className = 'cheer';
+            t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+            document.body.appendChild(t);
+        }
+        t.textContent = text;
+        t.classList.toggle('strong', !!strong);
+        void t.offsetWidth;
+        t.classList.add('on');
+        if (cheerTimer) clearTimeout(cheerTimer);
+        cheerTimer = setTimeout(function () { t.classList.remove('on'); }, strong ? 3400 : 1900);
+    }
+    function confetti(big) {
+        if (REDUCED) return;
+        var cv = document.createElement('canvas');
+        var W = window.innerWidth, H = window.innerHeight;
+        cv.width = W; cv.height = H;
+        cv.setAttribute('aria-hidden', 'true');
+        cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+        document.body.appendChild(cv);
+        var g = cv.getContext('2d'), cols = ['#f4c542', '#2fbf8f', '#ff6fa8', '#5aa9ff', '#ffffff', '#ff9f43'];
+        var n = big ? 110 : 70, ps = [], i;
+        for (i = 0; i < n; i++) {
+            ps.push({ x: W * (0.15 + Math.random() * 0.7), y: H * 0.35, vx: (Math.random() - 0.5) * 9, vy: -4 - Math.random() * 9,
+                w: 5 + Math.random() * 6, h: 3 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] });
+        }
+        var bl = [];
+        if (big) for (i = 0; i < 7; i++) bl.push({ x: W * (0.08 + i * 0.14), y: H + 40 + Math.random() * 120, vy: 1.6 + Math.random() * 1.2, r: 16 + Math.random() * 8, c: cols[i % cols.length] });
+        var t0 = Date.now(), life = big ? 3600 : 2400;
+        (function frame() {
+            var age = Date.now() - t0;
+            g.clearRect(0, 0, W, H);
+            g.globalAlpha = age > life - 600 ? Math.max(0, (life - age) / 600) : 1;
+            ps.forEach(function (p) {
+                p.vy += 0.28; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+                g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+            });
+            bl.forEach(function (b) {
+                b.y -= b.vy; g.fillStyle = b.c;
+                g.beginPath(); g.ellipse(b.x, b.y, b.r * 0.8, b.r, 0, 0, 6.2832); g.fill();
+                g.strokeStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(b.x, b.y + b.r); g.lineTo(b.x - 4, b.y + b.r + 26); g.stroke();
+            });
+            if (age < life) requestAnimationFrame(frame); else if (cv.parentNode) cv.parentNode.removeChild(cv);
+        })();
+    }
+    var MILES = { 3: '٣ أيام ورا بعض، ما شاء الله استمر', 7: 'أسبوع كامل ورا بعض، بارك الله فيك', 30: '٣٠ يوم ورا بعض، ما شاء الله تبارك الله، ثبّتك الله' };
+    function dayCelebrate(today, items, manual, done, st) {
+        var nowOk = {};
+        items.forEach(function (it) { nowOk[it.t] = !!(it.id ? manual.indexOf(it.id) > -1 : it.ok); });
+        var first = dayPrev === null || dayPrevStamp !== today;
+        var fresh = 0;
+        if (!first) items.forEach(function (it) { if (nowOk[it.t] && !dayPrev[it.t]) fresh++; });
+        var wasFull = dayLastDone === items.length;
+        dayPrev = nowOk; dayPrevStamp = today;
+        var prevStreak = dayLastStreak; dayLastStreak = st;
+        if (first) { dayLastDone = done; return; }
+        var mile = (st !== prevStreak && prevStreak > -1 && MILES[st]) ? st : 0;
+        var milDone = read('daymile.v1', {}) || {};
+        if (mile && milDone[mile] === today) mile = 0;
+        var full = done === items.length && !wasFull && dayCelebrated !== today;
+        dayLastDone = done;
+        if (mile) { milDone[mile] = today; store('daymile.v1', milDone); }
+        if (full) dayCelebrated = today;
+        if (mile) { cheerToast(MILES[mile], true); buzz([14, 50, 14, 50, 26]); confetti(true); }
+        else if (full) { cheerToast('ما شاء الله، كمّلت يومك كله. استمر', true); buzz([12, 40, 12]); confetti(true); replayClass($('myday') && $('myday').querySelector('.panel'), 'day-glow', 1400); }
+        else if (fresh) { cheerToast(CHEERS[cheerN++ % CHEERS.length], false); buzz(10); }
+    }
     var dayPopId = '', dayLastDone = -1, dayCelebrated = '';
     function renderMyDay() {
         var ul = $('day-list');
@@ -2739,7 +2812,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                 b.setAttribute('aria-pressed', ok ? 'true' : 'false');
                 b.addEventListener('click', function () {
                     var cur = dayPlan[today] || [], i = cur.indexOf(it.id);
-                    if (i > -1) cur.splice(i, 1); else { cur.push(it.id); dayPopId = it.id; buzz(10); }
+                    if (i > -1) cur.splice(i, 1); else { cur.push(it.id); dayPopId = it.id; }
                     dayPlan[today] = cur;
                     var keys = Object.keys(dayPlan).sort();
                     store('dayplan.v1', dayPlan);
@@ -2764,17 +2837,10 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                     : r < 0.5 ? 'بداية حلوة. كمّل خطوة خطوة.'
                     : 'فاضل القليل، ربنا يعينك.';
             }
-            if (done === items.length && dayLastDone > -1 && dayLastDone < items.length && dayCelebrated !== today) {
-                dayCelebrated = today;
-                buzz([12, 40, 12]);
-                var pn = $('myday') && $('myday').querySelector('.panel');
-                replayClass(pn, 'day-glow', 1400);
-            }
-            dayLastDone = done;
-            dayPopId = '';
             var st = 0, dd = new Date(now.getTime());
             if (!(dayLog[today] && dayLog[today].d > 0)) dd.setDate(dd.getDate() - 1);
             while (dayLog[stampOf(dd)] && dayLog[stampOf(dd)].d > 0 && st < 400) { st++; dd.setDate(dd.getDate() - 1); }
+            dayCelebrate(today, items, manual, done, st);
             var se = $('day-streak');
             if (se) { se.hidden = st < 2; se.textContent = st < 2 ? '' : arNum(st) + ' أيام ورا بعض وإنت معلّم على يومك. استمر بالقليل الدايم.'; }
         } catch (e) { /* encouragement is optional */ }
