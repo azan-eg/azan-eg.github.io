@@ -48,7 +48,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=63" />
+<link rel="stylesheet" href="app.css?v=64" />
 </head>
 <body>
 <main class="page">
@@ -395,15 +395,15 @@
   <section class="block" data-view="more" data-msec="share" id="share">
     <h2 class="section-title jn-title"><span class="jn-title-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></span>شارك الخير</h2>
     <div class="panel share-card">
-      <p class="share-hadith">قال النبي ﷺ: «من دلّ على خير فله مثل أجر فاعله»</p>
-      <p class="share-src">صحيح مسلم (١٨٩٣) — صحيح</p>
-      <p class="share-text">لو الموقع فادك، ابعته لحد تحبه. الدلالة على الخير باب كبير، والأجر على الله وحده.</p>
+      <p class="share-lead">لو الموقع نفعك، شاركه مع حد تحبه.</p>
+      <blockquote class="share-hadith">قال النبي ﷺ: «من دلّ على خير فله مثل أجر فاعله»<cite class="share-src">صحيح مسلم (١٨٩٣) — صحيح</cite></blockquote>
+      <p class="share-text">رابط صغير ممكن يوصل لناس كتير. ابعته لحد يفيده، وربنا يتقبّل منك.</p>
       <button type="button" class="btn primary share-main" id="share-main" hidden>شارك الموقع</button>
       <div class="share-grid" id="share-grid">
         <button type="button" class="share-btn" id="share-copy">نسخ الرابط</button>
         <a class="share-btn" id="share-wa" target="_blank" rel="noopener noreferrer">واتساب</a>
         <a class="share-btn" id="share-tg" target="_blank" rel="noopener noreferrer">تيليجرام</a>
-        <a class="share-btn" id="share-fb" target="_blank" rel="noopener noreferrer">فيسبوك</a>
+        <button type="button" class="share-btn" id="share-ms">ماسنجر</button>
         <a class="share-btn" id="share-x" target="_blank" rel="noopener noreferrer">X</a>
       </div>
       <p class="panel-note share-status" id="share-status" aria-live="polite"></p>
@@ -533,6 +533,7 @@
 
 
 
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -595,12 +596,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=94"></script>
+<script defer src="app.js?v=95"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 94) return;
-    try { if (sessionStorage.getItem('heal94')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    if (window.__APPV >= 95) return;
+    try { if (sessionStorage.getItem('heal95')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

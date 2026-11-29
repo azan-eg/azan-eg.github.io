@@ -1748,8 +1748,9 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .day-item.pop .plog-tick, .day-glow { animation: none; } }
 
 .share-card { display: flex; flex-direction: column; gap: 10px; background: linear-gradient(150deg, var(--soft-2), var(--panel)); border-color: var(--brand-2); }
-.share-hadith { margin: 0; font-size: 20px; line-height: 2; font-weight: 700; color: var(--ink); }
-.share-src { margin: 0; font-size: 12.5px; color: var(--brand-ink); }
+.share-lead { margin: 0; font-size: 19px; line-height: 1.9; font-weight: 700; color: var(--ink); }
+.share-hadith { margin: 2px 0; padding: 14px 16px; border-radius: 16px; background: var(--soft-2); border-inline-start: 4px solid var(--brand-3); font-size: 19px; line-height: 2; font-weight: 700; color: var(--ink); }
+.share-src { display: block; margin-top: 6px; font-style: normal; font-size: 12.5px; font-weight: 400; color: var(--brand-ink); line-height: 1.6; }
 .share-text { margin: 0; font-size: 15px; line-height: 1.9; color: var(--ink-2); }
 .share-main { min-height: 52px; font-size: 17px; border-radius: 16px; }
 .share-main[hidden] { display: none; }

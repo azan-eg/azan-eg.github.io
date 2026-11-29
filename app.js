@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 94;
+window.__APPV = 95;
 (function () {
     'use strict';
 
@@ -3187,9 +3187,9 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         var L = {
             'share-wa': 'https://wa.me/?text=' + enc(SHARE_MSG + '\n' + SHARE_URL),
             'share-tg': 'https://t.me/share/url?url=' + enc(SHARE_URL) + '&text=' + enc(SHARE_MSG),
-            'share-fb': 'https://www.facebook.com/sharer/sharer.php?u=' + enc(SHARE_URL),
             'share-x': 'https://twitter.com/intent/tweet?text=' + enc(SHARE_MSG) + '&url=' + enc(SHARE_URL)
         };
+        if (IN_APP && $('share-ms')) $('share-ms').style.display = 'none';
         Object.keys(L).forEach(function (id) {
             var el = $(id); if (!el) return;
             if (IN_APP) { el.hidden = true; el.style.display = 'none'; return; }
@@ -3209,6 +3209,17 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             };
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SHARE_URL).then(done, fallback);
             else fallback();
+        });
+        var msb = $('share-ms');
+        if (msb && !IN_APP) msb.addEventListener('click', function () {
+            var left = false, onv = function () { if (document.hidden) left = true; };
+            document.addEventListener('visibilitychange', onv);
+            shSay('');
+            try { window.location.href = 'fb-messenger://share/?link=' + enc(SHARE_URL); } catch (e) { /* fallback below */ }
+            setTimeout(function () {
+                document.removeEventListener('visibilitychange', onv);
+                if (!left && cp) { cp.click(); setTimeout(function () { shSay('ماسنجر ما فتحش على الجهاز ده. ' + (shSt ? shSt.textContent : '')); }, 400); }
+            }, 1500);
         });
         var sm = $('share-main');
         if (sm && navigator.share && !IN_APP) {
