@@ -48,7 +48,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=59" />
+<link rel="stylesheet" href="app.css?v=60" />
 </head>
 <body>
 <main class="page">
@@ -361,20 +361,29 @@
   <section class="block" data-view="more" id="more-menu">
     <h2 class="section-title">المزيد</h2>
     <div class="more-list">
-      <button type="button" class="more-row" data-open="jannah"><span class="more-t">ابنِ جنتك<span class="more-new">جديد</span></span><span class="more-s">أذكار بفضلها ومصدرها، وعدّاد لكل ذكر</span></button>
-      <button type="button" class="more-row" data-open="qibla"><span class="more-t">اتجاه القبلة</span><span class="more-s">بوصلة بتوريك اتجاه الكعبة</span></button>
-      <button type="button" class="more-row" data-open="alerts"><span class="more-t">تنبيه وقت الصلاة</span><span class="more-s">الأذان والتنبيهات</span></button>
-      <button type="button" class="more-row" data-open="zoom"><span class="more-t">حجم العرض</span><span class="more-s">كبّر أو صغّر الكتابة</span></button>
-      <button type="button" class="more-row" data-open="install"><span class="more-t">ثبّت التطبيق</span><span class="more-s">على الشاشة الرئيسية أو تطبيق الأندرويد</span></button>
+      <button type="button" class="more-row more-feat" data-open="jannah"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 21.5c.3-4 .4-7.5.1-10.5"/><path d="M12.3 11C10 8.6 6.6 8.6 3.8 10.8"/><path d="M12.3 11C10.6 7.6 8 6.2 4.8 6.6"/><path d="M12.3 11c2.3-2.4 5.7-2.4 8.5-.2"/><path d="M12.3 11c1.7-3.4 4.3-4.8 7.5-4.4"/><path d="M12.3 11c0-3 0-5.3 0-7.6"/></svg></span><span class="more-txt"><span class="more-t">ابنِ جنتك<span class="more-new">جديد</span></span><span class="more-s">أذكار بفضلها ومصدرها، وعدّاد لكل ذكر</span></span></button>
+      <button type="button" class="more-row" data-open="qibla"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span class="more-txt"><span class="more-t">اتجاه القبلة</span><span class="more-s">بوصلة بتوريك اتجاه الكعبة</span></span></button>
+      <button type="button" class="more-row" data-open="alerts"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="more-txt"><span class="more-t">تنبيه وقت الصلاة</span><span class="more-s">الأذان والتنبيهات</span></span></button>
+      <button type="button" class="more-row" data-open="zoom"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l4.5-12L13 18M5.7 14h5.6"/><path d="M15 18l2.7-7 2.8 7M16 16h3.4"/></svg></span><span class="more-txt"><span class="more-t">حجم العرض</span><span class="more-s">كبّر أو صغّر الكتابة</span></span></button>
+      <button type="button" class="more-row" data-open="install"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></svg></span><span class="more-txt"><span class="more-t">ثبّت التطبيق</span><span class="more-s">على الشاشة الرئيسية أو تطبيق الأندرويد</span></span></button>
     </div>
   </section>
 
   <section class="block" data-view="more" data-msec="jannah" id="jannah">
-    <h2 class="section-title">ابنِ جنتك</h2>
-    <div class="panel jn-sum">
-      <p class="jn-sum-top"><span>أذكار اتقفلت النهارده</span><strong id="jannah-sum-n"></strong></p>
-      <div class="jn-track"><span id="jannah-bar"></span></div>
-      <p class="panel-note" id="jannah-sum-t"></p>
+    <h2 class="section-title jn-title"><span class="jn-title-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 21.5c.3-4 .4-7.5.1-10.5"/><path d="M12.3 11C10 8.6 6.6 8.6 3.8 10.8"/><path d="M12.3 11C10.6 7.6 8 6.2 4.8 6.6"/><path d="M12.3 11c2.3-2.4 5.7-2.4 8.5-.2"/><path d="M12.3 11c1.7-3.4 4.3-4.8 7.5-4.4"/><path d="M12.3 11c0-3 0-5.3 0-7.6"/></svg></span>ابنِ جنتك</h2>
+    <div class="jn-sum">
+      <div class="jn-sum-ring" id="jannah-ring"><span id="jannah-ring-n"></span></div>
+      <div class="jn-sum-txt">
+        <p class="jn-sum-top"><span>أذكار اتقفلت النهارده</span><strong id="jannah-sum-n"></strong></p>
+        <p class="jn-sum-sub" id="jannah-sum-t"></p>
+      </div>
+      <div class="jn-track jn-sum-bar"><span id="jannah-bar"></span></div>
+    </div>
+    <div class="jn-chips" id="jannah-chips" role="tablist" aria-label="تصنيف الأذكار">
+      <button type="button" class="jn-chip on" data-cat="all">الكل</button>
+      <button type="button" class="jn-chip" data-cat="t">تسبيح وتحميد</button>
+      <button type="button" class="jn-chip" data-cat="i">استغفار</button>
+      <button type="button" class="jn-chip" data-cat="d">دعاء وصلاة على النبي</button>
     </div>
     <div class="jn-list" id="jannah-list"></div>
     <p class="panel-note jn-foot">كل فضل هنا جاي من حديث صحيح أو حسن، ومكتوب جنبه الكتاب ورقم الحديث ودرجته. الأذكار دي بتتحسب كمان في «إنجازاتك».</p>
@@ -493,6 +502,9 @@
 
 
 
+
+
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -555,7 +567,7 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=85"></script>
+<script defer src="app.js?v=87"></script>
 <script>(function(){try{if(localStorage.getItem('no-track'))return;var d=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());if(localStorage.getItem('uv.day')===d)return;var id=localStorage.getItem('uv.id');if(!id){var a=new Uint8Array(16);crypto.getRandomValues(a);id=Array.from(a).map(function(x){return x.toString(16).padStart(2,'0')}).join('');localStorage.setItem('uv.id',id)}fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/visit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,app:!!window.AndroidApp}),keepalive:true}).then(function(r){if(r.ok)localStorage.setItem('uv.day',d)}).catch(function(){})}catch(e){}})();</script>
 <!-- Cloudflare Web Analytics --><script>(function(){try{if(/[?&]notrack=1/.test(location.search))localStorage.setItem('no-track','1');if(/[?&]notrack=0/.test(location.search))localStorage.removeItem('no-track');if(localStorage.getItem('no-track')==='1')return;}catch(e){}var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "195eeda8e90249619caa609f4f99bacb"}');document.head.appendChild(s);})();</script><!-- End Cloudflare Web Analytics -->
 </body>

@@ -2924,8 +2924,37 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         { id: 'istighfar', text: 'اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي، فاغفر لي فإنه لا يغفر الذنوب إلا أنت', goal: 1,
           fadl: [{ t: 'سيد الاستغفار. من قالها من النهار موقنًا بها فمات من يومه قبل أن يمسي فهو من أهل الجنة، ومن قالها من الليل وهو موقن بها فمات قبل أن يصبح فهو من أهل الجنة.', s: 'صحيح البخاري (٦٣٠٦)' }] },
         { id: 'radeetu', text: 'رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمد ﷺ نبيًّا', goal: 3, own: true,
-          fadl: [{ t: 'من رضي بالله ربًّا، وبالإسلام دينًا، وبمحمد ﷺ نبيًّا، وجبت له الجنة.', s: 'صحيح مسلم (١٨٨٤)، وسنن أبي داود (١٥٢٩) — صححه الألباني' }] }
+          fadl: [{ t: 'من رضي بالله ربًّا، وبالإسلام دينًا، وبمحمد ﷺ نبيًّا، وجبت له الجنة.', s: 'صحيح مسلم (١٨٨٤)، وسنن أبي داود (١٥٢٩) — صححه الألباني' }] },
+        { id: 'istaghfar', text: 'أستغفر الله', goal: 100,
+          fadl: [{ t: 'قال النبي ﷺ: إنه ليُغان على قلبي، وإني لأستغفر الله في اليوم مئة مرة.', s: 'صحيح مسلم (٢٧٠٢)، وسنن أبي داود (١٥١٥) — صححه الألباني' }] },
+        { id: 'istaghfar2', text: 'أستغفر الله العظيم الذي لا إله إلا هو الحيّ القيّوم وأتوب إليه', goal: 3, own: true,
+          fadl: [{ t: 'من قالها غُفر له وإن كان قد فرّ من الزحف.', s: 'سنن الترمذي (٣٥٧٧)، وسنن أبي داود (١٥١٧) — صححه الألباني' }] },
+        { id: 'rabbighfir', text: 'ربِّ اغفر لي وتُب عليّ، إنك أنت التوّاب الرحيم', goal: 100,
+          fadl: [{ t: 'قال ابن عمر: إن كنا لنعدّ لرسول الله ﷺ في المجلس الواحد مئة مرة: ربِّ اغفر لي وتب علي إنك أنت التواب الرحيم.', s: 'سنن أبي داود (١٥١٦) — صححه الألباني' }] },
+        { id: 'kaffara', text: 'سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت، أستغفرك وأتوب إليك', goal: 1,
+          fadl: [{ t: 'تُقال في آخر المجلس، وقال النبي ﷺ: إنها كفّارة لما يكون في المجلس.', s: 'صحيح الترغيب (١٥١٧) — صححه الألباني' }] },
+        { id: 'afterprayer', text: 'أستغفر الله', goal: 3,
+          fadl: [{ t: 'كان رسول الله ﷺ إذا انصرف من صلاته استغفر ثلاثًا، وقال: اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام.', s: 'صحيح مسلم (٥٩١)' }] },
+        { id: 'dhunnun', text: 'لا إله إلا أنت سبحانك إني كنت من الظالمين', goal: 3, own: true,
+          fadl: [{ t: 'دعوة ذي النون: لم يدعُ بها رجل مسلم في شيء قط إلا استجاب الله له.', s: 'سنن الترمذي (٣٥٠٥) — صححه الألباني' }] },
+        { id: 'hasbuna', text: 'حسبنا الله ونعم الوكيل', goal: 3, own: true,
+          fadl: [{ t: 'قالها إبراهيم عليه السلام حين أُلقي في النار، وقالها محمد ﷺ حين قيل له: إن الناس قد جمعوا لكم فاخشوهم، فزادهم ذلك إيمانًا.', s: 'صحيح البخاري (٤٥٦٣)' }] },
+        { id: 'afdal', text: 'لا إله إلا الله', goal: 33, own: true,
+          fadl: [{ t: 'قال النبي ﷺ: أفضل الذكر لا إله إلا الله، وأفضل الدعاء الحمد لله.', s: 'سنن الترمذي (٣٣٨٣) — حسّنه الألباني' }] },
+        { id: 'jannahdua', text: 'اللهم إني أسألك الجنة، وأعوذ بك من النار', goal: 3,
+          note: 'الحديث ما حدّدش صيغة معيّنة، ودي صيغة بسيطة بالمعنى.',
+          fadl: [{ t: 'من سأل الله الجنة ثلاث مرات قالت الجنة: اللهم أدخله الجنة، ومن استجار من النار ثلاث مرات قالت النار: اللهم أجره من النار.', s: 'سنن الترمذي (٢٥٧٢) — صححه الألباني' }] },
+        { id: 'nawm', text: 'سبحان الله ×٣٣، الحمد لله ×٣٣، الله أكبر ×٣٤ (عند النوم)', goal: 100,
+          steps: [[0, 'سبحان الله'], [33, 'الحمد لله'], [66, 'الله أكبر']],
+          fadl: [{ t: 'قال النبي ﷺ لعلي وفاطمة: إذا أخذتما مضاجعكما فكبّرا أربعًا وثلاثين، وسبّحا ثلاثًا وثلاثين، واحمدا ثلاثًا وثلاثين، فهو خير لكما مما سألتماه (خادم).', s: 'صحيح البخاري (٣١١٣، ٥٣٦١)' }] },
+        { id: 'kabira', text: 'الله أكبر كبيرًا، والحمد لله كثيرًا، وسبحان الله بكرةً وأصيلًا', goal: 3, own: true,
+          fadl: [{ t: 'قال النبي ﷺ: عجبتُ لها، فُتحت لها أبواب السماء. قال ابن عمر: فما تركتهنّ منذ سمعت رسول الله ﷺ يقول ذلك.', s: 'صحيح مسلم (٦٠١)' }] },
+        { id: 'rabbana', text: 'ربنا ولك الحمد، حمدًا كثيرًا طيبًا مباركًا فيه', goal: 3, own: true,
+          fadl: [{ t: 'قال النبي ﷺ: رأيتُ بضعة وثلاثين مَلَكًا يبتدرونها، أيهم يكتبها أول.', s: 'صحيح البخاري (٧٩٩)' }] }
     ];
+    var JCAT = { istighfar: 'i', istaghfar: 'i', istaghfar2: 'i', rabbighfir: 'i', kaffara: 'i', afterprayer: 'i',
+        salat: 'd', radeetu: 'd', dhunnun: 'd', hasbuna: 'd', jannahdua: 'd' };
+    JANNAH.forEach(function (e) { e.cat = JCAT[e.id] || 't'; });
     var more = { cur: '' };
     function showMore(name) {
         more.cur = name || '';
@@ -2963,6 +2992,8 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         var n = janDoneCount(), t = JANNAH.length;
         $('jannah-sum-n').textContent = arNum(n) + ' من ' + arNum(t);
         $('jannah-bar').style.width = Math.round(n * 100 / t) + '%';
+        var rg = $('jannah-ring'); if (rg) rg.style.setProperty('--p', Math.round(n * 360 / t) + 'deg');
+        var rn = $('jannah-ring-n'); if (rn) rn.textContent = arNum(n);
         $('jannah-sum-t').textContent = n === 0 ? 'ابدأ بأي ذكر، وكل ذكر ليه عدّاد يقفل لما توصل للعدد.'
             : (n === t ? 'كمّلت كل الأذكار النهارده، ربنا يتقبل منك.' : 'ذكر اتقفل النهارده. العدّادات بتبدأ من أول كل يوم.');
     }
@@ -2970,8 +3001,10 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         var c = jan.c[e.id] || 0, done = c >= e.goal;
         var card = $('jn-' + e.id);
         card.classList.toggle('done', done);
-        $('jn-c-' + e.id).textContent = arNum(c) + ' / ' + arNum(e.goal);
+        $('jn-c-' + e.id).textContent = arNum(c);
+        $('jn-ring-' + e.id).setAttribute('data-goal', arNum(e.goal));
         $('jn-bar-' + e.id).style.width = Math.min(100, Math.round(c * 100 / e.goal)) + '%';
+        $('jn-ring-' + e.id).style.setProperty('--p', Math.min(360, Math.round(c * 360 / e.goal)) + 'deg');
         var btn = $('jn-b-' + e.id);
         var label = 'سجّل';
         if (e.steps && !done) {
@@ -2990,6 +3023,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             var card = document.createElement('div');
             card.className = 'jn-card';
             card.id = 'jn-' + e.id;
+            card.setAttribute('data-cat', e.cat);
             var txt = document.createElement('p');
             txt.className = 'jn-text';
             txt.textContent = e.text;
@@ -3000,16 +3034,18 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                 card.appendChild(p); card.appendChild(s);
             });
             var row = document.createElement('div'); row.className = 'jn-row';
-            var cnt = document.createElement('span'); cnt.className = 'jn-count'; cnt.id = 'jn-c-' + e.id;
+            var ring = document.createElement('span'); ring.className = 'jn-ring'; ring.id = 'jn-ring-' + e.id;
+            var cnt = document.createElement('span'); cnt.className = 'jn-count'; cnt.id = 'jn-c-' + e.id; ring.appendChild(cnt);
             var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary jn-btn'; b.id = 'jn-b-' + e.id;
             var r = document.createElement('button'); r.type = 'button'; r.className = 'jn-reset'; r.id = 'jn-r-' + e.id; r.textContent = 'ابدأ من الأول'; r.hidden = true;
-            row.appendChild(cnt); row.appendChild(b); row.appendChild(r);
+            row.appendChild(ring); row.appendChild(b); row.appendChild(r);
             card.appendChild(row);
             var bar = document.createElement('div'); bar.className = 'jn-track';
             var fill = document.createElement('span'); fill.id = 'jn-bar-' + e.id; bar.appendChild(fill);
             card.appendChild(bar);
             var note = document.createElement('p'); note.className = 'jn-goal';
             note.textContent = e.own ? 'الحديث ما حدّدش عدد. الهدف ' + arNum(e.goal) + ' من عندنا للتنظيم بس.' : 'العدد الوارد في الحديث: ' + arNum(e.goal) + '.';
+            if (e.note) note.textContent += ' ' + e.note;
             card.appendChild(note);
             host.appendChild(card);
             b.addEventListener('click', function () {
@@ -3033,6 +3069,18 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         renderJannahSummary();
     }
     try { buildJannah(); } catch (e) { /* jannah failed */ }
+    try {
+        var chips = $('jannah-chips');
+        if (chips) chips.addEventListener('click', function (ev) {
+            var b = ev.target.closest ? ev.target.closest('[data-cat]') : null;
+            if (!b) return;
+            var cat = b.getAttribute('data-cat');
+            Array.prototype.forEach.call(chips.querySelectorAll('.jn-chip'), function (x) { x.classList.toggle('on', x === b); });
+            Array.prototype.forEach.call(document.querySelectorAll('#jannah-list .jn-card'), function (c) {
+                c.hidden = !(cat === 'all' || c.getAttribute('data-cat') === cat);
+            });
+        });
+    } catch (e) { /* chips */ }
 
     /* ---------- التبويبات (كل تبويب صفحة لوحده) ---------- */
     var VIEW_IDS = ['home', 'adhkar', 'quran', 'cal', 'ach', 'more'];
