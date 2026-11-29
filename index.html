@@ -41,7 +41,7 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=55" />
+<link rel="stylesheet" href="app.css?v=54" />
 </head>
 <body>
 <main class="page">
@@ -96,15 +96,8 @@
       <span class="next-kicker">الصلاة الجاية</span>
       <span class="next-name" id="next-name"></span>
       <span class="next-at" id="next-at"></span>
-      <div class="ring" id="ring">
-        <svg class="ring-svg" viewBox="0 0 150 150" aria-hidden="true" focusable="false">
-          <circle class="ring-track" cx="75" cy="75" r="69"></circle>
-          <circle class="ring-bar" id="ring-bar" cx="75" cy="75" r="69"></circle>
-          <g class="ring-head" id="ring-head"><circle cx="75" cy="6" r="3.6"></circle></g>
-        </svg>
-        <span class="next-count" id="next-count" dir="ltr" aria-hidden="true"></span>
-        <span class="next-left">الوقت المتبقي</span>
-      </div>
+      <span class="next-count" id="next-count" dir="ltr" aria-hidden="true"></span>
+      <span class="next-left">الوقت المتبقي</span>
       <span class="next-value" id="next-value"></span>
     </div>
     <div class="grid" id="grid"></div>
@@ -509,7 +502,7 @@
 <script src="data.js?v=3"></script>
 <script src="hadith.js?v=1"></script>
 <script src="app-bridge.js?v=1"></script>
-<script src="app.js?v=77"></script>
+<script src="app.js?v=76"></script>
 <script>(function(){try{if(localStorage.getItem('no-track'))return;var d=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());if(localStorage.getItem('uv.day')===d)return;var id=localStorage.getItem('uv.id');if(!id){var a=new Uint8Array(16);crypto.getRandomValues(a);id=Array.from(a).map(function(x){return x.toString(16).padStart(2,'0')}).join('');localStorage.setItem('uv.id',id)}fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/visit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,app:!!window.AndroidApp}),keepalive:true}).then(function(r){if(r.ok)localStorage.setItem('uv.day',d)}).catch(function(){})}catch(e){}})();</script>
 <!-- Cloudflare Web Analytics --><script>(function(){try{if(/[?&]notrack=1/.test(location.search))localStorage.setItem('no-track','1');if(/[?&]notrack=0/.test(location.search))localStorage.removeItem('no-track');if(localStorage.getItem('no-track')==='1')return;}catch(e){}var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "195eeda8e90249619caa609f4f99bacb"}');document.head.appendChild(s);})();</script><!-- End Cloudflare Web Analytics -->
 </body>

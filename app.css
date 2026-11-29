@@ -1917,24 +1917,3 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .hero-note { margin-top: 9px; font-size: 12px; }
 .credit { margin-top: 9px; font-size: 10px; padding: 1px 7px; }
 .status { font-size: 12.5px; margin-bottom: 11px; line-height: 1.5; }
-
-/* countdown ring */
-.ring { position: relative; width: 150px; height: 150px; margin-top: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; pointer-events: none; }
-.ring-track, .ring-bar { fill: none; stroke-width: 2.6; }
-.ring-track { stroke: var(--ring-c, var(--accent)); opacity: .2; }
-.ring-bar { stroke: var(--ring-c, var(--accent)); stroke-linecap: round; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 3px var(--ring-c, var(--accent))); }
-.ring-head { transform-origin: 75px 75px; transition: transform 1s linear; }
-.ring-head circle { fill: var(--ring-c, var(--accent)); filter: drop-shadow(0 0 5px var(--ring-c, var(--accent))); animation: ringGlow 2.4s ease-in-out infinite; }
-.ring.ring-reset .ring-bar, .ring.ring-reset .ring-head { transition: none; }
-.ring .next-count { margin-top: 0; font-size: 30px; letter-spacing: .5px; }
-.ring .next-left { font-size: 12px; margin-top: 2px; }
-.ring.ring-tap { animation: ringTap .32s ease-out; }
-@keyframes ringGlow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
-@keyframes ringTap { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
-html[data-theme="rose"] .ring { --ring-c: #ffc2da; }
-@media (prefers-reduced-motion: reduce) {
-  .ring-bar, .ring-head { transition: none; }
-  .ring-head circle { animation: none; }
-  .ring.ring-tap { animation: none; }
-}
