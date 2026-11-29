@@ -2021,3 +2021,7 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .jn-card.milestone { animation: tasbeehGlow 1.2s ease; }
 .jn-foot { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .jn-track span { transition: none; } }
+
+.cps-ctry { display: flex; gap: 8px; padding: 0 18px 8px; }
+.cps-ctry button { flex: 1; min-height: 44px; font: inherit; font-size: 15.5px; font-weight: 700; color: var(--ink); background: transparent; border: 1.5px solid var(--panel-line); border-radius: 12px; cursor: pointer; }
+.cps-ctry button.on { background: var(--brand-2); border-color: var(--brand-2); color: var(--on-brand); }

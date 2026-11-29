@@ -1,11 +1,11 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v120';
+var CACHE = 'prayer-v121';
 var SHELL = [
     './',
     'index.html',
-    'app.css?v=65',
+    'app.css?v=66',
     'app-bridge.js?v=1',
-    'app.js?v=96',
+    'app.js?v=97',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',

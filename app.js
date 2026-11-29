@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 96;
+window.__APPV = 97;
 (function () {
     'use strict';
 
@@ -361,6 +361,13 @@ window.__APPV = 96;
     /* في التطبيق: أول تشغيل من غير مدينة محفوظة = المستخدم يختار مدينته الأول، مفيش مدينة افتراضية. */
     var needCity = !!(window.AndroidApp && window.AndroidApp.setTimes && read('city.v1', null) === null && !window.__CITY);
     var city = CITIES.filter(function (c) { return c.name === state.cityName; })[0] || CITIES.filter(function (c) { return c.name === 'الجيزة'; })[0] || CITIES[0];
+    /* الدولة: مصر هي الأساس. السعودية بتتفتح بس لو المستخدم اختارها (مش في تطبيق الأندرويد دلوقتي). */
+    var SA_V = 1, SA_OFF = 180, COUNTRY = 'EG';
+    if (!window.__CITY && !IN_APP && read('country.v1', 'EG') === 'SA') {
+        var savedSa = read('city.sa.v1', null);
+        if (savedSa && savedSa.id && savedSa.lat) { city = savedSa; COUNTRY = 'SA'; }
+    }
+    function ckey() { return city.cc ? city.cc + ':' + city.name : city.name; }
     var prevTick = Date.now();
     var audioCtx = null;
     var deferredPrompt = null;
@@ -392,6 +399,7 @@ window.__APPV = 96;
         city = CITIES.filter(function (c) { return c.name === citySelect.value; })[0] || CITIES[0];
         state.cityName = city.name;
         store('city.v1', city.name);
+        COUNTRY = 'EG'; store('country.v1', 'EG'); applyCountryUI();
         needCity = false;
         state.today = null;
         state.tomorrow = null;
@@ -406,10 +414,55 @@ window.__APPV = 96;
     });
 
     function paintCityBtn() { if (cityBtnT) cityBtnT.textContent = city.name; }
+    applyCountryUI();
 
+    var pickerCountry = 'EG', saIndex = null, saGroups = null;
+    function loadSaIndex() {
+        if (saIndex) return saIndex;
+        saIndex = fetch('sa/cities.json?v=' + SA_V).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
+            saGroups = j.regions.map(function (r) {
+                return { label: r.n, cities: r.cities.map(function (c) { return { id: c.id, name: c.n, lat: c.la, lng: c.lo, cc: 'SA', tz: SA_OFF }; }) };
+            }).sort(function (a, b) { return cityKey(a.label).localeCompare(cityKey(b.label), 'ar'); });
+            return saGroups;
+        }).catch(function (e) { saIndex = null; throw e; });
+        return saIndex;
+    }
+    function chooseSA(c) {
+        city = c; COUNTRY = 'SA';
+        store('country.v1', 'SA'); store('city.sa.v1', c);
+        needCity = false;
+        state.today = null; state.tomorrow = null;
+        applyCountryUI(); paintCityBtn();
+        load(); renderQibla();
+    }
+    function applyCountryUI() {
+        var hn = document.querySelector('.hero-note'), h1 = document.querySelector('header h1');
+        var sa = COUNTRY === 'SA';
+        if (hn) {
+            var base = sa ? 'المواقيت حسب تقويم أم القرى (الجهة الرسمية في السعودية)' : 'المواقيت حسب الهيئة المصرية العامة للمساحة';
+            if (sa && -new Date().getTimezoneOffset() !== SA_OFF) base += '، ومعروضة بتوقيت جهازك';
+            hn.textContent = base;
+        }
+        if (h1) h1.textContent = sa ? 'مواقيت الصلاة في السعودية' : 'مواقيت الصلاة في مصر';
+        try { if (window.__pushCountry) window.__pushCountry(); } catch (e) { /* ignore */ }
+    }
     function buildCityList(openLabel) {
         cpsList.innerHTML = '';
-        sortedGroups.forEach(function (g) {
+        var tabs = $('cps-ctry');
+        if (tabs) {
+            tabs.hidden = IN_APP;
+            Array.prototype.forEach.call(tabs.querySelectorAll('button'), function (b) {
+                b.classList.toggle('on', b.getAttribute('data-c') === pickerCountry);
+            });
+        }
+        if (pickerCountry === 'SA' && !saGroups) {
+            cpsList.textContent = 'جاري تحميل المدن…';
+            loadSaIndex().then(function () { if (pickerCountry === 'SA' && !cpsEl.hidden) buildCityList(groupOfCity(city.name)); }, function () {
+                cpsList.textContent = 'مش قادر أحمّل مدن السعودية. اتأكد من النت وجرب تاني.';
+            });
+            return;
+        }
+        (pickerCountry === 'SA' ? saGroups : sortedGroups).forEach(function (g) {
             var open = g.label === openLabel;
             var sec = document.createElement('div');
             sec.className = 'cps-g' + (open ? ' open' : '');
@@ -422,14 +475,15 @@ window.__APPV = 96;
             head.querySelector('.cps-gc').textContent = g.cities.length;
             var body = document.createElement('div');
             body.className = 'cps-gb';
-            g.cities.slice().sort(function (x, y) {
+            (pickerCountry === 'SA' ? g.cities : g.cities.slice().sort(function (x, y) {
                 return cityKey(x.name).localeCompare(cityKey(y.name), 'ar');
-            }).forEach(function (c) {
+            })).forEach(function (c) {
                 var b = document.createElement('button');
                 b.type = 'button';
-                b.className = 'cps-c' + (c.name === city.name ? ' sel' : '');
+                b.className = 'cps-c' + ((pickerCountry === COUNTRY && (pickerCountry === 'SA' ? c.id === city.id : c.name === city.name)) ? ' sel' : '');
                 b.textContent = c.name;
                 b.addEventListener('click', function () {
+                    if (pickerCountry === 'SA') { chooseSA(c); closeCityList(); return; }
                     citySelect.value = c.name;
                     citySelect.dispatchEvent(new Event('change', { bubbles: true }));
                     closeCityList();
@@ -455,6 +509,12 @@ window.__APPV = 96;
     }
 
     function groupOfCity(name) {
+        if (pickerCountry === 'SA') {
+            for (var q = 0; saGroups && q < saGroups.length; q++) {
+                for (var w = 0; w < saGroups[q].cities.length; w++) if (saGroups[q].cities[w].id === city.id) return saGroups[q].label;
+            }
+            return '';
+        }
         for (var k = 0; k < CITY_GROUPS.length; k++) {
             for (var m = 0; m < CITY_GROUPS[k].cities.length; m++) {
                 if (CITY_GROUPS[k].cities[m].name === name) return CITY_GROUPS[k].label;
@@ -464,6 +524,7 @@ window.__APPV = 96;
     }
 
     function openCityList() {
+        pickerCountry = COUNTRY;
         buildCityList(groupOfCity(city.name));
         cpsEl.hidden = false;
         document.documentElement.classList.add('cps-open');
@@ -481,6 +542,12 @@ window.__APPV = 96;
     if (cpsEl && $('city-btn')) {
         $('city-btn').addEventListener('click', openCityList);
         $('cps-x').addEventListener('click', closeCityList);
+        Array.prototype.forEach.call(document.querySelectorAll('#cps-ctry button'), function (b) {
+            b.addEventListener('click', function () {
+                pickerCountry = b.getAttribute('data-c');
+                buildCityList(groupOfCity(city.name));
+            });
+        });
         $('cps-back').addEventListener('click', closeCityList);
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cpsEl.hidden) closeCityList(); });
         citySelect.addEventListener('change', function () {
@@ -514,7 +581,76 @@ window.__APPV = 96;
         }
     }
 
+    /* ---------- السعودية: مواقيت تقويم أم القرى الرسمية من ملفات ثابتة (sa/) ---------- */
+    var saYears = {}, saHij = null;
+    function saYear(id, y) {
+        var k = id + '-' + y;
+        if (!saYears[k]) {
+            saYears[k] = fetch('sa/t-' + id + '-' + y + '.json?v=' + SA_V).then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }).then(function (j) { return j.t; }).catch(function (e) { delete saYears[k]; throw e; });
+        }
+        return saYears[k];
+    }
+    function saHijriTable() {
+        if (!saHij) {
+            saHij = fetch('sa/hijri.json?v=' + SA_V).then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }).then(function (j) { return j.m; }).catch(function (e) { saHij = null; throw e; });
+        }
+        return saHij;
+    }
+    function isoOf(u) { return u.getUTCFullYear() + '-' + pad(u.getUTCMonth() + 1) + '-' + pad(u.getUTCDate()); }
+    function saHijriOf(tab, u) {
+        var iso = isoOf(u), best = -1;
+        for (var i = 0; i < tab.length; i++) { if (tab[i][0] <= iso) best = i; else break; }
+        if (best < 0 || best === tab.length - 1) return null;
+        var st = tab[best][0].split('-');
+        var days = Math.round((u.getTime() - Date.UTC(+st[0], +st[1] - 1, +st[2])) / 864e5);
+        return { d: days + 1, m: tab[best][2], y: tab[best][1] };
+    }
+    var saWk = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', timeZone: 'UTC' });
+    function saDay(c, day) {
+        var D = { y: day.getFullYear(), m: day.getMonth(), d: day.getDate() };
+        var cands = [-1, 0, 1].map(function (o) { return new Date(Date.UTC(D.y, D.m, D.d + o)); });
+        var years = {};
+        cands.forEach(function (u) { years[u.getUTCFullYear()] = 1; });
+        var ys = Object.keys(years);
+        return Promise.all([Promise.all(ys.map(function (y) { return saYear(c.id, +y); })), saHijriTable()]).then(function (r) {
+            var rows = {};
+            ys.forEach(function (y, i) { rows[y] = r[0][i]; });
+            var tab = r[1];
+            var KEYS = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+            var out = {}, dhuhrCity = cands[1];
+            KEYS.forEach(function (k, i) {
+                var pick = null;
+                cands.forEach(function (u) {
+                    var yr = u.getUTCFullYear();
+                    var idx = Math.round((u.getTime() - Date.UTC(yr, 0, 1)) / 864e5);
+                    var row = rows[yr] && rows[yr][idx];
+                    if (!row) return;
+                    var hm = row.split(' ')[i];
+                    var inst = new Date(Date.UTC(yr, u.getUTCMonth(), u.getUTCDate(), +hm.slice(0, 2), +hm.slice(2)) - SA_OFF * 60000);
+                    if (inst.getFullYear() === D.y && inst.getMonth() === D.m && inst.getDate() === D.d) { pick = { inst: inst, u: u }; }
+                });
+                if (!pick) throw new Error('sa-day');
+                out[k] = pad(pick.inst.getHours()) + ':' + pad(pick.inst.getMinutes());
+                if (k === 'Dhuhr') dhuhrCity = pick.u;
+            });
+            var h = saHijriOf(tab, dhuhrCity);
+            if (!h) throw new Error('sa-hijri');
+            return {
+                timings: out,
+                hijri: saWk.format(dhuhrCity) + ' ' + h.d + ' ' + HIJRI_MONTHS[h.m - 1] + ' ' + h.y + ' هـ',
+                hp: { d: h.d, m: h.m, y: h.y }
+            };
+        });
+    }
+
     function fetchDay(c, day) {
+        if (c.cc === 'SA') return saDay(c, day);
         var url = 'https://api.aladhan.com/v1/timings/' + stampOf(day) +
             '?latitude=' + c.lat + '&longitude=' + c.lng + '&method=5';
         return new Promise(function (resolve, reject) {
@@ -552,6 +688,7 @@ window.__APPV = 96;
 
     /* بعد أول تحميل ناجح: نخزن مواقيت الأسبوع الجاي وشهر هجري، علشان الموقع يفتح من غير نت. */
     function prefetchOffline(day) {
+        if (city.cc === 'SA') return;
         var tag = stampOf(day) + '|' + city.name;
         if (read('prefetch.v1', '') === tag) return;
         store('prefetch.v1', tag);
@@ -591,7 +728,7 @@ window.__APPV = 96;
             state.tomorrow = res[1];
             store('timings.v1', {
                 stamp: stampOf(day),
-                city: city.name,
+                city: ckey(),
                 today: state.today,
                 tomorrow: state.tomorrow
             });
@@ -602,7 +739,7 @@ window.__APPV = 96;
             try { window.__pushSaveTimes && window.__pushSaveTimes([[stampOf(day), state.today], [stampOf(next), state.tomorrow]]); } catch (e) { /* ignore */ }
         }).catch(function () {
             var cached = read('timings.v1', null);
-            if (cached && cached.city === city.name && cached.stamp === stampOf(new Date()) && cached.today) {
+            if (cached && cached.city === ckey() && cached.stamp === stampOf(new Date()) && cached.today) {
                 state.today = cached.today;
                 state.tomorrow = cached.tomorrow;
                 setStatus('النت واقف، ودي آخر مواقيت محفوظة للنهاردة.', 'warn');
@@ -1741,7 +1878,7 @@ window.__APPV = 96;
             var needInstall = ios && !standalone;
             var copyMode = !supported && !ios && inapp;
             var userOff = read('push.v1', null) === false;
-            var show = (!checked && supported && !needInstall) || dismissed || userOff || read('push.banner.v2', false) === true ? false : needInstall || copyMode ? true : (supported && !full && (!on || Notification.permission !== 'denied'));
+            var show = COUNTRY !== 'EG' ? false : (!checked && supported && !needInstall) || dismissed || userOff || read('push.banner.v2', false) === true ? false : needInstall || copyMode ? true : (supported && !full && (!on || Notification.permission !== 'denied'));
             qb.hidden = !show;
             qbtn.setAttribute('data-mode', copyMode ? 'copy' : needInstall ? 'install' : 'ask');
             if (!qb.hidden) {
@@ -1771,7 +1908,7 @@ window.__APPV = 96;
             });
         }
         window.__pushSaveTimes = function (days) {
-            if (!supported) return;
+            if (!supported || COUNTRY !== 'EG') return;
             var data = { city: city.name, lat: city.lat, lng: city.lng, days: {} };
             days.forEach(function (d) {
                 var t = d[1] && d[1].timings; if (!t) return;
@@ -1807,7 +1944,7 @@ window.__APPV = 96;
             });
         }
         function ensure(gesture) {
-            if (!on || busy) return;
+            if (!on || busy || COUNTRY !== 'EG') return;
             if (!supported) {
                 if (ios && !standalone) say('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.');
                 else say('المتصفح ده مش بيدعم إشعارات الأذان مع قفل الموقع.');
@@ -1837,7 +1974,22 @@ window.__APPV = 96;
             subOk = false;
             say('اتقفل. مش هيوصلك إشعار والموقع مقفول.');
         }
+        var SA_MSG = 'إشعار الأذان والموقع مقفول متاح لمصر بس دلوقتي. تنبيه الأذان والموقع مفتوح شغال في السعودية.';
+        window.__pushCountry = function () {
+            if (COUNTRY === 'EG') { if (!txt.hidden && txt.textContent === SA_MSG) say(''); return; }
+            if (supported) {
+                navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
+                    if (!s) return;
+                    post('/unsub', { endpoint: s.endpoint }).catch(function () { });
+                    return s.unsubscribe();
+                }).catch(function () { });
+            }
+            store('push.city', ''); store('push.done.v1', false);
+            subOk = false; paint();
+            say(SA_MSG);
+        };
         tg.addEventListener('click', function () {
+            if (COUNTRY !== 'EG') { say(SA_MSG); return; }
             if (subOk) { on = false; store('push.v1', false); paint(); off(); return; }
             on = true; store('push.v1', true); paint();
             ensure(true);
@@ -1895,6 +2047,7 @@ window.__APPV = 96;
         else if (Notification.permission === 'denied') say('الإشعارات مقفولة للموقع. دوس 🔒 جنب العنوان ← الأذونات ← الإشعارات ← سماح. ولو لسه: إعدادات الموبايل ← التطبيقات ← Chrome ← الإشعارات.');
         if (on && supported && Notification.permission !== 'granted') ensure(); else if (!on) say('');
         if (!supported) { checked = true; quick(); }
+        if (COUNTRY !== 'EG') { subOk = false; paint(); say(SA_MSG); }
     })();
 
 
@@ -2195,8 +2348,25 @@ function setSrc(n, done) { audio.src = url(n); done(); }
     }
 
     function fetchHijriMonth(y, m) {
-        var key = y + '-' + m;
+        var key = (COUNTRY === 'SA' ? 'sa-' : '') + y + '-' + m;
         if (hijriMonths[key]) return Promise.resolve(hijriMonths[key]);
+        if (COUNTRY === 'SA') {
+            return saHijriTable().then(function (tab) {
+                var i = -1;
+                for (var q = 0; q < tab.length; q++) if (tab[q][1] === y && tab[q][2] === m) { i = q; break; }
+                if (i < 0 || i === tab.length - 1) throw new Error('sa-hijri-range');
+                var a = tab[i][0].split('-'), b = tab[i + 1][0].split('-');
+                var u = Date.UTC(+a[0], +a[1] - 1, +a[2]), end = Date.UTC(+b[0], +b[1] - 1, +b[2]);
+                var days = [], hd = 1;
+                for (; u < end; u += 864e5, hd++) {
+                    var g = new Date(u);
+                    days.push({ hd: hd, gd: g.getUTCDate(), gm: g.getUTCMonth() + 1, gy: g.getUTCFullYear() });
+                }
+                hijriMonths[key] = days;
+                try { store('hijriMonths.v1', hijriMonths); } catch (e) { /* full */ }
+                return days;
+            });
+        }
         var url = 'https://api.aladhan.com/v1/hToGCalendar/' + m + '/' + y;
         return fetch(url).then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
