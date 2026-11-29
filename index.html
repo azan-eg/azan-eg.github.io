@@ -531,6 +531,7 @@
 
 
 
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -592,12 +593,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=93"></script>
+<script defer src="app.js?v=94"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 93) return;
-    try { if (sessionStorage.getItem('heal93')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    if (window.__APPV >= 94) return;
+    try { if (sessionStorage.getItem('heal94')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

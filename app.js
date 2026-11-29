@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 93;
+window.__APPV = 94;
 (function () {
     'use strict';
 
@@ -1323,7 +1323,7 @@ window.__APPV = 93;
         replayClass($('tasbeeh-tap'), 'tap', 320);
         replayClass($('big-count'), 'pop', 340);
         clickTick(milestone);
-        buzz(milestone ? [12, 40, 12] : 10);
+        buzz(milestone ? [45, 60, 45] : 25);
 
         renderTasbeeh();
 
@@ -1412,7 +1412,7 @@ window.__APPV = 93;
                 var now = adhkarDone[key] || 0;
                 if (now < d.count) {
                     adhkarDone[key] = now + 1;
-                    buzz(now + 1 >= d.count ? [12, 40, 12] : 10);
+                    buzz(now + 1 >= d.count ? [45, 60, 45] : 25);
                     saveAdhkar();
                     renderAdhkar();
                 }
@@ -2771,9 +2771,9 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         dayLastDone = done;
         if (mile) { milDone[mile] = today; store('daymile.v1', milDone); }
         if (full) dayCelebrated = today;
-        if (mile) { cheerToast(MILES[mile], true); buzz([14, 50, 14, 50, 26]); confetti(true); }
-        else if (full) { cheerToast('ما شاء الله، كمّلت يومك كله. استمر', true); buzz([12, 40, 12]); confetti(true); replayClass($('myday') && $('myday').querySelector('.panel'), 'day-glow', 1400); }
-        else if (fresh) { cheerToast(CHEERS[cheerN++ % CHEERS.length], false); buzz(10); }
+        if (mile) { cheerToast(MILES[mile], true); buzz([50, 70, 50, 70, 120]); confetti(true); }
+        else if (full) { cheerToast('ما شاء الله، كمّلت يومك كله. استمر', true); buzz([45, 60, 45]); confetti(true); replayClass($('myday') && $('myday').querySelector('.panel'), 'day-glow', 1400); }
+        else if (fresh) { cheerToast(CHEERS[cheerN++ % CHEERS.length], false); buzz(30); }
     }
     var dayPopId = '', dayLastDone = -1, dayCelebrated = '';
     function renderMyDay() {
@@ -3150,7 +3150,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                 store('jannah.v1', jan);
                 try { logTasbeeh(); } catch (er) { /* stats */ }
                 var fin = jan.c[e.id] >= e.goal;
-                clickTick(fin); buzz(fin ? [12, 40, 12] : 10);
+                clickTick(fin); buzz(fin ? [45, 60, 45] : 25);
                 renderJannahItem(e); renderJannahSummary();
                 replayClass(card, fin ? 'milestone' : 'tap', 900);
             });
@@ -3197,7 +3197,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         });
         var cp = $('share-copy');
         if (cp) cp.addEventListener('click', function () {
-            var done = function () { shSay('اتنسخ الرابط. الصقه في أي مكان.'); buzz(10); };
+            var done = function () { shSay('اتنسخ الرابط. الصقه في أي مكان.'); buzz(25); };
             var fallback = function () {
                 try {
                     var ta = document.createElement('textarea');
