@@ -1,7 +1,8 @@
 {
-  "version": "2.1",
-  "versionCode": 12,
+  "version": "2.2",
+  "versionCode": 13,
   "url": "https://github.com/azan-eg/azan-eg.github.io/releases/latest/download/azan.apk",
-  "size": 4335936,
-  "sha256": "71b8af33a719e589b59075572dc676b54ad2277fef65482dadc01d2dda5b7f23"
+  "size": 4352539,
+  "sha256": "65d77fb17a6fbadeb2173ff08dace97ebe1c6a1c7ba90e75f6fb97322a6309e6",
+  "note": "المرة دي بس: امسح التطبيق القديم الأول وبعدين نزّل الجديد."
 }
