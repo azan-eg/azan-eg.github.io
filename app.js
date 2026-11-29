@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 97;
+window.__APPV = 98;
 (function () {
     'use strict';
 
@@ -770,7 +770,7 @@ window.__APPV = 97;
         }
         var fajr = at(now, state.tomorrow.timings.Fajr);
         fajr.setDate(fajr.getDate() + 1);
-        return { name: 'الفجر', key: 'Fajr', at: fajr };
+        return { name: 'الفجر', key: 'Fajr', at: fajr, tomorrow: true };
     }
 
     function render() {
@@ -851,7 +851,13 @@ window.__APPV = 97;
             var isNext = np && card.dataset.key === np.key;
             card.classList.toggle('is-next', !!isNext);
             var badge = card.querySelector('.card-badge');
-            if (badge) badge.hidden = !isNext;
+            if (badge) { badge.hidden = !isNext; badge.textContent = (isNext && np.tomorrow) ? 'الجاية بكرة' : 'الجاية'; }
+            /* after Isha the next Fajr is tomorrow's: show that time on the card too, so it matches the big card */
+            var ct = card.querySelector('.card-time');
+            if (ct && state.today.timings[card.dataset.key]) {
+                var want = timeFmt.format((isNext && np.tomorrow) ? np.at : at(now, state.today.timings[card.dataset.key]));
+                if (ct.textContent !== want) ct.textContent = want;
+            }
         });
 
         checkAlert(now);
