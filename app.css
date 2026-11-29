@@ -1917,3 +1917,8 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .hero-note { margin-top: 9px; font-size: 12px; }
 .credit { margin-top: 9px; font-size: 10px; padding: 1px 7px; }
 .status { font-size: 12.5px; margin-bottom: 11px; line-height: 1.5; }
+
+.switch-row[hidden] { display: none; }
+/* app: web-only parts are removed */
+.in-app #push-row, .in-app #push-text, .in-app #push-quick, .in-app #install,
+.in-app #alert-test, .in-app #alert-sound { display: none !important; }

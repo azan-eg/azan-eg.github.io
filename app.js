@@ -2,6 +2,9 @@
 (function () {
     'use strict';
 
+    var IN_APP = !!window.AndroidApp;
+    if (IN_APP) document.documentElement.classList.add('in-app');
+
     var CITY_GROUPS = [
         {
             label: 'الدقهلية',
@@ -690,7 +693,7 @@
         var testBtn = $('alert-test');
         var text = $('alert-text');
 
-        var ready = state.alertOn && state.sound === 'ready';
+        var ready = state.alertOn && (state.sound === 'ready' || IN_APP);
         pill.classList.toggle('on', ready);
         pillText.textContent = !state.alertOn
             ? 'التنبيه مقفول'
@@ -706,6 +709,8 @@
 
         if (!state.alertOn) {
             text.textContent = 'التنبيه مقفول.';
+        } else if (IN_APP) {
+            text.textContent = 'الأذان هيشتغل في وقته حتى لو التطبيق مقفول.';
         } else if (ready) {
             text.textContent = 'الأذان هيشتغل أول ما يدخل وقته والصفحة مفتوحة.' + notifLine;
         } else if (state.sound === 'blocked') {
