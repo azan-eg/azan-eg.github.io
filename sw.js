@@ -1,11 +1,11 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v111';
+var CACHE = 'prayer-v112';
 var SHELL = [
     './',
     'index.html',
     'app.css?v=60',
     'app-bridge.js?v=1',
-    'app.js?v=87',
+    'app.js?v=88',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',
@@ -25,7 +25,7 @@ var SHELL = [
 self.addEventListener('install', function (event) {
     event.waitUntil(
         caches.open(CACHE).then(function (cache) {
-            return cache.addAll(SHELL);
+            return cache.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
         }).then(function () { return self.skipWaiting(); })
     );
 });

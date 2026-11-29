@@ -1,4 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
+window.__APPV = 88;
 (function () {
     'use strict';
 
@@ -3068,7 +3069,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         });
         renderJannahSummary();
     }
-    try { buildJannah(); } catch (e) { /* jannah failed */ }
+    try { buildJannah(); } catch (e) { setTimeout(function () { throw e; }, 0); }
     try {
         var chips = $('jannah-chips');
         if (chips) chips.addEventListener('click', function (ev) {
