@@ -52,10 +52,10 @@ def city_page(g, c):
     canon = url(DIR, slug(c))
     p = re.sub(r"<title>.*?</title>", "<title>%s</title>" % E(title), p, 1)
     p = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + E(desc, True), p, 1)
-    p = p.replace('<meta property="og:title" content="تذكير الصلاة"', '<meta property="og:title" content="%s"' % E(title, True))
-    p = p.replace('<meta property="og:description" content="اللهم أعنّي على ذكرك وشكرك وحسن عبادتك"', '<meta property="og:description" content="%s"' % E(desc, True))
-    p = p.replace('<meta name="twitter:title" content="تذكير الصلاة"', '<meta name="twitter:title" content="%s"' % E(title, True))
-    p = p.replace('<meta name="twitter:description" content="اللهم أعنّي على ذكرك وشكرك وحسن عبادتك"', '<meta name="twitter:description" content="%s"' % E(desc, True))
+    p = p.replace('<meta property="og:title" content="تذكير الصلاة | مواعيد صلاتك بالدقيقة"', '<meta property="og:title" content="%s"' % E(title, True))
+    p = p.replace('<meta property="og:description" content="مواقيت الصلاة لمدينتك في مصر والسعودية والأردن والإمارات والجزائر. أذان في وقته، قبلة، أذكار وتسبيح، من غير تسجيل."', '<meta property="og:description" content="%s"' % E(desc, True))
+    p = p.replace('<meta name="twitter:title" content="تذكير الصلاة | مواعيد صلاتك بالدقيقة"', '<meta name="twitter:title" content="%s"' % E(title, True))
+    p = p.replace('<meta name="twitter:description" content="مواقيت الصلاة لمدينتك في مصر والسعودية والأردن والإمارات والجزائر. أذان في وقته، قبلة، أذكار وتسبيح، من غير تسجيل."', '<meta name="twitter:description" content="%s"' % E(desc, True))
     p = p.replace('<meta property="og:url" content="https://azan-eg.github.io/"', '<meta property="og:url" content="%s"' % canon)
     p = p.replace('<link rel="canonical" href="%s/" />' % ROOT, '<link rel="canonical" href="%s" />' % canon)
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -96,7 +96,7 @@ for g, cs in groups:
 <meta property="og:title" content="%s" />
 <meta property="og:description" content="%s" />
 <meta property="og:url" content="%s" />
-<meta property="og:image" content="https://azan-eg.github.io/icons/og-share-v3.jpg" />
+<meta property="og:image" content="https://azan-eg.github.io/icons/og-share-v4.jpg" />
 <meta name="theme-color" content="#0b1512" />
 <link rel="icon" href="icons/favicon-32-v3.png" sizes="32x32" type="image/png" />
 <script type="application/ld+json">%s</script>
