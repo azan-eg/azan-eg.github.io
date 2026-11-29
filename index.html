@@ -41,7 +41,8 @@
     } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="app.css?v=57" />
+<script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
+<link rel="stylesheet" href="app.css?v=58" />
 </head>
 <body>
 <main class="page">
@@ -401,6 +402,18 @@
     </div>
   </section>
 
+  <section class="block" data-view="more" id="zoom">
+    <h2 class="section-title">حجم العرض</h2>
+    <div class="panel">
+      <div class="zoom-row">
+        <button type="button" class="zoom-btn" id="zoom-out" aria-label="تصغير">A-</button>
+        <span class="zoom-val" id="zoom-val" dir="ltr" aria-live="polite">100%</span>
+        <button type="button" class="zoom-btn" id="zoom-in" aria-label="تكبير">A+</button>
+        <button type="button" class="zoom-reset" id="zoom-reset">الأصلي</button>
+      </div>
+    </div>
+  </section>
+
   <section class="install" data-view="more" id="install">
     <p class="panel-text install-done" id="install-installed" hidden>الصفحة دي متثبتة على الشاشة الرئيسية. افتحها من الأيقونة في أي وقت.</p>
     <div id="install-main">
@@ -502,7 +515,7 @@
 <script src="data.js?v=3"></script>
 <script src="hadith.js?v=1"></script>
 <script src="app-bridge.js?v=1"></script>
-<script src="app.js?v=79"></script>
+<script src="app.js?v=80"></script>
 <script>(function(){try{if(localStorage.getItem('no-track'))return;var d=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());if(localStorage.getItem('uv.day')===d)return;var id=localStorage.getItem('uv.id');if(!id){var a=new Uint8Array(16);crypto.getRandomValues(a);id=Array.from(a).map(function(x){return x.toString(16).padStart(2,'0')}).join('');localStorage.setItem('uv.id',id)}fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/visit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,app:!!window.AndroidApp}),keepalive:true}).then(function(r){if(r.ok)localStorage.setItem('uv.day',d)}).catch(function(){})}catch(e){}})();</script>
 <!-- Cloudflare Web Analytics --><script>(function(){try{if(/[?&]notrack=1/.test(location.search))localStorage.setItem('no-track','1');if(/[?&]notrack=0/.test(location.search))localStorage.removeItem('no-track');if(localStorage.getItem('no-track')==='1')return;}catch(e){}var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "195eeda8e90249619caa609f4f99bacb"}');document.head.appendChild(s);})();</script><!-- End Cloudflare Web Analytics -->
 </body>

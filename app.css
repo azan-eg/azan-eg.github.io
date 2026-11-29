@@ -1922,3 +1922,11 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 /* app: web-only parts are removed */
 .in-app #push-row, .in-app #push-text, .in-app #push-quick, .in-app #install,
 .in-app #alert-test, .in-app #alert-sound { display: none !important; }
+
+/* display size control */
+.zoom-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.zoom-btn { min-width: 52px; min-height: 44px; border: 1.5px solid var(--brand-2); border-radius: 999px; background: var(--surface); color: var(--brand-ink); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
+.zoom-btn:disabled { opacity: .35; cursor: default; }
+.zoom-btn:active:not(:disabled) { filter: brightness(.92); }
+.zoom-val { min-width: 52px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.zoom-reset { min-height: 44px; border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 0 8px; }

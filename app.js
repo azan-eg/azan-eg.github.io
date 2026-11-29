@@ -1035,6 +1035,31 @@
         renderInstall();
     });
 
+    /* ---------- حجم العرض (تكبير / تصغير) ---------- */
+    (function () {
+        var STEPS = [0.85, 0.92, 1, 1.1, 1.2, 1.3];
+        var out = $('zoom-out'), inn = $('zoom-in'), rst = $('zoom-reset'), val = $('zoom-val');
+        if (!out || !inn || !val) return;
+        var cur = 2;
+        try {
+            var z = parseFloat(localStorage.getItem('zoom.v1'));
+            var k = STEPS.indexOf(z);
+            if (k >= 0) cur = k;
+        } catch (e) { /* private mode */ }
+        function apply() {
+            var z = STEPS[cur];
+            document.documentElement.style.zoom = z === 1 ? '' : z;
+            try { if (z === 1) localStorage.removeItem('zoom.v1'); else localStorage.setItem('zoom.v1', String(z)); } catch (e) { /* ignore */ }
+            val.textContent = Math.round(z * 100) + '%';
+            out.disabled = cur === 0;
+            inn.disabled = cur === STEPS.length - 1;
+        }
+        out.addEventListener('click', function () { if (cur > 0) { cur--; apply(); } });
+        inn.addEventListener('click', function () { if (cur < STEPS.length - 1) { cur++; apply(); } });
+        rst.addEventListener('click', function () { cur = 2; apply(); });
+        apply();
+    })();
+
     /* ---------- tasbeeh ---------- */
 
     var tasbeeh = {
