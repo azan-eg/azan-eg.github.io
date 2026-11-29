@@ -347,7 +347,7 @@
     }
 
     var state = {
-        cityName: read('city.v1', 'الجيزة'),
+        cityName: window.__CITY || read('city.v1', 'الجيزة'),
         today: null,
         tomorrow: null,
         alertOn: (function () { var v = read('alert.v1', null); return v === null ? true : v === true; })(),
@@ -358,7 +358,7 @@
     };
 
     /* في التطبيق: أول تشغيل من غير مدينة محفوظة = المستخدم يختار مدينته الأول، مفيش مدينة افتراضية. */
-    var needCity = !!(window.AndroidApp && window.AndroidApp.setTimes && read('city.v1', null) === null);
+    var needCity = !!(window.AndroidApp && window.AndroidApp.setTimes && read('city.v1', null) === null && !window.__CITY);
     var city = CITIES.filter(function (c) { return c.name === state.cityName; })[0] || CITIES.filter(function (c) { return c.name === 'الجيزة'; })[0] || CITIES[0];
     var prevTick = Date.now();
     var audioCtx = null;
@@ -2912,7 +2912,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             t.classList.toggle('on', on);
             if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
         });
-        try { history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v); } catch (e) { /* file */ }
+        try { history.replaceState(null, '', v === 'home' ? location.pathname + location.search : location.pathname + location.search + '#' + v); } catch (e) { /* file */ }
         if (!noScroll) window.scrollTo(0, 0);
     }
 
