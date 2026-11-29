@@ -554,6 +554,53 @@
         renderNight();
     }
 
+    /* ---------- حلقة العدّ التنازلي ---------- */
+
+    var ringLast = 0;
+    var RING_C = 2 * Math.PI * 69;
+
+    function updateRing(now, np) {
+        var bar = $('ring-bar'), head = $('ring-head');
+        if (!bar || !head) return;
+        var t = now.getTime(), end = np.at.getTime(), start = null, i;
+        for (i = 0; i < PRAYERS.length; i++) {
+            if (PRAYERS[i].key === 'Sunrise') continue;
+            var pt = at(now, state.today.timings[PRAYERS[i].key]).getTime();
+            if (pt <= t && (start === null || pt > start)) start = pt;
+        }
+        if (start === null) {
+            var ish = at(now, state.today.timings.Isha);
+            ish.setDate(ish.getDate() - 1);
+            start = ish.getTime();
+        }
+        var frac = end > start ? (t - start) / (end - start) : 0;
+        frac = Math.max(0, Math.min(1, frac));
+        var ring = $('ring');
+        if (frac < ringLast - 0.01 && ring) {
+            ring.classList.add('ring-reset');
+            setTimeout(function () { ring.classList.remove('ring-reset'); }, 120);
+        }
+        ringLast = frac;
+        bar.style.strokeDasharray = RING_C.toFixed(2);
+        bar.style.strokeDashoffset = (RING_C * (1 - frac)).toFixed(2);
+        head.style.transform = 'rotate(' + (frac * 360).toFixed(2) + 'deg)';
+        head.style.opacity = frac > 0.002 ? '1' : '0';
+    }
+
+    (function () {
+        var ring = document.getElementById('ring');
+        if (!ring) return;
+        ring.addEventListener('click', function () {
+            ring.classList.remove('ring-tap');
+            void ring.offsetWidth;
+            ring.classList.add('ring-tap');
+            try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* ignore */ }
+        });
+        ring.addEventListener('animationend', function (e) {
+            if (e.animationName === 'ringTap') ring.classList.remove('ring-tap');
+        });
+    })();
+
     function tick() {
         var now = new Date();
         state.now = now;
@@ -572,6 +619,7 @@
                 var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
                 nc.textContent = p2(Math.floor(tot / 3600)) + ':' + p2(Math.floor((tot % 3600) / 60)) + ':' + p2(tot % 60);
             }
+            try { updateRing(now, np); } catch (e) { /* ring is cosmetic */ }
         }
 
         Array.prototype.forEach.call(document.querySelectorAll('.card'), function (card) {
