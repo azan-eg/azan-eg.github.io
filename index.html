@@ -47,7 +47,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=66" />
+<link rel="stylesheet" href="app.css?v=67" />
 </head>
 <body>
 <main class="page">
@@ -542,6 +542,7 @@
 
 
 
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -597,19 +598,28 @@
   <div class="cps-back" id="cps-back"></div>
   <div class="cps-sheet" role="dialog" aria-label="اختار مدينتك">
     <div class="cps-head"><span>اختار مدينتك</span><button type="button" class="cps-x" id="cps-x" aria-label="إغلاق">&times;</button></div>
-    <div class="cps-ctry" id="cps-ctry"><button type="button" data-c="EG" class="on">مصر</button><button type="button" data-c="SA">السعودية</button></div>
+    <div class="cps-top" id="cps-ctry">
+      <div class="cps-cw">
+        <button type="button" class="cps-cbtn" id="cps-cbtn" aria-haspopup="listbox" aria-expanded="false"><span class="cps-cl">الدولة</span><span class="cps-cn" id="cps-cn">مصر</span><span class="cps-chev" aria-hidden="true"></span></button>
+        <div class="cps-cmenu" id="cps-cmenu" role="listbox" hidden>
+          <button type="button" role="option" data-c="EG" class="on">مصر</button>
+          <button type="button" role="option" data-c="SA">السعودية</button>
+        </div>
+      </div>
+      <input type="search" class="cps-q" id="cps-q" placeholder="ابحث عن مدينة" autocomplete="off" aria-label="ابحث عن مدينة">
+    </div>
     <div class="cps-list" id="cps-list"></div>
   </div>
 </div>
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=98"></script>
+<script defer src="app.js?v=99"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 98) return;
-    try { if (sessionStorage.getItem('heal97')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    if (window.__APPV >= 99) return;
+    try { if (sessionStorage.getItem('heal98')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 98;
+window.__APPV = 99;
 (function () {
     'use strict';
 
@@ -446,13 +446,31 @@ window.__APPV = 98;
         if (h1) h1.textContent = sa ? 'مواقيت الصلاة في السعودية' : 'مواقيت الصلاة في مصر';
         try { if (window.__pushCountry) window.__pushCountry(); } catch (e) { /* ignore */ }
     }
+    function normAr(s) {
+        return String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+    }
+    function cityBtn(c) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cps-c' + ((pickerCountry === COUNTRY && (pickerCountry === 'SA' ? c.id === city.id : c.name === city.name)) ? ' sel' : '');
+                b.textContent = c.name;
+                b.addEventListener('click', function () {
+                    if (pickerCountry === 'SA') { chooseSA(c); closeCityList(); return; }
+                    citySelect.value = c.name;
+                    citySelect.dispatchEvent(new Event('change', { bubbles: true }));
+                    closeCityList();
+                });
+        return b;
+    }
     function buildCityList(openLabel) {
         cpsList.innerHTML = '';
         var tabs = $('cps-ctry');
         if (tabs) {
             tabs.hidden = IN_APP || !!window.__CITY;
-            Array.prototype.forEach.call(tabs.querySelectorAll('button'), function (b) {
-                b.classList.toggle('on', b.getAttribute('data-c') === pickerCountry);
+            Array.prototype.forEach.call(tabs.querySelectorAll('.cps-cmenu button'), function (b) {
+                var on = b.getAttribute('data-c') === pickerCountry;
+                b.classList.toggle('on', on);
+                if (on && $('cps-cn')) $('cps-cn').textContent = b.textContent;
             });
         }
         if (pickerCountry === 'SA' && !saGroups) {
@@ -460,6 +478,19 @@ window.__APPV = 98;
             loadSaIndex().then(function () { if (pickerCountry === 'SA' && !cpsEl.hidden) buildCityList(groupOfCity(city.name)); }, function () {
                 cpsList.textContent = 'مش قادر أحمّل مدن السعودية. اتأكد من النت وجرب تاني.';
             });
+            return;
+        }
+        var qEl = $('cps-q'), qn = qEl ? normAr(qEl.value) : '';
+        if (qn) {
+            var hits = [];
+            (pickerCountry === 'SA' ? saGroups : sortedGroups).forEach(function (g) {
+                g.cities.forEach(function (c) { if (normAr(c.name).indexOf(qn) !== -1) hits.push(c); });
+            });
+            if (!hits.length) { var em = document.createElement('div'); em.className = 'cps-empty'; em.textContent = 'مفيش مدينة بالاسم ده'; cpsList.appendChild(em); return; }
+            var flat = document.createElement('div');
+            flat.className = 'cps-flat';
+            hits.forEach(function (c) { flat.appendChild(cityBtn(c)); });
+            cpsList.appendChild(flat);
             return;
         }
         (pickerCountry === 'SA' ? saGroups : sortedGroups).forEach(function (g) {
@@ -478,17 +509,7 @@ window.__APPV = 98;
             (pickerCountry === 'SA' ? g.cities : g.cities.slice().sort(function (x, y) {
                 return cityKey(x.name).localeCompare(cityKey(y.name), 'ar');
             })).forEach(function (c) {
-                var b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'cps-c' + ((pickerCountry === COUNTRY && (pickerCountry === 'SA' ? c.id === city.id : c.name === city.name)) ? ' sel' : '');
-                b.textContent = c.name;
-                b.addEventListener('click', function () {
-                    if (pickerCountry === 'SA') { chooseSA(c); closeCityList(); return; }
-                    citySelect.value = c.name;
-                    citySelect.dispatchEvent(new Event('change', { bubbles: true }));
-                    closeCityList();
-                });
-                body.appendChild(b);
+                body.appendChild(cityBtn(c));
             });
             head.addEventListener('click', function () {
                 var wasOpen = sec.classList.contains('open');
@@ -525,6 +546,8 @@ window.__APPV = 98;
 
     function openCityList() {
         pickerCountry = COUNTRY;
+        if ($('cps-q')) $('cps-q').value = '';
+        if ($('cps-cmenu')) { $('cps-cmenu').hidden = true; $('cps-cbtn').setAttribute('aria-expanded', 'false'); }
         buildCityList(groupOfCity(city.name));
         cpsEl.hidden = false;
         document.documentElement.classList.add('cps-open');
@@ -542,12 +565,18 @@ window.__APPV = 98;
     if (cpsEl && $('city-btn')) {
         $('city-btn').addEventListener('click', openCityList);
         $('cps-x').addEventListener('click', closeCityList);
-        Array.prototype.forEach.call(document.querySelectorAll('#cps-ctry button'), function (b) {
+        var cBtn = $('cps-cbtn'), cMenu = $('cps-cmenu'), qIn = $('cps-q');
+        function menuToggle(show) { cMenu.hidden = !show; cBtn.setAttribute('aria-expanded', show ? 'true' : 'false'); }
+        cBtn.addEventListener('click', function () { menuToggle(cMenu.hidden); });
+        Array.prototype.forEach.call(cMenu.querySelectorAll('button'), function (b) {
             b.addEventListener('click', function () {
                 pickerCountry = b.getAttribute('data-c');
+                menuToggle(false);
+                qIn.value = '';
                 buildCityList(groupOfCity(city.name));
             });
         });
+        qIn.addEventListener('input', function () { buildCityList(groupOfCity(city.name)); });
         $('cps-back').addEventListener('click', closeCityList);
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cpsEl.hidden) closeCityList(); });
         citySelect.addEventListener('change', function () {

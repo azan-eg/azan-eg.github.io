@@ -2022,6 +2022,18 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .jn-foot { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .jn-track span { transition: none; } }
 
-.cps-ctry { display: flex; gap: 8px; padding: 0 18px 8px; }
-.cps-ctry button { flex: 1; min-height: 44px; font: inherit; font-size: 15.5px; font-weight: 700; color: var(--ink); background: transparent; border: 1.5px solid var(--panel-line); border-radius: 12px; cursor: pointer; }
-.cps-ctry button.on { background: var(--brand-2); border-color: var(--brand-2); color: var(--on-brand); }
+.cps-top { display: flex; gap: 8px; padding: 0 18px 10px; position: relative; }
+.cps-cw { position: relative; flex: 0 0 auto; }
+.cps-cbtn { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 12px; font: inherit; color: var(--ink); background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 12px; cursor: pointer; text-align: right; }
+.cps-cbtn[aria-expanded="true"] { border-color: var(--brand-2); }
+.cps-cl { font-size: 11.5px; color: var(--ink-2); font-weight: 600; }
+.cps-cn { font-size: 15.5px; font-weight: 800; }
+.cps-cmenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 3; min-width: 100%; padding: 6px; background: var(--page-bg); border: 1.5px solid var(--panel-line); border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.35); }
+.cps-cmenu[hidden] { display: none; }
+.cps-cmenu button { display: block; width: 100%; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 15.5px; font-weight: 700; color: var(--ink); background: transparent; border: 0; border-radius: 9px; cursor: pointer; text-align: right; white-space: nowrap; }
+.cps-cmenu button.on { background: var(--brand-2); color: var(--on-brand); }
+.cps-q { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--ink); background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 12px; }
+.cps-q:focus { outline: none; border-color: var(--brand-2); }
+.cps-empty { padding: 18px 8px; text-align: center; color: var(--ink-2); font-weight: 600; }
+.cps-flat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px 4px 8px; }
+.cps-list { min-height: 38vh; }
