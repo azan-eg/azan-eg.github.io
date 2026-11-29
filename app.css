@@ -1747,6 +1747,18 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 @keyframes dayGlow { 0% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 6px var(--soft), 0 0 28px var(--brand-3); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .day-item.pop .plog-tick, .day-glow { animation: none; } }
 
+.share-card { display: flex; flex-direction: column; gap: 10px; background: linear-gradient(150deg, var(--soft-2), var(--panel)); border-color: var(--brand-2); }
+.share-hadith { margin: 0; font-size: 20px; line-height: 2; font-weight: 700; color: var(--ink); }
+.share-src { margin: 0; font-size: 12.5px; color: var(--brand-ink); }
+.share-text { margin: 0; font-size: 15px; line-height: 1.9; color: var(--ink-2); }
+.share-main { min-height: 52px; font-size: 17px; border-radius: 16px; }
+.share-main[hidden] { display: none; }
+.share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.share-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; border: 1.5px solid var(--panel-line); background: var(--panel); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.share-btn:active { background: var(--soft-2); }
+#share-copy { grid-column: 1 / -1; background: var(--brand-2); border-color: transparent; color: var(--on-brand); }
+.share-status { min-height: 1.4em; margin: 0; }
+
 /* التبويبات */
 .view-off { display: none !important; }
 html:not([data-view="home"]):not([data-view="cal"]) .hero-lead,

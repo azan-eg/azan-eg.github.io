@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 91;
+window.__APPV = 92;
 (function () {
     'use strict';
 
@@ -3109,6 +3109,49 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             });
         });
     } catch (e) { /* chips */ }
+
+
+    /* ---------- شارك الخير ---------- */
+    try {
+        var SHARE_URL = 'https://azan-eg.github.io/';
+        var SHARE_MSG = 'مواقيت الصلاة في مصر والأذكار والورد في مكان واحد';
+        var shSt = $('share-status');
+        function shSay(t) { if (shSt) shSt.textContent = t; }
+        var enc = encodeURIComponent;
+        var L = {
+            'share-wa': 'https://wa.me/?text=' + enc(SHARE_MSG + '\n' + SHARE_URL),
+            'share-tg': 'https://t.me/share/url?url=' + enc(SHARE_URL) + '&text=' + enc(SHARE_MSG),
+            'share-fb': 'https://www.facebook.com/sharer/sharer.php?u=' + enc(SHARE_URL),
+            'share-x': 'https://twitter.com/intent/tweet?text=' + enc(SHARE_MSG) + '&url=' + enc(SHARE_URL)
+        };
+        Object.keys(L).forEach(function (id) {
+            var el = $(id); if (!el) return;
+            if (IN_APP) { el.hidden = true; el.style.display = 'none'; return; }
+            el.href = L[id];
+        });
+        var cp = $('share-copy');
+        if (cp) cp.addEventListener('click', function () {
+            var done = function () { shSay('اتنسخ الرابط. الصقه في أي مكان.'); buzz(10); };
+            var fallback = function () {
+                try {
+                    var ta = document.createElement('textarea');
+                    ta.value = SHARE_URL; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select();
+                    var ok = document.execCommand('copy'); document.body.removeChild(ta);
+                    if (ok) done(); else shSay('الرابط: ' + SHARE_URL);
+                } catch (e) { shSay('الرابط: ' + SHARE_URL); }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SHARE_URL).then(done, fallback);
+            else fallback();
+        });
+        var sm = $('share-main');
+        if (sm && navigator.share && !IN_APP) {
+            sm.hidden = false;
+            sm.addEventListener('click', function () {
+                navigator.share({ title: 'مواقيت الصلاة في مصر', text: SHARE_MSG, url: SHARE_URL }).catch(function () { /* cancelled */ });
+            });
+        }
+    } catch (e) { setTimeout(function () { throw e; }, 0); }
 
     /* ---------- التبويبات (كل تبويب صفحة لوحده) ---------- */
     var VIEW_IDS = ['home', 'adhkar', 'quran', 'cal', 'ach', 'more'];
