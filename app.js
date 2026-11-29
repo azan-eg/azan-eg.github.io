@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 102;
+window.__APPV = 103;
 (function () {
     'use strict';
 
@@ -362,7 +362,7 @@ window.__APPV = 102;
     var needCity = !!(window.AndroidApp && window.AndroidApp.setTimes && read('city.v1', null) === null && !window.__CITY);
     var city = CITIES.filter(function (c) { return c.name === state.cityName; })[0] || CITIES.filter(function (c) { return c.name === 'الجيزة'; })[0] || CITIES[0];
     /* الدولة: مصر هي الأساس. السعودية بتتفتح بس لو المستخدم اختارها (مش في تطبيق الأندرويد دلوقتي). */
-    var SA_V = 1, SA_OFF = 180, COUNTRY = 'EG';
+    var SA_V = 2, SA_OFF = 180, COUNTRY = 'EG';
     var OFFC = {
         SA: { dir: 'sa', off: 180, key: 'city.sa.v1', title: 'مواقيت الصلاة في السعودية', note: 'المواقيت حسب تقويم أم القرى (الجهة الرسمية في السعودية)' },
         JO: { dir: 'jo', off: 180, key: 'city.jo.v1', title: 'مواقيت الصلاة في الأردن', note: 'المواقيت حسب وزارة الأوقاف الأردنية (التقويم السنوي الرسمي 2026)' },
