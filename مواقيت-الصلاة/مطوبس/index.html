@@ -48,7 +48,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=64" />
+<link rel="stylesheet" href="app.css?v=65" />
 </head>
 <body>
 <main class="page">
@@ -399,6 +399,10 @@
       <blockquote class="share-hadith">قال النبي ﷺ: «من دلّ على خير فله مثل أجر فاعله»<cite class="share-src">صحيح مسلم (١٨٩٣) — صحيح</cite></blockquote>
       <p class="share-text">رابط صغير ممكن يوصل لناس كتير. ابعته لحد يفيده، وربنا يتقبّل منك.</p>
       <button type="button" class="btn primary share-main" id="share-main" hidden>شارك الموقع</button>
+      <div class="share-count" id="share-count" hidden>
+        <span class="share-n" id="share-n">٠</span>
+        <span class="share-ct"><b>ساهمت في نشر الخير</b><span id="share-nt"></span></span>
+      </div>
       <div class="share-grid" id="share-grid">
         <button type="button" class="share-btn" id="share-copy">نسخ الرابط</button>
         <a class="share-btn" id="share-wa" target="_blank" rel="noopener noreferrer">واتساب</a>
@@ -407,6 +411,7 @@
         <a class="share-btn" id="share-x" target="_blank" rel="noopener noreferrer">X</a>
       </div>
       <p class="panel-note share-status" id="share-status" aria-live="polite"></p>
+      <p class="panel-note" id="share-cnote" hidden>العدّاد بيحسب كام مرة ضغطت على المشاركة من الجهاز ده بس. مش بيعرف لو الرسالة اتبعتت فعلًا ولا لمين.</p>
     </div>
   </section>
 
@@ -534,6 +539,8 @@
 
 
 
+
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -596,12 +603,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=95"></script>
+<script defer src="app.js?v=96"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 95) return;
-    try { if (sessionStorage.getItem('heal95')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    if (window.__APPV >= 96) return;
+    try { if (sessionStorage.getItem('heal96')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

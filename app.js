@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 95;
+window.__APPV = 96;
 (function () {
     'use strict';
 
@@ -3181,6 +3181,32 @@ function setSrc(n, done) { audio.src = url(n); done(); }
     try {
         var SHARE_URL = 'https://azan-eg.github.io/';
         var SHARE_MSG = 'مواقيت الصلاة في مصر والأذكار والورد في مكان واحد';
+        var shCount = read('share.v1', {}) || {}, shLast = 0;
+        if (typeof shCount.n !== 'number' || shCount.n < 0) shCount = { n: 0 };
+        function shTimes(n) {
+            if (n === 0) return '';
+            if (n === 1) return 'شاركت الموقع مرة واحدة.';
+            if (n === 2) return 'شاركت الموقع مرتين.';
+            return 'شاركت الموقع ' + arNum(n) + (n <= 10 ? ' مرات.' : ' مرة.');
+        }
+        function renderShareCount() {
+            if ($('share-count')) $('share-count').hidden = shCount.n < 1;
+            if ($('share-cnote')) $('share-cnote').hidden = shCount.n < 1;
+            if ($('share-n')) $('share-n').textContent = arNum(shCount.n);
+            if ($('share-nt')) $('share-nt').textContent = shTimes(shCount.n);
+        }
+        function countShare() {
+            var t = Date.now();
+            if (t - shLast < 4000) return;
+            shLast = t;
+            shCount.n += 1;
+            store('share.v1', shCount);
+            renderShareCount();
+            replayClass($('share-count'), 'tap', 600);
+            cheerToast('جزاك الله خير', false);
+            buzz(25);
+        }
+        renderShareCount();
         var shSt = $('share-status');
         function shSay(t) { if (shSt) shSt.textContent = t; }
         var enc = encodeURIComponent;
@@ -3194,9 +3220,12 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             var el = $(id); if (!el) return;
             if (IN_APP) { el.hidden = true; el.style.display = 'none'; return; }
             el.href = L[id];
+            el.addEventListener('click', countShare);
         });
         var cp = $('share-copy');
+        var cpAuto = false;
         if (cp) cp.addEventListener('click', function () {
+            if (!cpAuto) countShare();
             var done = function () { shSay('اتنسخ الرابط. الصقه في أي مكان.'); buzz(25); };
             var fallback = function () {
                 try {
@@ -3212,20 +3241,21 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         });
         var msb = $('share-ms');
         if (msb && !IN_APP) msb.addEventListener('click', function () {
+            countShare();
             var left = false, onv = function () { if (document.hidden) left = true; };
             document.addEventListener('visibilitychange', onv);
             shSay('');
             try { window.location.href = 'fb-messenger://share/?link=' + enc(SHARE_URL); } catch (e) { /* fallback below */ }
             setTimeout(function () {
                 document.removeEventListener('visibilitychange', onv);
-                if (!left && cp) { cp.click(); setTimeout(function () { shSay('ماسنجر ما فتحش على الجهاز ده. ' + (shSt ? shSt.textContent : '')); }, 400); }
+                if (!left && cp) { cpAuto = true; cp.click(); cpAuto = false; setTimeout(function () { shSay('ماسنجر ما فتحش على الجهاز ده. ' + (shSt ? shSt.textContent : '')); }, 400); }
             }, 1500);
         });
         var sm = $('share-main');
         if (sm && navigator.share && !IN_APP) {
             sm.hidden = false;
             sm.addEventListener('click', function () {
-                navigator.share({ title: 'مواقيت الصلاة في مصر', text: SHARE_MSG, url: SHARE_URL }).catch(function () { /* cancelled */ });
+                navigator.share({ title: 'مواقيت الصلاة في مصر', text: SHARE_MSG, url: SHARE_URL }).then(countShare, function () { /* cancelled */ });
             });
         }
     } catch (e) { setTimeout(function () { throw e; }, 0); }
