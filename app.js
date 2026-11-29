@@ -1411,6 +1411,7 @@
                 var now = adhkarDone[key] || 0;
                 if (now < d.count) {
                     adhkarDone[key] = now + 1;
+                    buzz(now + 1 >= d.count ? [12, 40, 12] : 10);
                     saveAdhkar();
                     renderAdhkar();
                 }
@@ -2894,6 +2895,145 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         });
     } catch (e) { /* no calendar */ }
 
+    /* ---------- المزيد: قايمة + ابنِ جنتك ---------- */
+    var JANNAH = [
+        { id: 'nakhla', text: 'سبحان الله العظيم وبحمده', goal: 33, own: true,
+          fadl: [{ t: 'من قالها غُرست له نخلة في الجنة.', s: 'سنن الترمذي (٣٤٦٤) — صححه الألباني' }] },
+        { id: 'ghiras', text: 'سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر', goal: 33, own: true,
+          fadl: [
+            { t: 'قال النبي ﷺ: لقيت إبراهيم ليلة أُسري بي فقال: أقرئ أمتك مني السلام، وأخبرهم أن الجنة طيبة التربة، عذبة الماء، وأنها قيعان، وأن غراسها: هذه الكلمات.', s: 'سنن الترمذي (٣٤٦٢) — حسن' },
+            { t: 'هي أحب الكلام إلى الله.', s: 'صحيح مسلم (٢١٣٧) — صحيح' },
+            { t: 'قولها أحب إلى النبي ﷺ مما طلعت عليه الشمس.', s: 'صحيح مسلم (٢٦٩٥) — صحيح' }] },
+        { id: 'lahawla', text: 'لا حول ولا قوة إلا بالله', goal: 33, own: true,
+          fadl: [{ t: 'قال النبي ﷺ: ألا أدلك على كلمة من كنوز الجنة؟ هي: لا حول ولا قوة إلا بالله.', s: 'متفق عليه: البخاري (٦٣٨٤)، مسلم (٢٧٠٤)' }] },
+        { id: 'sub100', text: 'سبحان الله وبحمده', goal: 100,
+          fadl: [{ t: 'من قالها في يوم مئة مرة حُطّت خطاياه وإن كانت مثل زبد البحر.', s: 'متفق عليه: البخاري (٦٤٠٥)، مسلم (٢٦٩١)' }] },
+        { id: 'kalimatan', text: 'سبحان الله وبحمده، سبحان الله العظيم', goal: 33, own: true,
+          fadl: [{ t: 'كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن.', s: 'متفق عليه: البخاري (٦٤٠٦)، مسلم (٢٦٩٤)' }] },
+        { id: 'tahlil', text: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير', goal: 100,
+          fadl: [{ t: 'من قالها في يوم مئة مرة كانت له عدل عشر رقاب، وكُتبت له مئة حسنة، ومُحيت عنه مئة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي، ولم يأتِ أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك.', s: 'متفق عليه: البخاري (٣٢٩٣)، مسلم (٢٦٩١)' }] },
+        { id: 'juwayriya', text: 'سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته', goal: 3, own: true,
+          fadl: [{ t: 'قال النبي ﷺ لجويرية: لقد قلتُ بعدك أربع كلمات، لو وُزنت بما قلتِ منذ اليوم لوزنتهن.', s: 'صحيح مسلم (٢٧٢٦)' }] },
+        { id: 'hamd', text: 'الحمد لله', goal: 33, own: true,
+          fadl: [{ t: 'الحمد لله تملأ الميزان.', s: 'صحيح مسلم (٢٢٣)' }] },
+        { id: 'salat', text: 'اللهم صلِّ وسلِّم على نبينا محمد', goal: 10, own: true,
+          fadl: [{ t: 'من صلى عليّ واحدة صلى الله عليه بها عشرًا.', s: 'صحيح مسلم (٤٠٨)' }] },
+        { id: 'dubur', text: 'سبحان الله ×٣٣، الحمد لله ×٣٣، الله أكبر ×٣٤', goal: 100,
+          steps: [[0, 'سبحان الله'], [33, 'الحمد لله'], [66, 'الله أكبر']],
+          fadl: [{ t: 'معقّبات لا يخيب قائلهنّ أو فاعلهنّ دبر كل صلاة مكتوبة: ثلاث وثلاثون تسبيحة، وثلاث وثلاثون تحميدة، وأربع وثلاثون تكبيرة.', s: 'صحيح مسلم (٥٩٦)' }] },
+        { id: 'istighfar', text: 'اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي، فاغفر لي فإنه لا يغفر الذنوب إلا أنت', goal: 1,
+          fadl: [{ t: 'سيد الاستغفار. من قالها من النهار موقنًا بها فمات من يومه قبل أن يمسي فهو من أهل الجنة، ومن قالها من الليل وهو موقن بها فمات قبل أن يصبح فهو من أهل الجنة.', s: 'صحيح البخاري (٦٣٠٦)' }] },
+        { id: 'radeetu', text: 'رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمد ﷺ نبيًّا', goal: 3, own: true,
+          fadl: [{ t: 'من رضي بالله ربًّا، وبالإسلام دينًا، وبمحمد ﷺ نبيًّا، وجبت له الجنة.', s: 'صحيح مسلم (١٨٨٤)، وسنن أبي داود (١٥٢٩) — صححه الألباني' }] }
+    ];
+    var more = { cur: '' };
+    function showMore(name) {
+        more.cur = name || '';
+        document.documentElement.setAttribute('data-more', more.cur);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-view="more"]'), function (el) {
+            if (el === document.documentElement) return;
+            var m = el.getAttribute('data-msec');
+            var off = m ? (m !== more.cur) : (el.id === 'more-back' ? !more.cur : !!more.cur);
+            el.classList.toggle('more-off', off);
+        });
+        window.scrollTo(0, 0);
+    }
+    (function () {
+        var menu = $('more-menu');
+        if (menu) menu.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('[data-open]') : null;
+            if (b) showMore(b.getAttribute('data-open'));
+        });
+        var back = $('more-back');
+        if (back) back.addEventListener('click', function () { showMore(''); });
+    })();
+
+    var jan = read('jannah.v1', {});
+    if (!jan || typeof jan !== 'object' || !jan.d) jan = { d: '', c: {} };
+    function janDay() {
+        var k = stampOf(new Date());
+        if (jan.d !== k) { jan.d = k; jan.c = {}; store('jannah.v1', jan); }
+    }
+    function janDoneCount() {
+        var n = 0;
+        JANNAH.forEach(function (e) { if ((jan.c[e.id] || 0) >= e.goal) n++; });
+        return n;
+    }
+    function renderJannahSummary() {
+        var n = janDoneCount(), t = JANNAH.length;
+        $('jannah-sum-n').textContent = arNum(n) + ' من ' + arNum(t);
+        $('jannah-bar').style.width = Math.round(n * 100 / t) + '%';
+        $('jannah-sum-t').textContent = n === 0 ? 'ابدأ بأي ذكر، وكل ذكر ليه عدّاد يقفل لما توصل للعدد.'
+            : (n === t ? 'كمّلت كل الأذكار النهارده، ربنا يتقبل منك.' : 'ذكر اتقفل النهارده. العدّادات بتبدأ من أول كل يوم.');
+    }
+    function renderJannahItem(e) {
+        var c = jan.c[e.id] || 0, done = c >= e.goal;
+        var card = $('jn-' + e.id);
+        card.classList.toggle('done', done);
+        $('jn-c-' + e.id).textContent = arNum(c) + ' / ' + arNum(e.goal);
+        $('jn-bar-' + e.id).style.width = Math.min(100, Math.round(c * 100 / e.goal)) + '%';
+        var btn = $('jn-b-' + e.id);
+        var label = 'سجّل';
+        if (e.steps && !done) {
+            for (var i = 0; i < e.steps.length; i++) if (c >= e.steps[i][0]) label = e.steps[i][1];
+        }
+        btn.textContent = done ? 'تمّت ✓' : label;
+        btn.disabled = done;
+        $('jn-r-' + e.id).hidden = c === 0;
+    }
+    function buildJannah() {
+        var host = $('jannah-list');
+        if (!host || host.getAttribute('data-built')) return;
+        host.setAttribute('data-built', '1');
+        janDay();
+        JANNAH.forEach(function (e) {
+            var card = document.createElement('div');
+            card.className = 'jn-card';
+            card.id = 'jn-' + e.id;
+            var txt = document.createElement('p');
+            txt.className = 'jn-text';
+            txt.textContent = e.text;
+            card.appendChild(txt);
+            e.fadl.forEach(function (f) {
+                var p = document.createElement('p'); p.className = 'jn-fadl'; p.textContent = f.t;
+                var s = document.createElement('p'); s.className = 'jn-src'; s.textContent = f.s;
+                card.appendChild(p); card.appendChild(s);
+            });
+            var row = document.createElement('div'); row.className = 'jn-row';
+            var cnt = document.createElement('span'); cnt.className = 'jn-count'; cnt.id = 'jn-c-' + e.id;
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary jn-btn'; b.id = 'jn-b-' + e.id;
+            var r = document.createElement('button'); r.type = 'button'; r.className = 'jn-reset'; r.id = 'jn-r-' + e.id; r.textContent = 'ابدأ من الأول'; r.hidden = true;
+            row.appendChild(cnt); row.appendChild(b); row.appendChild(r);
+            card.appendChild(row);
+            var bar = document.createElement('div'); bar.className = 'jn-track';
+            var fill = document.createElement('span'); fill.id = 'jn-bar-' + e.id; bar.appendChild(fill);
+            card.appendChild(bar);
+            var note = document.createElement('p'); note.className = 'jn-goal';
+            note.textContent = e.own ? 'الحديث ما حدّدش عدد. الهدف ' + arNum(e.goal) + ' من عندنا للتنظيم بس.' : 'العدد الوارد في الحديث: ' + arNum(e.goal) + '.';
+            card.appendChild(note);
+            host.appendChild(card);
+            b.addEventListener('click', function () {
+                janDay();
+                var cur = jan.c[e.id] || 0;
+                if (cur >= e.goal) return;
+                jan.c[e.id] = cur + 1;
+                store('jannah.v1', jan);
+                try { logTasbeeh(); } catch (er) { /* stats */ }
+                var fin = jan.c[e.id] >= e.goal;
+                clickTick(fin); buzz(fin ? [12, 40, 12] : 10);
+                renderJannahItem(e); renderJannahSummary();
+                replayClass(card, fin ? 'milestone' : 'tap', 900);
+            });
+            r.addEventListener('click', function () {
+                janDay(); jan.c[e.id] = 0; store('jannah.v1', jan);
+                renderJannahItem(e); renderJannahSummary();
+            });
+            renderJannahItem(e);
+        });
+        renderJannahSummary();
+    }
+    try { buildJannah(); } catch (e) { /* jannah failed */ }
+
     /* ---------- التبويبات (كل تبويب صفحة لوحده) ---------- */
     var VIEW_IDS = ['home', 'adhkar', 'quran', 'cal', 'ach', 'more'];
     var curView = 'home';
@@ -2903,6 +3043,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         if (VIEW_IDS.indexOf(v) < 0) v = 'home';
         curView = v;
         document.documentElement.setAttribute('data-view', v);
+        if (v === 'more' && !noScroll) showMore('');
         Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (el) {
             if (el === document.documentElement) return;
             el.classList.toggle('view-off', el.getAttribute('data-view') !== v);
@@ -2921,6 +3062,8 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         if (!el) return;
         var host = el.closest ? el.closest('[data-view]') : null;
         if (host && host.getAttribute('data-view') !== curView) showView(host.getAttribute('data-view'), true);
+        var ms = el.closest ? el.closest('[data-msec]') : null;
+        if (ms) showMore(ms.getAttribute('data-msec'));
         el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     }
 
@@ -2935,6 +3078,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         }
         var h0 = String(location.hash || '').replace('#', '');
         showView(VIEW_IDS.indexOf(h0) > -1 ? h0 : 'home', true);
+        showMore('');
     } catch (e) { /* tabs failed */ }
 
     try { var qs = $('qshort'); if (qs) qs.addEventListener('click', function () { goTo('qibla'); }); } catch (e) { /* qibla shortcut */ }

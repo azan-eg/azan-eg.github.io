@@ -47,7 +47,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=58" />
+<link rel="stylesheet" href="app.css?v=59" />
 </head>
 <body>
 <main class="page">
@@ -355,7 +355,31 @@
     </div>
   </section>
 
-  <section class="block" data-view="more" id="qibla">
+  <button type="button" class="more-back" id="more-back" data-view="more" hidden>&#8249; المزيد</button>
+
+  <section class="block" data-view="more" id="more-menu">
+    <h2 class="section-title">المزيد</h2>
+    <div class="more-list">
+      <button type="button" class="more-row" data-open="jannah"><span class="more-t">ابنِ جنتك<span class="more-new">جديد</span></span><span class="more-s">أذكار بفضلها ومصدرها، وعدّاد لكل ذكر</span></button>
+      <button type="button" class="more-row" data-open="qibla"><span class="more-t">اتجاه القبلة</span><span class="more-s">بوصلة بتوريك اتجاه الكعبة</span></button>
+      <button type="button" class="more-row" data-open="alerts"><span class="more-t">تنبيه وقت الصلاة</span><span class="more-s">الأذان والتنبيهات</span></button>
+      <button type="button" class="more-row" data-open="zoom"><span class="more-t">حجم العرض</span><span class="more-s">كبّر أو صغّر الكتابة</span></button>
+      <button type="button" class="more-row" data-open="install"><span class="more-t">ثبّت التطبيق</span><span class="more-s">على الشاشة الرئيسية أو تطبيق الأندرويد</span></button>
+    </div>
+  </section>
+
+  <section class="block" data-view="more" data-msec="jannah" id="jannah">
+    <h2 class="section-title">ابنِ جنتك</h2>
+    <div class="panel jn-sum">
+      <p class="jn-sum-top"><span>أذكار اتقفلت النهارده</span><strong id="jannah-sum-n"></strong></p>
+      <div class="jn-track"><span id="jannah-bar"></span></div>
+      <p class="panel-note" id="jannah-sum-t"></p>
+    </div>
+    <div class="jn-list" id="jannah-list"></div>
+    <p class="panel-note jn-foot">كل فضل هنا جاي من حديث صحيح أو حسن، ومكتوب جنبه الكتاب ورقم الحديث ودرجته. الأذكار دي بتتحسب كمان في «إنجازاتك».</p>
+  </section>
+
+  <section class="block" data-view="more" data-msec="qibla" id="qibla">
     <h2 class="section-title">اتجاه القبلة</h2>
     <div class="panel qibla-panel">
       <div class="compass" id="compass">
@@ -384,7 +408,7 @@
     </div>
   </section>
 
-  <section class="block" data-view="more" id="alerts">
+  <section class="block" data-view="more" data-msec="alerts" id="alerts">
     <h2 class="section-title">تنبيه وقت الصلاة</h2>
     <div class="panel">
       <div class="panel-head">
@@ -407,7 +431,7 @@
     </div>
   </section>
 
-  <section class="block" data-view="more" id="zoom">
+  <section class="block" data-view="more" data-msec="zoom" id="zoom">
     <h2 class="section-title">حجم العرض</h2>
     <div class="panel">
       <div class="zoom-row">
@@ -419,7 +443,7 @@
     </div>
   </section>
 
-  <section class="install" data-view="more" id="install">
+  <section class="install" data-view="more" data-msec="install" id="install">
     <p class="panel-text install-done" id="install-installed" hidden>الصفحة دي متثبتة على الشاشة الرئيسية. افتحها من الأيقونة في أي وقت.</p>
     <div id="install-main">
       <button type="button" class="install-btn" id="install-btn" aria-expanded="false" aria-controls="install-more">
@@ -436,7 +460,7 @@
     </div>
   </section>
 
-  <div class="getapp" data-view="more">
+  <div class="getapp" data-view="more" data-msec="install">
     <a class="getapp-btn" id="getapp-link" href="https://github.com/azan-eg/azan-eg.github.io/releases/latest/download/azan.apk" rel="noopener">
       <svg class="getapp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M7.2 9.6 5.7 6.9M16.8 9.6l1.5-2.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -458,6 +482,8 @@
   </section>
 
   <footer class="closing" data-view="more">المواقيت من Aladhan API. الشروق معروض للعلم بس، ومش محسوب ضمن الصلوات.<br><span class="credits">نص المصحف: <a href="https://tanzil.net" rel="noopener">Tanzil Project</a> (CC BY 3.0)</span></footer>
+
+
 
 
 
@@ -526,7 +552,7 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=83"></script>
+<script defer src="app.js?v=85"></script>
 <script>(function(){try{if(localStorage.getItem('no-track'))return;var d=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());if(localStorage.getItem('uv.day')===d)return;var id=localStorage.getItem('uv.id');if(!id){var a=new Uint8Array(16);crypto.getRandomValues(a);id=Array.from(a).map(function(x){return x.toString(16).padStart(2,'0')}).join('');localStorage.setItem('uv.id',id)}fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/visit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,app:!!window.AndroidApp}),keepalive:true}).then(function(r){if(r.ok)localStorage.setItem('uv.day',d)}).catch(function(){})}catch(e){}})();</script>
 <!-- Cloudflare Web Analytics --><script>(function(){try{if(/[?&]notrack=1/.test(location.search))localStorage.setItem('no-track','1');if(/[?&]notrack=0/.test(location.search))localStorage.removeItem('no-track');if(localStorage.getItem('no-track')==='1')return;}catch(e){}var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "195eeda8e90249619caa609f4f99bacb"}');document.head.appendChild(s);})();</script><!-- End Cloudflare Web Analytics -->
 </body>
