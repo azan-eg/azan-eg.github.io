@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 90;
+window.__APPV = 91;
 (function () {
     'use strict';
 
@@ -2702,6 +2702,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         return list.every(function (d) { return (adhkarDone[tab + '-' + d.id] || 0) >= d.count; });
     }
 
+    var dayPopId = '', dayLastDone = -1, dayCelebrated = '';
     function renderMyDay() {
         var ul = $('day-list');
         if (!ul) return;
@@ -2730,7 +2731,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             var li = document.createElement('li');
             var b = document.createElement('button');
             b.type = 'button';
-            b.className = 'day-item' + (ok ? ' on' : '');
+            b.className = 'day-item' + (ok ? ' on' : '') + (ok && it.id && it.id === dayPopId ? ' pop' : '');
             b.innerHTML = '<span class="plog-tick" aria-hidden="true">' + (ok ? '✓' : '') + '</span><span class="day-name"></span><span class="day-det"></span>';
             b.children[1].textContent = it.t;
             b.children[2].textContent = ok && it.d ? it.d : (it.d || '');
@@ -2738,7 +2739,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                 b.setAttribute('aria-pressed', ok ? 'true' : 'false');
                 b.addEventListener('click', function () {
                     var cur = dayPlan[today] || [], i = cur.indexOf(it.id);
-                    if (i > -1) cur.splice(i, 1); else cur.push(it.id);
+                    if (i > -1) cur.splice(i, 1); else { cur.push(it.id); dayPopId = it.id; buzz(10); }
                     dayPlan[today] = cur;
                     var keys = Object.keys(dayPlan).sort();
                     store('dayplan.v1', dayPlan);
@@ -2754,6 +2755,29 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         items.forEach(function (it) { if (it.id ? manual.indexOf(it.id) > -1 : it.ok) okNames.push(it.t); });
         try { saveDayLog(today, done, items.length, okNames); renderDayHist(); } catch (e) { /* later */ }
         $('day-sum').textContent = done === items.length ? 'ما شاء الله، كمّلت يومك كله، تقبّل الله' : ('كمّلت ' + done + ' من ' + items.length + ' النهارده');
+        try {
+            var msg = $('day-msg');
+            if (msg) {
+                var r = done / items.length;
+                msg.textContent = done === items.length ? 'حافظ على نفس الهمّة بكرة.'
+                    : r === 0 ? 'ابدأ بأي بند. أحب الأعمال إلى الله أدومها وإن قلّ (متفق عليه).'
+                    : r < 0.5 ? 'بداية حلوة. كمّل خطوة خطوة.'
+                    : 'فاضل القليل، ربنا يعينك.';
+            }
+            if (done === items.length && dayLastDone > -1 && dayLastDone < items.length && dayCelebrated !== today) {
+                dayCelebrated = today;
+                buzz([12, 40, 12]);
+                var pn = $('myday') && $('myday').querySelector('.panel');
+                replayClass(pn, 'day-glow', 1400);
+            }
+            dayLastDone = done;
+            dayPopId = '';
+            var st = 0, dd = new Date(now.getTime());
+            if (!(dayLog[today] && dayLog[today].d > 0)) dd.setDate(dd.getDate() - 1);
+            while (dayLog[stampOf(dd)] && dayLog[stampOf(dd)].d > 0 && st < 400) { st++; dd.setDate(dd.getDate() - 1); }
+            var se = $('day-streak');
+            if (se) { se.hidden = st < 2; se.textContent = st < 2 ? '' : arNum(st) + ' أيام ورا بعض وإنت معلّم على يومك. استمر بالقليل الدايم.'; }
+        } catch (e) { /* encouragement is optional */ }
         $('day-fill').style.width = Math.round(done / items.length * 100) + '%';
     }
 

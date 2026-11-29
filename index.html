@@ -47,7 +47,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=60" />
+<link rel="stylesheet" href="app.css?v=61" />
 </head>
 <body>
 <main class="page">
@@ -156,6 +156,8 @@
     <h2 class="section-title">يومك مع الله</h2>
     <div class="panel">
       <p class="day-sum" id="day-sum"></p>
+      <p class="day-msg" id="day-msg"></p>
+      <p class="day-streak" id="day-streak" hidden></p>
       <div class="wird-bar" aria-hidden="true"><span id="day-fill"></span></div>
       <ul class="day-list" id="day-list"></ul>
       <p class="panel-note">الصلاة والأذكار والورد والتسبيح بتتعلّم لوحدها لما تعملها. الباقي دوس عليه تعلّمه بنفسك. بتبدأ من الصفر كل يوم، ومحفوظة على جهازك.</p>
@@ -507,6 +509,7 @@
 
 
 
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -568,12 +571,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=90"></script>
+<script defer src="app.js?v=91"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 90) return;
-    try { if (sessionStorage.getItem('heal90')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    if (window.__APPV >= 91) return;
+    try { if (sessionStorage.getItem('heal91')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];
