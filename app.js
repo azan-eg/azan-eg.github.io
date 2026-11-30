@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 128;
+window.__APPV = 129;
 (function () {
     'use strict';
 
@@ -1935,6 +1935,16 @@ window.__APPV = 128;
     (function () {
         var API = 'https://adhan-push.ahmedmohamedgamal1o1.workers.dev';
         var KEY = 'BCy2Ih3zphqXnRekW5yuXvs5rcH43cQpOi_hqfGuG_9f727JZ3TNPBsSnnlwiCgMcpRAGBJDygvxGhQw8u6jb_Q';
+        /* السعودية والأردن والإمارات والجزائر وسوريا: سيرفر منفصل بمفتاحه الخاص. مصر على السيرفر القديم زي ما هي. */
+        var GAPI = 'https://adhan-push-global.ahmedmohamedgamal1o1.workers.dev';
+        var GKEY = 'BG_tgaeqhmAqWEWm-bPLDOGZD7i4l7zyiDC6Jnn26lyZObYrlzsMhJU0qCDM48y2fbRgq0Et85t8GwfFBExOEvc';
+        function grpOf(cc) { return cc && cc !== 'EG' && OFFC[cc] ? 'G' : 'EG'; }
+        function apiOf(g) { return g === 'G' ? GAPI : API; }
+        function keyOf(g) { return g === 'G' ? GKEY : KEY; }
+        function curGrp() { return grpOf(COUNTRY); }
+        function subGrp() { return read('push.grp', 'EG') === 'G' ? 'G' : 'EG'; }
+        function subBody(endpoint) { return curGrp() === 'G' ? { endpoint: endpoint, cc: COUNTRY, g: String(city.g || city.id) } : { endpoint: endpoint, city: city.name }; }
+        function pcity() { return curGrp() === 'G' ? COUNTRY + ':' + (city.g || city.id) : city.name; }
         var row = $('push-row'), tg = $('push-toggle'), txt = $('push-text');
         if (!row || !tg) return;
         if (window.AndroidApp) return; /* التطبيق عنده أذانه الخاص */
@@ -1958,8 +1968,8 @@ window.__APPV = 128;
             var needInstall = ios && !standalone;
             var copyMode = !supported && !ios && inapp;
             var userOff = read('push.v1', null) === false;
-            var show = COUNTRY !== 'EG' || ios ? false : (!checked && supported && !needInstall) || dismissed || userOff || read('push.banner.v2', false) === true ? false : needInstall || copyMode ? true : (supported && !full && (!on || Notification.permission !== 'denied'));
-            var lost = COUNTRY === 'EG' && !ios && supported && checked && !subOk && read('push.had.v1', false) === true && read('push.v1', null) !== false;
+            var show = ios ? false : (!checked && supported && !needInstall) || dismissed || userOff || read('push.banner.v2', false) === true ? false : needInstall || copyMode ? true : (supported && !full && (!on || Notification.permission !== 'denied'));
+            var lost = !ios && supported && checked && !subOk && read('push.had.v1', false) === true && read('push.v1', null) !== false;
             var lostDis = Date.now() - Number(read('push.lostdismiss.v1', 0)) < 3 * 864e5;
             if (lost) show = !lostDis;
             qb.hidden = !show;
@@ -1977,7 +1987,7 @@ window.__APPV = 128;
             return m ? [Number(m[1]), Number(m[2])] : null;
         }
         function iosGuide() {
-            if (!igBox || !ios || COUNTRY !== 'EG') return;
+            if (!igBox || !ios) return;
             if (read('ios.done.v1', false) === true) { igBox.hidden = true; return; }
             if (standalone && subOk && supported && Notification.permission === 'granted') { store('ios.done.v1', true); igBox.hidden = true; return; }
             var snz = Number(read('ios.snooze.v1', 0));
@@ -2008,8 +2018,8 @@ window.__APPV = 128;
             for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i);
             return o;
         }
-        function post(path, body) {
-            return fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+        function post(path, body, g) {
+            return fetch(apiOf(g || curGrp()) + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
         }
         function idb(fn) {
             return new Promise(function (res) {
@@ -2022,8 +2032,9 @@ window.__APPV = 128;
             });
         }
         window.__pushSaveTimes = function (days) {
-            if (!supported || COUNTRY !== 'EG') return;
+            if (!supported) return;
             var data = { city: city.name, lat: city.lat, lng: city.lng, days: {} };
+            if (curGrp() === 'G') data.cc = COUNTRY;
             days.forEach(function (d) {
                 var t = d[1] && d[1].timings; if (!t) return;
                 var o = {}; ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(function (p) { o[p] = String(t[p]).slice(0, 5); });
@@ -2034,7 +2045,7 @@ window.__APPV = 128;
                 tx.objectStore('kv').put(data, 'times');
                 tx.oncomplete = function () { db.close(); res(true); };
             });
-            if (on && read('push.city', '') !== city.name && Notification.permission === 'granted') ensure();
+            if (on && read('push.city', '') !== pcity() && Notification.permission === 'granted') ensure();
         };
 
         var subP = null;
@@ -2046,17 +2057,25 @@ window.__APPV = 128;
         function subscribeOnce(silent) {
             return navigator.serviceWorker.ready.then(function (reg) {
                 return reg.pushManager.getSubscription().then(function (s) {
-                    return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(KEY) });
+                        var g = curGrp();
+                    if (s && subGrp() !== g) {
+                        /* اتغيرت الدولة لمجموعة تانية: نلغي الاشتراك من السيرفر القديم ونشترك من جديد بمفتاح السيرفر الجديد */
+                        post('/unsub', { endpoint: s.endpoint }, subGrp()).catch(function () { });
+                        return s.unsubscribe().catch(function () { }).then(function () {
+                            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(keyOf(g)) });
+                        });
+                    }
+                    return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(keyOf(g)) });
                 });
             }).then(function (s) {
-                return post('/sub', { endpoint: s.endpoint, city: city.name }).then(function (r) {
+                return post('/sub', subBody(s.endpoint)).then(function (r) {
                     if (r && r.full) {
                         full = true; subOk = false;
                         s.unsubscribe().catch(function () { });
                         say('الاشتراكات مكتملة دلوقتي. هيفضل تنبيه الأذان والصفحة مفتوحة شغال زي الأول.');
                         return;
                     }
-                    store('push.city', city.name); store('push.sync', Date.now()); store('push.done.v1', true); store('push.had.v1', true);
+                    store('push.city', pcity()); store('push.grp', curGrp()); store('push.sync', Date.now()); store('push.done.v1', true); store('push.had.v1', true);
                     subOk = true; full = false;
                     if (tapped) store('push.banner.v2', true);
                     if (silent) quick(); else say('تمام، هيوصلك إشعار الأذان في وقته حتى لو الموقع مقفول.');
@@ -2064,7 +2083,7 @@ window.__APPV = 128;
             });
         }
         function ensure(gesture) {
-            if (!on || busy || COUNTRY !== 'EG') return;
+            if (!on || busy) return;
             if (!supported) {
                 if (ios && !standalone) say('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (من صفحة التثبيت) وبعدها افتحه من الأيقونة علشان إشعار الأذان يشتغل.');
                 else say('المتصفح ده مش بيدعم إشعارات الأذان مع قفل الموقع.');
@@ -2086,7 +2105,7 @@ window.__APPV = 128;
                     return reg.pushManager.getSubscription();
                 }).then(function (s) {
                     if (!s) return;
-                    post('/unsub', { endpoint: s.endpoint }).catch(function () { });
+                    post('/unsub', { endpoint: s.endpoint }, subGrp()).catch(function () { });
                     return s.unsubscribe();
                 }).catch(function () { });
             }
@@ -2094,22 +2113,21 @@ window.__APPV = 128;
             subOk = false;
             say('اتقفل. مش هيوصلك إشعار والموقع مقفول.');
         }
-        var SA_MSG = 'إشعار الأذان والموقع مقفول متاح لمصر بس دلوقتي. تنبيه الأذان والموقع مفتوح شغال في السعودية.';
         window.__pushCountry = function () {
-            if (COUNTRY === 'EG') { if (!txt.hidden && txt.textContent === SA_MSG) say(''); return; }
-            if (supported) {
-                navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
-                    if (!s) return;
-                    post('/unsub', { endpoint: s.endpoint }).catch(function () { });
-                    return s.unsubscribe();
-                }).catch(function () { });
-            }
-            store('push.city', ''); store('push.done.v1', false);
-            subOk = false; paint();
-            say(SA_MSG);
+            /* لو الدولة الجديدة على سيرفر تاني: نلغي الاشتراك القديم ونشترك من جديد (لو الإشعار شغال) */
+            if (!supported || subGrp() === curGrp()) return;
+            if (!(subOk || read('push.done.v1', false) === true)) { store('push.grp', curGrp()); return; }
+            navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
+                var old = subGrp();
+                if (!s) { store('push.grp', curGrp()); return; }
+                post('/unsub', { endpoint: s.endpoint }, old).catch(function () { });
+                return s.unsubscribe().catch(function () { }).then(function () {
+                    store('push.city', ''); store('push.done.v1', false); subOk = false; store('push.grp', curGrp()); paint();
+                    if (on && Notification.permission === 'granted') ensure();
+                });
+            }).catch(function () { });
         };
         tg.addEventListener('click', function () {
-            if (COUNTRY !== 'EG') { say(SA_MSG); return; }
             if (subOk) { on = false; store('push.v1', false); paint(); off(); return; }
             on = true; store('push.v1', true); paint();
             ensure(true);
@@ -2160,9 +2178,10 @@ window.__APPV = 128;
                                 post('/unsub', { endpoint: old }).catch(function () { });
                             }).then(function () { busy = false; }, function () { busy = false; });
                         }
-                        var due = read('push.city', '') !== city.name || now - Number(read('push.sync', 0)) > 864e5;
-                        if (due) return post('/sub', { endpoint: s.endpoint, city: city.name }).then(function (r) {
-                            if (r && !r.full) { store('push.city', city.name); store('push.sync', Date.now()); }
+                        var due = read('push.city', '') !== pcity() || now - Number(read('push.sync', 0)) > 864e5;
+                        if (due && subGrp() !== curGrp()) { subscribe(true).catch(function () { }); return; }
+                        if (due) return post('/sub', subBody(s.endpoint)).then(function (r) {
+                            if (r && !r.full) { store('push.city', pcity()); store('push.sync', Date.now()); }
                         });
                     });
                 }
@@ -2183,7 +2202,6 @@ window.__APPV = 128;
         else if (Notification.permission === 'denied') say('الإشعارات مقفولة للموقع. دوس 🔒 جنب العنوان ← الأذونات ← الإشعارات ← سماح. ولو لسه: إعدادات الموبايل ← التطبيقات ← Chrome ← الإشعارات.');
         if (on && supported && Notification.permission !== 'granted') ensure(); else if (!on) say('');
         if (!supported) { checked = true; quick(); }
-        if (COUNTRY !== 'EG') { subOk = false; paint(); say(SA_MSG); }
     })();
 
 

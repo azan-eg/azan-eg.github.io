@@ -1,11 +1,11 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v157';
+var CACHE = 'prayer-v158';
 var SHELL = [
     './',
     'index.html',
     'app.css?v=90',
     'app-bridge.js?v=1',
-    'app.js?v=128',
+    'app.js?v=129',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',
@@ -119,9 +119,16 @@ function cairoParts() {
         .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
     return { stamp: p.day + '-' + p.month + '-' + p.year, min: Number(p.hour) * 60 + Number(p.minute) };
 }
-function nearest(day) {
+/* الدول التانية (السعودية والأردن والإمارات والجزائر وسوريا): المواقيت المخزنة بتوقيت الجهاز، فبنقارن بساعة الجهاز */
+function localParts(d) {
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return { stamp: p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear(), min: d.getHours() * 60 + d.getMinutes() };
+}
+function partsFor(data) { return data && data.cc && data.cc !== 'EG' ? localParts(new Date()) : cairoParts(); }
+function nearest(day, c) {
     if (!day) return null;
-    var c = cairoParts(), best = null, bd = 1e9;
+    c = c || cairoParts();
+    var best = null, bd = 1e9;
     Object.keys(AR).forEach(function (k) {
         if (!day[k]) return;
         var t = String(day[k]).split(':'), d = Math.abs(Number(t[0]) * 60 + Number(t[1]) - c.min);
@@ -132,9 +139,9 @@ function nearest(day) {
 function prayerNow() {
     return pushIdb().then(function (data) {
         if (!data) return null;
-        var c = cairoParts(), k = nearest(data.days && data.days[c.stamp]);
+        var c = partsFor(data), k = nearest(data.days && data.days[c.stamp], c);
         if (k) return k;
-        if (!data.lat) return null;
+        if (!data.lat || (data.cc && data.cc !== 'EG')) return null;
         var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 2500);
         return fetch('https://api.aladhan.com/v1/timings/' + c.stamp + '?latitude=' + data.lat + '&longitude=' + data.lng + '&method=5', { signal: ctl.signal })
             .then(function (r) { return r.json(); })
@@ -175,11 +182,14 @@ self.addEventListener('push', function (event) {
                 if (list[i].visibilityState === 'visible' && list[i].focused) return null; /* الصفحة مفتوحة قدامك وبتنبّه لوحدها */
             }
             return prayerNow().then(function (k) {
+                return pushIdb().then(function (d0) { return [k, partsFor(d0)]; });
+            }).then(function (kp) {
+                var k = kp[0];
                 return self.registration.showNotification(k ? 'حان الآن موعد ' + (k === 'Fajr' ? 'أذان ' : 'صلاة ') + AR[k] : 'حان الآن موعد الأذان', {
                     body: LINES[k] || LINES.Dhuhr,
                     icon: 'icons/icon-192-v3.png',
                     badge: 'icons/icon-192-v3.png',
-                    tag: 'adhan-' + (k || 'x') + '-' + cairoParts().stamp,
+                    tag: 'adhan-' + (k || 'x') + '-' + kp[1].stamp,
                     lang: 'ar',
                     dir: 'rtl',
                     silent: false,

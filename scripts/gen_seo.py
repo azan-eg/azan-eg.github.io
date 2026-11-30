@@ -96,7 +96,7 @@ for g, cs in groups:
 <meta property="og:title" content="%s" />
 <meta property="og:description" content="%s" />
 <meta property="og:url" content="%s" />
-<meta property="og:image" content="https://azan-eg.github.io/icons/og-share-v4.jpg" />
+<meta property="og:image" content="https://azan-eg.github.io/icons/og-share-v5.jpg" />
 <meta name="theme-color" content="#0b1512" />
 <link rel="icon" href="icons/favicon-32-v3.png" sizes="32x32" type="image/png" />
 <script type="application/ld+json">%s</script>
