@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 132;
+window.__APPV = 133;
 (function () {
     'use strict';
 
@@ -2261,6 +2261,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         function load(n, go) {
             if (n < 1 || n > 114) return;
             cur = n; st.s = n; save();
+            if (go && window.__stStop) window.__stStop();
             now.hidden = false;
             title.textContent = 'سورة ' + NAMES[n - 1];
             if (sub) sub.textContent = sel.options[sel.selectedIndex].text + (mb(n) ? ' · ' + mb(n) : '');
@@ -2290,9 +2291,10 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             var n = Number(b.getAttribute('data-n'));
             if (n === cur && audio.src) { if (audio.paused) audio.play(); else audio.pause(); } else load(n, true);
         });
+        window.__lsStop = function () { try { audio.pause(); paint(); } catch (e) { } };
         play.addEventListener('click', function () {
             if (!audio.src) { load(st.s || 1, true); return; }
-            if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () { }); } else audio.pause();
+            if (audio.paused) { if (window.__stStop) window.__stStop(); var p = audio.play(); if (p && p.catch) p.catch(function () { }); } else audio.pause();
         });
         $('ls-next').addEventListener('click', function () { load(cur + 1, true); });
         $('ls-prev').addEventListener('click', function () { load(cur - 1, true); });
@@ -3772,7 +3774,9 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         return e;
     }
     /* استماع آيات القصص: Husary 64k من everyayah.com، آية آية، والمسموع بيتخزن في الجهاز */
-    var stA = new Audio(), stTok = 0, stBtn = null, stBtns = [];
+    var stA = new Audio(), stTok = 0, stBtn = null, stBtns = [], stQ = {}, stUnlocked = false;
+    /* مقطع ساكت قصير: بيتشغّل جوه نفس اللمسة عشان نفك قفل الصوت في آيفون والويب فيو */
+    var ST_SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMwAAAAAAAAAAAAAA//sQxAADwAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xLEKYPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xDEU4PAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7EsR9A8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
     function stAUrl(s, v) { return 'https://everyayah.com/data/Husary_64kbps/' + ('00' + s).slice(-3) + ('00' + v).slice(-3) + '.mp3'; }
     function stAGet(u) {
         if (!window.caches) return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); });
@@ -3783,36 +3787,69 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             });
         });
     }
+    function stAUnlock() {
+        if (stUnlocked) return;
+        stUnlocked = true;
+        try { stA.src = ST_SILENT; var p = stA.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
+    }
     function stAStop() {
-        stTok++;
+        stTok++; stQ = {};
         try { stA.pause(); } catch (e) { }
         if (stA.src && stA.src.indexOf('blob:') === 0) { try { URL.revokeObjectURL(stA.src); } catch (e) { } }
         stBtns.forEach(function (b) { b.classList.remove('on'); b.textContent = b.getAttribute('data-l'); });
         stBtn = null;
     }
+    window.__stStop = stAStop;
     function stAPlay(btn, items, msg) {
         if (stBtn === btn) { stAStop(); return; }
         stAStop();
+        stAUnlock();
+        if (window.__lsStop) window.__lsStop();
         var tok = stTok; stBtn = btn;
         btn.classList.add('on'); btn.textContent = '\u25A0 إيقاف';
         if (msg) msg.hidden = true;
-        var i = 0;
+        var i = 0, bad = 0;
+        function ahead(from) {
+            for (var k = from; k < from + 3 && k < items.length; k++) {
+                var u = stAUrl(items[k][0], items[k][1]);
+                if (!stQ[u]) stQ[u] = stAGet(u);
+            }
+        }
+        function stopWith(t) {
+            if (tok !== stTok) return;
+            stAStop();
+            if (msg) { msg.textContent = t; msg.hidden = false; }
+        }
+        function skip() {
+            if (tok !== stTok) return;
+            if (++bad >= 3) { stopWith('في آيات مش راضية تشتغل. جرّب تاني.'); return; }
+            next();
+        }
         function next() {
             if (tok !== stTok) return;
             if (i >= items.length) { stAStop(); return; }
-            var it = items[i++];
-            stAGet(stAUrl(it[0], it[1])).then(function (bl) {
+            var it = items[i++], u = stAUrl(it[0], it[1]);
+            ahead(i);
+            var got = stQ[u] || stAGet(u);
+            delete stQ[u];
+            got.then(function (bl) {
                 if (tok !== stTok) return;
                 if (stA.src && stA.src.indexOf('blob:') === 0) { try { URL.revokeObjectURL(stA.src); } catch (e) { } }
                 stA.src = URL.createObjectURL(bl);
                 stA.onended = next;
-                var pr = stA.play(); if (pr && pr.catch) pr.catch(fail);
-            }).catch(fail);
-        }
-        function fail() {
-            if (tok !== stTok) return;
-            stAStop();
-            if (msg) { msg.textContent = 'الصوت محتاج نت. شغّله وأنت أونلاين مرة وهيفضل متاح بعدها.'; msg.hidden = false; }
+                stA.onerror = skip;
+                bad = 0;
+                var pr = stA.play();
+                if (pr && pr.catch) pr.catch(function (e) {
+                    if (tok !== stTok) return;
+                    if (e && e.name === 'NotAllowedError') stopWith('المتصفح منع التشغيل. دوس على الزرار تاني.');
+                    else skip();
+                });
+            }).catch(function () {
+                if (tok !== stTok) return;
+                if (i === 1 && bad === 0) { stopWith('الصوت محتاج نت. شغّله وأنت أونلاين مرة وهيفضل متاح بعدها.'); return; }
+                skip();
+            });
         }
         next();
     }
