@@ -1,11 +1,11 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v140';
+var CACHE = 'prayer-v141';
 var SHELL = [
     './',
     'index.html',
     'app.css?v=77',
     'app-bridge.js?v=1',
-    'app.js?v=111',
+    'app.js?v=112',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',
@@ -162,10 +162,13 @@ self.addEventListener('push', function (event) {
                     body: LINES[k] || LINES.Dhuhr,
                     icon: 'icons/icon-192-v3.png',
                     badge: 'icons/icon-192-v3.png',
-                    tag: 'adhan-' + (k || 'x'),
+                    tag: 'adhan',
                     lang: 'ar',
                     dir: 'rtl',
                     renotify: true,
+                    silent: false,
+                    vibrate: [200, 100, 200, 100, 400],
+                    timestamp: Date.now(),
                     requireInteraction: false
                 });
             });
