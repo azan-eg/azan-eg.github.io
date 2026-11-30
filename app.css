@@ -1750,8 +1750,10 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 .day-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 2px; min-height: 52px; font: inherit; font-size: 16px; cursor: pointer; background: none; border: 0; color: var(--ink); text-align: right; }
 .day-item .day-name { flex: 1; font-weight: 600; }
 .day-item .day-det { font-size: 13px; color: var(--ink-2); }
-.day-item.on .plog-tick { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
-.day-item.on .day-name { color: var(--brand-ink); }
+.day-item.on .plog-tick { background: #c9a227; border-color: #c9a227; color: #fff; }
+.day-item.on .day-name { color: #8a6a10; }
+html[data-theme="dark"] .day-item.on .plog-tick, html[data-theme="gold"] .day-item.on .plog-tick, html[data-theme="navy"] .day-item.on .plog-tick, html[data-theme="rose"] .day-item.on .plog-tick { background: #e8c96f; border-color: #e8c96f; color: #1a1405; }
+html[data-theme="dark"] .day-item.on .day-name, html[data-theme="gold"] .day-item.on .day-name, html[data-theme="navy"] .day-item.on .day-name, html[data-theme="rose"] .day-item.on .day-name { color: #e8c96f; }
 .day-item:active { opacity: .7; }
 
 .day-msg { margin: -4px 0 10px; font-size: 14px; line-height: 1.8; color: var(--ink-2); }
