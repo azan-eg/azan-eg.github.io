@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 130;
+window.__APPV = 131;
 (function () {
     'use strict';
 
@@ -2228,7 +2228,8 @@ window.__APPV = 130;
         sel.value = st.r;
         var audio = new Audio(), cur = 0, seeking = false, built = false;
         audio.preload = 'none';
-        var now = $('ls-now'), title = $('ls-title'), seek = $('ls-seek'), msg = $('ls-msg'), play = $('ls-play'), auto = $('ls-auto');
+        var now = $('ls-now'), title = $('ls-title'), sub = $('ls-sub'), seek = $('ls-seek'), msg = $('ls-msg'), play = $('ls-play'), auto = $('ls-auto');
+        var volW = $('ls-vol'), volR = $('ls-vol-r');
         function save() { store('listen.v1', st); }
         function pad3(n) { return ('00' + n).slice(-3); }
         function url(n) { return 'https://cdn.mp3quran.net/audio/' + BASE[st.r] + '/' + pad3(n) + '.mp3'; }
@@ -2236,6 +2237,8 @@ window.__APPV = 130;
         function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
         function say(t) { msg.textContent = t || ''; msg.hidden = !t; }
         function paintAuto() { auto.setAttribute('aria-checked', st.auto ? 'true' : 'false'); auto.classList.toggle('on', st.auto); }
+        var ICON_PLAY = '<svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path d="M9.2 6.8 17.6 12l-8.4 5.2z" fill="currentColor" stroke="currentColor" stroke-width="2.9" stroke-linejoin="round"/></svg>';
+        var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path d="M8.4 6.6v10.8M15.6 6.6v10.8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
         function build() {
             list.innerHTML = '';
             NAMES.forEach(function (nm, i) {
@@ -2252,14 +2255,15 @@ window.__APPV = 130;
         function paint() {
             var items = list.querySelectorAll('.ls-item');
             for (var i = 0; i < items.length; i++) items[i].classList.toggle('on', Number(items[i].getAttribute('data-n')) === cur && !audio.paused);
-            play.innerHTML = audio.paused ? '&#9654;' : '&#10074;&#10074;';
+            play.innerHTML = audio.paused ? ICON_PLAY : ICON_PAUSE;
         }
 function setSrc(n, done) { audio.src = url(n); done(); }
         function load(n, go) {
             if (n < 1 || n > 114) return;
             cur = n; st.s = n; save();
             now.hidden = false;
-            title.textContent = 'سورة ' + NAMES[n - 1] + ' - ' + sel.options[sel.selectedIndex].text + (mb(n) ? ' (' + mb(n) + ')' : '');
+            title.textContent = 'سورة ' + NAMES[n - 1];
+            if (sub) sub.textContent = sel.options[sel.selectedIndex].text + (mb(n) ? ' · ' + mb(n) : '');
             seek.value = 0; $('ls-cur').textContent = '0:00'; $('ls-dur').textContent = '0:00';
             say(SIZES[st.r][n - 1] > 60 ? 'السورة دي كبيرة (' + mb(n) + ') وممكن تاخد من الباقة لو مش على واي فاي.' : '');
             setSrc(n, function () {
@@ -2293,17 +2297,28 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         $('ls-next').addEventListener('click', function () { load(cur + 1, true); });
         $('ls-prev').addEventListener('click', function () { load(cur - 1, true); });
         auto.addEventListener('click', function () { st.auto = !st.auto; save(); paintAuto(); });
+        if (volW && volR) {
+            var iosVol = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (iosVol) volW.hidden = true;
+            else {
+                var paintVol = function () { try { volR.style.setProperty('--p', volR.value + '%'); } catch (e) { /* ignore */ } };
+                paintVol();
+                volR.addEventListener('input', function () { try { audio.volume = Number(volR.value) / 100; } catch (e) { /* ignore */ } paintVol(); });
+            }
+        }
         sel.addEventListener('change', function () {
             st.r = sel.value; save();
             var items = list.querySelectorAll('.ls-item');
             for (var i = 0; i < items.length; i++) items[i].children[2].textContent = mb(i + 1);
             if (cur) { var wasPlaying = !audio.paused, t = audio.currentTime; load(cur, wasPlaying); audio.addEventListener('loadedmetadata', function f() { audio.removeEventListener('loadedmetadata', f); try { audio.currentTime = t; } catch (e) { /* ignore */ } }); }
         });
-        seek.addEventListener('input', function () { seeking = true; });
+        seek.addEventListener('input', function () { seeking = true; paintSeek(Number(seek.value) / 10); });
         seek.addEventListener('change', function () { if (audio.duration) audio.currentTime = audio.duration * seek.value / 1000; seeking = false; });
+        function paintSeek(pct) { try { seek.style.setProperty('--p', Math.max(0, Math.min(100, pct)) + '%'); } catch (e) { /* ignore */ } }
         audio.addEventListener('timeupdate', function () {
             if (!seeking && audio.duration) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
             $('ls-cur').textContent = fmt(audio.currentTime);
+            paintSeek(Number(seek.value) / 10);
         });
         audio.addEventListener('loadedmetadata', function () { $('ls-dur').textContent = fmt(audio.duration); });
         audio.addEventListener('play', function () { say(''); paint(); });

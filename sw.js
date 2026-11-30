@@ -1,11 +1,11 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v159';
+var CACHE = 'prayer-v160';
 var SHELL = [
     './',
     'index.html',
-    'app.css?v=91',
+    'app.css?v=92',
     'app-bridge.js?v=1',
-    'app.js?v=130',
+    'app.js?v=131',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',
@@ -16,6 +16,7 @@ var SHELL = [
     'icons/favicon-32-v3.png',
     'icons/favicon-96-v3.png',
     'audio/adhan.mp3?v=4',
+    'audio/cover-quran.jpg?v=1',
     'fonts/cairo-arabic.woff2',
     'fonts/cairo-latin.woff2',
     'fonts/amiri-arabic.woff2',
