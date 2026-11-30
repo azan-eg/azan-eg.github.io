@@ -1,11 +1,11 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v152';
+var CACHE = 'prayer-v153';
 var SHELL = [
     './',
     'index.html',
     'app.css?v=88',
     'app-bridge.js?v=1',
-    'app.js?v=123',
+    'app.js?v=124',
     'data.js?v=3',
     'hadith.js?v=1',
     'quran.js?v=1',
@@ -151,9 +151,26 @@ var LINES = {
     Maghrib: 'أذّن المغرب، أرحنا بها يا بلال',
     Isha: 'صلاة العشاء نور لك، لا تفوّتها'
 };
+function markPush() {
+    return new Promise(function (res) {
+        try {
+            var rq = indexedDB.open('azan', 1);
+            rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
+            rq.onsuccess = function () {
+                try {
+                    var tx = rq.result.transaction('kv', 'readwrite');
+                    tx.objectStore('kv').put(Date.now(), 'lastpush');
+                    tx.oncomplete = function () { rq.result.close(); res(); };
+                    tx.onerror = function () { res(); };
+                } catch (e) { res(); }
+            };
+            rq.onerror = function () { res(); };
+        } catch (e) { res(); }
+    });
+}
 self.addEventListener('push', function (event) {
-    event.waitUntil(
-        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    event.waitUntil(markPush().then(function () {
+        return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
             for (var i = 0; i < list.length; i++) {
                 if (list[i].visibilityState === 'visible' && list[i].focused) return null; /* الصفحة مفتوحة قدامك وبتنبّه لوحدها */
             }
@@ -171,8 +188,8 @@ self.addEventListener('push', function (event) {
                     requireInteraction: false
                 });
             });
-        })
-    );
+        });
+    }));
 });
 
 self.addEventListener('notificationclick', function (event) {

@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 123;
+window.__APPV = 124;
 (function () {
     'use strict';
 
@@ -1930,9 +1930,13 @@ window.__APPV = 123;
             var copyMode = !supported && !ios && inapp;
             var userOff = read('push.v1', null) === false;
             var show = COUNTRY !== 'EG' || ios ? false : (!checked && supported && !needInstall) || dismissed || userOff || read('push.banner.v2', false) === true ? false : needInstall || copyMode ? true : (supported && !full && (!on || Notification.permission !== 'denied'));
+            var lost = COUNTRY === 'EG' && !ios && supported && checked && !subOk && read('push.had.v1', false) === true && read('push.v1', null) !== false;
+            var lostDis = Date.now() - Number(read('push.lostdismiss.v1', 0)) < 3 * 864e5;
+            if (lost) show = !lostDis;
             qb.hidden = !show;
             qbtn.setAttribute('data-mode', copyMode ? 'copy' : needInstall ? 'install' : 'ask');
             if (!qb.hidden) {
+                if (lost) { $('push-quick-t').textContent = 'الإشعار مش شغال، فعّله'; qbtn.setAttribute('data-mode', Notification.permission === 'denied' ? 'help' : 'ask'); qbtn.textContent = Notification.permission === 'denied' ? 'إزاي' : 'فعّل'; return; }
                 $('push-quick-t').textContent = copyMode ? 'افتح الموقع في Chrome علشان تفعّل إشعار الأذان' : needInstall ? 'ضيف الموقع للشاشة الرئيسية الأول علشان إشعار الأذان يوصلك' : 'فعّل إشعار الأذان عشان يوصلك';
                 qbtn.textContent = copyMode ? 'انسخ الرابط' : needInstall ? 'إزاي' : 'فعّل';
             }
@@ -2004,7 +2008,13 @@ window.__APPV = 123;
             if (on && read('push.city', '') !== city.name && Notification.permission === 'granted') ensure();
         };
 
+        var subP = null;
         function subscribe(silent) {
+            if (subP) return subP;
+            subP = subscribeOnce(silent).then(function (r) { subP = null; return r; }, function (e) { subP = null; throw e; });
+            return subP;
+        }
+        function subscribeOnce(silent) {
             return navigator.serviceWorker.ready.then(function (reg) {
                 return reg.pushManager.getSubscription().then(function (s) {
                     return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(KEY) });
@@ -2017,7 +2027,7 @@ window.__APPV = 123;
                         say('الاشتراكات مكتملة دلوقتي. هيفضل تنبيه الأذان والصفحة مفتوحة شغال زي الأول.');
                         return;
                     }
-                    store('push.city', city.name); store('push.sync', Date.now()); store('push.done.v1', true);
+                    store('push.city', city.name); store('push.sync', Date.now()); store('push.done.v1', true); store('push.had.v1', true);
                     subOk = true; full = false;
                     if (tapped) store('push.banner.v2', true);
                     if (silent) quick(); else say('تمام، هيوصلك إشعار الأذان في وقته حتى لو الموقع مقفول.');
@@ -2076,9 +2086,10 @@ window.__APPV = 123;
             ensure(true);
         });
         var qx = $('push-quick-x');
-        if (qx) qx.addEventListener('click', function () { dismissed = true; store('push.dismiss.v1', Date.now()); quick(); });
+        if (qx) qx.addEventListener('click', function () { dismissed = true; store('push.dismiss.v1', Date.now()); store('push.lostdismiss.v1', Date.now()); quick(); });
         if (qbtn) qbtn.addEventListener('click', function () {
             var m = qbtn.getAttribute('data-mode');
+            if (m === 'help') { say('الإشعارات مقفولة للموقع. دوس 🔒 جنب العنوان ← الأذونات ← الإشعارات ← سماح. ولو لسه: إعدادات الموبايل ← التطبيقات ← Chrome ← الإشعارات.'); return; }
             if (m === 'copy') {
                 var u = location.origin + location.pathname;
                 var done = function () { qbtn.textContent = 'اتنسخ، الصقه في Chrome'; };
@@ -2103,13 +2114,28 @@ window.__APPV = 123;
             }
             navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
                 if (s) {
-                    subOk = true; store('push.done.v1', true);
+                    subOk = true; store('push.done.v1', true); store('push.had.v1', true);
                     if (!on) return;
-                    var due = read('push.city', '') !== city.name || Date.now() - Number(read('push.sync', 0)) > 864e5;
-                    if (due) return post('/sub', { endpoint: s.endpoint, city: city.name }).then(function (r) {
-                        if (r && !r.full) { store('push.city', city.name); store('push.sync', Date.now()); }
+                    /* لو مفيش أي إشعار وصل الجهاز من أكتر من 36 ساعة، الاشتراك غالبًا مات: نجدده بهدوء */
+                    return idb(function (db, res) {
+                        var g = db.transaction('kv', 'readonly').objectStore('kv').get('lastpush');
+                        g.onsuccess = function () { db.close(); res(Number(g.result) || 0); };
+                        g.onerror = function () { db.close(); res(0); };
+                    }).then(function (lp) {
+                        var now = Date.now(), w = Number(read('push.watch', 0));
+                        if (!w) { w = now; store('push.watch', w); }
+                        if (now - Math.max(lp || 0, w) > 36 * 36e5 && !busy) {
+                            store('push.watch', now); busy = true;
+                            var old = s.endpoint;
+                            return s.unsubscribe().catch(function () { }).then(function () { return subscribe(true); }).then(function () {
+                                post('/unsub', { endpoint: old }).catch(function () { });
+                            }).then(function () { busy = false; }, function () { busy = false; });
+                        }
+                        var due = read('push.city', '') !== city.name || now - Number(read('push.sync', 0)) > 864e5;
+                        if (due) return post('/sub', { endpoint: s.endpoint, city: city.name }).then(function (r) {
+                            if (r && !r.full) { store('push.city', city.name); store('push.sync', Date.now()); }
+                        });
                     });
-                    return;
                 }
                 store('push.done.v1', false);
                 if (on && !busy) { busy = true; return subscribe(true).then(function () { busy = false; }, function () { busy = false; }); }
