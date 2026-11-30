@@ -2119,3 +2119,4 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .st-sec .st-nar + .st-ayat { margin-top: 0; }
 
 .st-sira { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--panel-line); color: var(--muted, var(--ink)); font-size: 12.5px; font-weight: 700; }
+.iosg:not([hidden]) ~ .news:not(.iosg) { display: none; }

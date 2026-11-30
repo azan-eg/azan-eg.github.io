@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 120;
+window.__APPV = 121;
 (function () {
     'use strict';
 
@@ -1924,17 +1924,48 @@ window.__APPV = 120;
 
         function quick() {
             tg.setAttribute('aria-checked', subOk ? 'true' : 'false'); tg.classList.toggle('on', subOk);
+            iosGuide();
             if (!qb) return;
             var needInstall = ios && !standalone;
             var copyMode = !supported && !ios && inapp;
             var userOff = read('push.v1', null) === false;
-            var show = COUNTRY !== 'EG' ? false : (!checked && supported && !needInstall) || dismissed || userOff || read('push.banner.v2', false) === true ? false : needInstall || copyMode ? true : (supported && !full && (!on || Notification.permission !== 'denied'));
+            var show = COUNTRY !== 'EG' || ios ? false : (!checked && supported && !needInstall) || dismissed || userOff || read('push.banner.v2', false) === true ? false : needInstall || copyMode ? true : (supported && !full && (!on || Notification.permission !== 'denied'));
             qb.hidden = !show;
             qbtn.setAttribute('data-mode', copyMode ? 'copy' : needInstall ? 'install' : 'ask');
             if (!qb.hidden) {
                 $('push-quick-t').textContent = copyMode ? 'افتح الموقع في Chrome علشان تفعّل إشعار الأذان' : needInstall ? 'ضيف الموقع للشاشة الرئيسية الأول علشان إشعار الأذان يوصلك' : 'فعّل إشعار الأذان عشان يوصلك';
                 qbtn.textContent = copyMode ? 'انسخ الرابط' : needInstall ? 'إزاي' : 'فعّل';
             }
+        }
+        /* إرشاد الآيفون: يظهر أول ما يفتح الموقع، ويختفي نهائيًا لما الإشعار يتفعّل على الجهاز ده */
+        var igBox = $('iosg');
+        function iosVer() {
+            var m = /OS (\d+)[_.](\d+)/.exec(navigator.userAgent);
+            return m ? [Number(m[1]), Number(m[2])] : null;
+        }
+        function iosGuide() {
+            if (!igBox || !ios || COUNTRY !== 'EG') return;
+            if (read('ios.done.v1', false) === true) { igBox.hidden = true; return; }
+            if (standalone && subOk && supported && Notification.permission === 'granted') { store('ios.done.v1', true); igBox.hidden = true; return; }
+            var snz = Number(read('ios.snooze.v1', 0));
+            if (snz && Date.now() - snz < 3 * 864e5) { igBox.hidden = true; return; }
+            var v = iosVer(), old = v && (v[0] < 16 || (v[0] === 16 && v[1] < 4));
+            var h, t, b, mode;
+            if (old) { h = 'إشعار الأذان على الآيفون'; t = 'محتاج iOS 16.4 أو أحدث. حدّث الآيفون من الإعدادات ← عام ← تحديث البرنامج.'; b = ''; mode = 'old'; }
+            else if (!standalone) { h = 'الخطوة 1 من 2'; t = 'ضيف الموقع للشاشة الرئيسية علشان إشعار الأذان يوصلك'; b = 'إزاي'; mode = 'install'; }
+            else if (supported && Notification.permission === 'denied') { h = 'الإشعارات مقفولة'; t = 'افتح إعدادات الآيفون ← الإشعارات ← مواقيت الصلاة ← سماح'; b = ''; mode = 'denied'; }
+            else { h = 'الخطوة 2 من 2'; t = 'فعّل إشعار الأذان عشان يوصلك'; b = 'فعّل'; mode = 'ask'; }
+            igBox.setAttribute('data-mode', mode);
+            $('iosg-h').textContent = h; $('iosg-t').textContent = t;
+            var gb = $('iosg-go'); gb.textContent = b; gb.hidden = !b;
+            igBox.hidden = false;
+        }
+        if (igBox) {
+            $('iosg-go').addEventListener('click', function () {
+                if (!standalone) { location.href = 'install.html'; return; }
+                if (qbtn) qbtn.click();
+            });
+            $('iosg-x').addEventListener('click', function () { store('ios.snooze.v1', Date.now()); igBox.hidden = true; });
         }
         function say(t) { txt.textContent = t || ''; txt.hidden = !t; quick(); }
         function paint() { tg.setAttribute('aria-checked', on ? 'true' : 'false'); tg.classList.toggle('on', on); quick(); }
