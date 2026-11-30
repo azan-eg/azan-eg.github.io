@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 104;
+window.__APPV = 110;
 (function () {
     'use strict';
 
@@ -2940,6 +2940,38 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         if (cheerTimer) clearTimeout(cheerTimer);
         cheerTimer = setTimeout(function () { t.classList.remove('on'); }, strong ? 3400 : 1900);
     }
+    /* ---------- تحية الفتح: سطر صغير بيظهر ٥ ثواني مرة في الزيارة ---------- */
+    function greetingFor(h, day, hm, hp) {
+        if (hp && hp.m === 12 && hp.d === 9) return '\ud83e\udd32 لا تنسَ الدعاء، فهو يوم عظيم.';
+        if (hp && hp.m === 12 && hp.d >= 1 && hp.d <= 8) return '\u2728 أيام مباركة، أكثر فيها من الذكر والعمل الصالح.';
+        if (hm === 9) return '🌙 رمضان كريم تقبّل الله صيامك وقيامك';
+        if (day === 5) return '🕌 جمعة مباركة، أكثر من الصلاة على النبي ﷺ.';
+        if (h >= 3 && h < 6) return '🌅 مع نسمات الفجر نسأل الله لك راحة البال';
+        if (h >= 6 && h < 11) return '☀️ أسعد الله صباحك وبارك لك في يومك';
+        if (h >= 11 && h < 16) return '🌤️ رزقك الله بركة الوقت وراحة القلب';
+        if (h >= 16 && h < 19) return '🌇 لا تنسى نصيبك من ذكر الله';
+        return '🌙 ليلة هادئة وقلب مطمئن بذكر الله';
+    }
+    var greetTried = 0;
+    function showGreeting() {
+        try { if (sessionStorage.getItem('greet.v1')) return; } catch (e) { return; }
+        var mfEl = $('mushaf');
+        if (mfEl && !mfEl.hidden) return;
+        var hp = hijriToday();
+        if (!hp && greetTried < 6) { greetTried++; setTimeout(showGreeting, 700); return; }
+        try { sessionStorage.setItem('greet.v1', '1'); } catch (e) { return; }
+        var now = new Date();
+        var g = document.createElement('div');
+        g.id = 'greet'; g.className = 'greet';
+        g.setAttribute('role', 'status'); g.setAttribute('aria-live', 'polite');
+        g.textContent = greetingFor(now.getHours(), now.getDay(), hp ? hp.m : 0, hp);
+        document.body.appendChild(g);
+        void g.offsetWidth;
+        g.classList.add('on');
+        setTimeout(function () { g.classList.remove('on'); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 400); }, 5000);
+    }
+    setTimeout(showGreeting, 1500);
+
     function confetti(big) {
         if (REDUCED) return;
         var cv = document.createElement('canvas');
@@ -3701,6 +3733,15 @@ function setSrc(n, done) { audio.src = url(n); done(); }
     try {
         if ($('mushaf')) {
             $('mushaf-open').addEventListener('click', function () { openMushaf(false); });
+            if ($('friday-kahf')) $('friday-kahf').addEventListener('click', function () {
+                loadQuran().then(function (Q) {
+                    mf.page = pageOfAya(Q, 18, 1); openMushaf(false);
+                    setTimeout(function () {
+                        var bn = document.querySelectorAll('#mf-page .mf-sura-banner');
+                        for (var k = 0; k < bn.length; k++) if (bn[k].textContent === 'سورة ' + Q.n[17]) { try { bn[k].scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ } break; }
+                    }, 150);
+                }).catch(function () { openMushaf(false); });
+            });
             $('mushaf-index').addEventListener('click', function () { openMushaf(true); });
             $('mf-close').addEventListener('click', closeMushaf);
             $('mf-menu').addEventListener('click', openSheet);
