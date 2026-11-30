@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 124;
+window.__APPV = 125;
 (function () {
     'use strict';
 
@@ -1752,26 +1752,53 @@ window.__APPV = 124;
 
     /* ---------- themes ---------- */
 
-    var THEME_COLORS = { dark: '#0b1512', gold: '#fbf7ec', navy: '#0f1724', rose: '#0a0608' };
-    var themeBtns = Array.prototype.slice.call(document.querySelectorAll('#themes .theme-dot'));
-
-    function applyTheme(name, save) {
-        if (name === 'paper') name = 'rose';
-        if (['gold', 'navy', 'rose'].indexOf(name) === -1) name = 'dark';
-        document.documentElement.setAttribute('data-theme', name);
+    var DARK_BAR = { green: '#0b1512', gold: '#070604', navy: '#0f1724', rose: '#0a0608' };
+    var MODES = [['dark', 'داكن'], ['light', 'فاتح']];
+    var ACCENTS = [['green', 'أخضر'], ['gold', 'ذهبي'], ['rose', 'وردي'], ['navy', 'كحلي']];
+    var look = { mode: document.documentElement.getAttribute('data-mode') || 'dark', accent: document.documentElement.getAttribute('data-accent') || 'green' };
+    function nameOf(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return ''; }
+    function applyLook(save) {
+        var root = document.documentElement;
+        root.setAttribute('data-mode', look.mode);
+        root.setAttribute('data-accent', look.accent);
         var meta = $('theme-color');
-        if (meta) meta.setAttribute('content', THEME_COLORS[name]);
-        themeBtns.forEach(function (b) {
-            b.setAttribute('aria-pressed', b.dataset.theme === name ? 'true' : 'false');
-        });
+        if (meta) meta.setAttribute('content', look.mode === 'dark' ? DARK_BAR[look.accent] : (look.accent === 'gold' ? '#fbf7ec' : '#f4efec'));
+        var a = $('look-mode-nm'), b = $('look-accent-nm');
+        if (a) a.textContent = nameOf(MODES, look.mode);
+        if (b) b.textContent = nameOf(ACCENTS, look.accent);
+        if ($('look-mode-sw')) $('look-mode-sw').className = 'look-sw m-' + look.mode;
+        if ($('look-accent-sw')) $('look-accent-sw').className = 'look-sw a-' + look.accent;
         if (save) {
-            try { localStorage.setItem('theme.v1', name); } catch (e) { /* private mode */ }
+            try { localStorage.setItem('mode.v1', look.mode); localStorage.setItem('accent.v1', look.accent); } catch (e) { /* private mode */ }
         }
     }
-
-    themeBtns.forEach(function (b) {
-        b.addEventListener('click', function () { applyTheme(b.dataset.theme, true); });
-    });
+    (function () {
+        var menu = $('look-menu'), mb = $('look-mode-btn'), ab = $('look-accent-btn'), openFor = null;
+        if (!menu || !mb || !ab) return;
+        function close() { menu.hidden = true; mb.setAttribute('aria-expanded', 'false'); ab.setAttribute('aria-expanded', 'false'); openFor = null; }
+        function open(kind) {
+            var list = kind === 'mode' ? MODES : ACCENTS, cur = kind === 'mode' ? look.mode : look.accent;
+            menu.innerHTML = '';
+            list.forEach(function (it) {
+                var o = document.createElement('button');
+                o.type = 'button'; o.className = 'look-item'; o.setAttribute('role', 'menuitemradio');
+                o.setAttribute('aria-checked', it[0] === cur ? 'true' : 'false');
+                o.innerHTML = '<span class="look-sw ' + (kind === 'mode' ? 'm-' : 'a-') + it[0] + '"></span><span>' + it[1] + '</span>';
+                o.addEventListener('click', function () {
+                    if (kind === 'mode') look.mode = it[0]; else look.accent = it[0];
+                    applyLook(true); close();
+                });
+                menu.appendChild(o);
+            });
+            menu.className = 'look-menu ' + (kind === 'mode' ? 'at-mode' : 'at-accent');
+            menu.hidden = false; openFor = kind;
+            (kind === 'mode' ? mb : ab).setAttribute('aria-expanded', 'true');
+        }
+        mb.addEventListener('click', function (e) { e.stopPropagation(); if (openFor === 'mode') close(); else { close(); open('mode'); } });
+        ab.addEventListener('click', function (e) { e.stopPropagation(); if (openFor === 'accent') close(); else { close(); open('accent'); } });
+        document.addEventListener('click', function (e) { if (openFor && !menu.contains(e.target)) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    })();
 
     /* ---------- adhan audio ---------- */
 
@@ -1888,9 +1915,7 @@ window.__APPV = 124;
         stopAdhan();
     });
 
-    var savedTheme = 'dark';
-    try { savedTheme = String(localStorage.getItem('theme.v1') || 'dark').replace(/"/g, ''); } catch (e) { /* private mode */ }
-    applyTheme(savedTheme, false);
+    applyLook(false);
     renderQibla();
     renderAlert();
     renderInstall();

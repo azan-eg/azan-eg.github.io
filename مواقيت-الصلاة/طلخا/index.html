@@ -38,30 +38,37 @@
 /* theme before paint */
 (function () {
     try {
-        var t = String(localStorage.getItem('theme.v1') || '').replace(/"/g, '');
-        if (t === 'paper') t = 'rose';
-        if (t !== 'gold' && t !== 'navy' && t !== 'rose') t = 'dark';
-        document.documentElement.setAttribute('data-theme', t);
+        var M = String(localStorage.getItem('mode.v1') || '').replace(/"/g, ''), A = String(localStorage.getItem('accent.v1') || '').replace(/"/g, '');
+        if (!M || !A) {
+            var t = String(localStorage.getItem('theme.v1') || '').replace(/"/g, '');
+            if (t === 'paper') t = 'rose';
+            var L = { gold: ['light', 'gold'], navy: ['dark', 'navy'], rose: ['dark', 'rose'] }[t] || ['dark', 'green'];
+            M = M || L[0]; A = A || L[1];
+        }
+        if (M !== 'light') M = 'dark';
+        if (A !== 'gold' && A !== 'rose' && A !== 'navy') A = 'green';
+        document.documentElement.setAttribute('data-mode', M);
+        document.documentElement.setAttribute('data-accent', A);
         var m = document.getElementById('theme-color');
-        if (m) m.setAttribute('content', t === 'gold' ? '#fbf7ec' : (t === 'navy' ? '#0f1724' : (t === 'rose' ? '#0a0608' : '#0b1512')));
+        if (m) m.setAttribute('content', M === 'dark' ? { green: '#0b1512', gold: '#070604', navy: '#0f1724', rose: '#0a0608' }[A] : (A === 'gold' ? '#fbf7ec' : '#f4efec'));
     } catch (e) {}
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=88" />
+<link rel="stylesheet" href="app.css?v=89" />
 </head>
 <body>
 <main class="page">
 
   <header class="hero">
     <div class="hero-top">
-      <div class="themes" id="themes" role="group" aria-label="شكل الألوان">
-        <button type="button" class="theme-dot" data-theme="dark" aria-label="الداكن" aria-pressed="true"></button>
-        <button type="button" class="theme-dot" data-theme="gold" aria-label="الأبيض والذهبي" aria-pressed="false"></button>
-        <button type="button" class="theme-dot" data-theme="navy" aria-label="الكحلي" aria-pressed="false"></button>
-        <button type="button" class="theme-dot" data-theme="rose" aria-label="الوردي" aria-pressed="false"></button>
+      <div class="look" id="look">
+        <button type="button" class="look-btn" id="look-mode-btn" aria-haspopup="true" aria-expanded="false" aria-label="الوضع"><span class="look-sw" id="look-mode-sw"></span><span id="look-mode-nm">داكن</span><span class="look-caret" aria-hidden="true"></span></button>
+        <button type="button" class="look-btn" id="look-accent-btn" aria-haspopup="true" aria-expanded="false" aria-label="اللون"><span class="look-sw" id="look-accent-sw"></span><span id="look-accent-nm">أخضر</span><span class="look-caret" aria-hidden="true"></span></button>
+        <div class="look-menu" id="look-menu" role="menu" hidden></div>
       </div>
     </div>
+
 
     <h1>مواقيت الصلاة في طلخا</h1>
     <p class="hijri" id="hijri"></p>
@@ -687,12 +694,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=124"></script>
+<script defer src="app.js?v=125"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
     if (window.__APPV >= 111) return;
-    try { if (sessionStorage.getItem('heal123')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    try { if (sessionStorage.getItem('heal124')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

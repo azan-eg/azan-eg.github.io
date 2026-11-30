@@ -25,80 +25,8 @@
     --dial: #f2f7f5;
 }
 
-html[data-theme="dark"] {
-    --page-bg: #08120f;
-    --surface: #0f1b17;
-    --ink: #eef4f1;
-    --ink-2: #9db2aa;
-    --hairline: #21312b;
-    --brand-1: #0d3a2e;
-    --brand-2: #146451;
-    --brand-3: #1a7d66;
-    --on-brand: #f3f8f5;
-    --on-brand-soft: rgba(255, 255, 255, 0.1);
-    --on-brand-line: rgba(255, 255, 255, 0.2);
-    --accent: #e8c96f;
-    --accent-ink: #10231d;
-    --brand-ink: #6fd0b3;
-    --panel: #13211c;
-    --panel-line: #24352e;
-    --soft: #1b3a31;
-    --soft-2: #16261f;
-    --chip: #1d2b26;
-    --chip-ink: #9db2aa;
-    --shadow: rgba(0, 0, 0, 0.55);
-    --dial: #12201b;
-}
 
-html[data-theme="gold"] {
-    --page-bg: #fbf7ec;
-    --surface: #ffffff;
-    --ink: #2a2214;
-    --ink-2: #6e5f3d;
-    --hairline: #eadfc2;
-    --brand-1: #d2ab45;
-    --brand-2: #e0be62;
-    --brand-3: #eed78c;
-    --on-brand: #33260a;
-    --on-brand-soft: rgba(255, 255, 255, 0.4);
-    --on-brand-line: rgba(51, 38, 10, 0.3);
-    --accent: #fff6d8;
-    --accent-ink: #5b4310;
-    --brand-ink: #7a5c14;
-    --panel: #fffaf0;
-    --panel-line: #eddfb8;
-    --soft: #f6ebc9;
-    --soft-2: #fcf5e1;
-    --chip: #f3ead2;
-    --chip-ink: #6e5a26;
-    --shadow: rgba(110, 85, 20, 0.12);
-    --dial: #fdf8ea;
-}
 
-html[data-theme="navy"] {
-    --page-bg: #0f1724;
-    --surface: #16202f;
-    --ink: #e9eef6;
-    --ink-2: #a9b7ca;
-    --hairline: #26334a;
-    --brand-1: #1b2740;
-    --brand-2: #2c4165;
-    --brand-3: #3f5a89;
-    --on-brand: #f4f0e4;
-    --on-brand-soft: rgba(230, 205, 148, 0.13);
-    --on-brand-line: rgba(230, 205, 148, 0.3);
-    --accent: #e7cf99;
-    --accent-ink: #16202f;
-    --brand-ink: #d3dcec;
-    --panel: #182334;
-    --panel-line: #273449;
-    --soft: #202d43;
-    --soft-2: #1b2637;
-    --chip: #1f2c42;
-    --chip-ink: #a9b7ca;
-    --shadow: rgba(0, 0, 0, 0.45);
-    --dial: #17222f;
-}
 
 * {
     box-sizing: border-box;
@@ -160,38 +88,11 @@ body {
     margin-bottom: 14px;
 }
 
-.themes {
-    display: inline-flex;
-    gap: 8px;
-}
 
-.theme-dot {
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border-radius: 50%;
-    border: 2px solid var(--on-brand-line);
-    cursor: pointer;
-    background: #12866f;
-    position: relative;
-}
 
-.theme-dot[data-theme="dark"] {
-    background: #0f1b17;
-}
 
-.theme-dot[data-theme="gold"] {
-    background: linear-gradient(135deg, #ffffff 45%, #c9a23c 55%);
-}
 
-.theme-dot[data-theme="navy"] {
-    background: linear-gradient(135deg, #e7cf99, #2c4165);
-}
 
-.theme-dot[aria-pressed="true"] {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--on-brand-soft);
-}
 
 .hero h1 {
     margin: 0 0 6px;
@@ -293,21 +194,9 @@ body {
     color: #8a6d1f;
 }
 
-html[data-theme="dark"] .status.error {
-    color: #ff8a8a;
-}
 
-html[data-theme="dark"] .status.warn {
-    color: #e8c96f;
-}
 
-html[data-theme="navy"] .status.error {
-    color: #ff9a9a;
-}
 
-html[data-theme="navy"] .status.warn {
-    color: #e7cf99;
-}
 
 /* blocks */
 
@@ -1218,39 +1107,8 @@ html[data-theme="navy"] .status.warn {
 }
 
 /* ---------- الشكل الوردي (بناتي، وردي على أسود) ---------- */
-html[data-theme="rose"] {
-    --page-bg: #0a0608;
-    --surface: #140b0f;
-    --ink: #f8e9ef;
-    --ink-2: #cba5b4;
-    --hairline: #2e1a22;
-    --brand-1: #21101a;
-    --brand-2: #d6457f;
-    --brand-3: #ff7eb0;
-    --on-brand: #ffffff;
-    --on-brand-soft: rgba(255, 126, 176, 0.14);
-    --on-brand-line: rgba(255, 126, 176, 0.34);
-    --accent: #ff8fba;
-    --accent-ink: #21101a;
-    --brand-ink: #ff8fba;
-    --panel: #1a0e14;
-    --panel-line: #36212b;
-    --soft: #2a1520;
-    --soft-2: #20111a;
-    --chip: #2a1520;
-    --chip-ink: #cba5b4;
-    --shadow: rgba(0, 0, 0, 0.5);
-    --dial: #1e1017;
-}
 
-html[data-theme="rose"] .hero-note,
-html[data-theme="rose"] .credit { color: #ffd6e5; }
-html[data-theme="rose"] .status.error { color: #ff9a9a; }
-html[data-theme="rose"] .status.warn { color: #ffc27d; }
 
-.theme-dot[data-theme="rose"] {
-    background: linear-gradient(135deg, #ff8fba, #14090e);
-}
 
 /* ---------- انتقالات ناعمة ---------- */
 body, .hero, .panel, .block, .next, .tab, .btn, .status, .dhikr, .big-btn, footer.closing {
@@ -1554,11 +1412,6 @@ body {
 button, input, select, textarea { font-family: inherit; font-weight: 600; }
 .dhikr-text, .dua-text, .big-phrase { font-weight: 400; line-height: 2.1; }
 
-/* الشكل الفاتح: نص الهيدر الذهبي أوضح */
-html[data-theme="rose"] .hijri,
-html[data-theme="rose"] .next-value { color: #ffc2da; }
-html[data-theme="rose"] .hero-note { color: #ffd6e5; }
-html[data-theme="rose"] .credit { border-color: rgba(255, 214, 229, 0.5); color: #ffd6e5; }
 
 /* ---------- الشاشة الأولى: الصلاة الجاية ---------- */
 .hero { padding: 14px 18px 16px; margin-bottom: 14px; }
@@ -1594,8 +1447,6 @@ html[data-theme="rose"] .credit { border-color: rgba(255, 214, 229, 0.5); color:
     position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0;
 }
-html[data-theme="rose"] .next-at { color: #ffc2da; }
-html[data-theme="rose"] .next-name, html[data-theme="rose"] .next-count { color: #ffffff; }
 
 /* ---------- تحميل (هيكل) ---------- */
 .skeleton { margin-bottom: 14px; }
@@ -1613,7 +1464,7 @@ html[data-theme="rose"] .next-name, html[data-theme="rose"] .next-count { color:
 @keyframes skshim { to { transform: translateX(100%); } }
 
 /* ---------- لمس وحركة ---------- */
-.btn, .cal-nav, .reset-btn, .tab, .theme-dot, .adhan-dismiss, .getapp-btn, .tabbar a, .tabbar-toggle, .cal-today {
+.btn, .cal-nav, .reset-btn, .tab, .adhan-dismiss, .getapp-btn, .tabbar a, .tabbar-toggle, .cal-today {
     -webkit-tap-highlight-color: transparent;
     transition: transform .12s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease;
 }
@@ -1755,7 +1606,6 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 @keyframes goldSheen { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { .day-item.on .plog-tick, .plog-btn.on .plog-tick { animation: none; } }
 .plog-btn.on { border-color: #c9a227; }
-html[data-theme="dark"] .day-item.on .day-name, html[data-theme="navy"] .day-item.on .day-name, html[data-theme="rose"] .day-item.on .day-name { color: #e8c96f; }
 .day-item:active { opacity: .7; }
 
 .day-msg { margin: -4px 0 10px; font-size: 14px; line-height: 1.8; color: var(--ink-2); }
@@ -1888,9 +1738,6 @@ html.mf-open, html.mf-open body { overflow: hidden; }
 .upd-x { font: inherit; font-size: 20px; line-height: 1; padding: 2px 8px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
 
 .duatop { margin: 0; padding: 14px 16px; text-align: center; font-family: "Amiri", "Cairo", serif; font-size: 21px; line-height: 1.8; color: #6FC3C9; background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 16px; }
-[data-theme="rose"] .duatop { color: #ff9cc4; }
-[data-theme="navy"] .duatop { color: #7FD0E6; }
-[data-theme="gold"] .duatop { color: #8a6a1c; }
 
 .credit { margin: 12px auto 0; font-size: 10.5px; padding: 2px 8px; }
 
@@ -2121,6 +1968,116 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .st-sira { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--panel-line); color: var(--muted, var(--ink)); font-size: 12.5px; font-weight: 700; }
 .iosg:not([hidden]) ~ .news:not(.iosg) { display: none; }
 
-html[data-theme="gold"] .day-item.on .day-name { color: #7a5c14; }
-html[data-theme="gold"] .hero-note, html[data-theme="gold"] .credit, html[data-theme="gold"] .hijri { color: #3f2f0a; }
-html[data-theme="gold"] .credit { border-color: rgba(51, 38, 10, 0.45); }
+
+/* ---------- المظهر: الوضع (داكن / فاتح / قراءة) + اللون (أخضر / ذهبي / وردي / كحلي) ---------- */
+
+/* الوضع الداكن، لكل لون */
+html[data-mode="dark"][data-accent="green"] {
+    --page-bg: #08120f; --surface: #0f1b17; --ink: #eef4f1; --ink-2: #9db2aa; --hairline: #21312b;
+    --brand-1: #0d3a2e; --brand-2: #146451; --brand-3: #1a7d66;
+    --on-brand: #f3f8f5; --on-brand-soft: rgba(255, 255, 255, 0.1); --on-brand-line: rgba(255, 255, 255, 0.2);
+    --accent: #e8c96f; --accent-ink: #10231d; --brand-ink: #6fd0b3;
+    --panel: #13211c; --panel-line: #24352e; --soft: #1b3a31; --soft-2: #16261f;
+    --chip: #1d2b26; --chip-ink: #9db2aa; --shadow: rgba(0, 0, 0, 0.55); --dial: #12201b;
+}
+html[data-mode="dark"][data-accent="gold"] {
+    --page-bg: #050403; --surface: #0b0907; --ink: #f1e6c8; --ink-2: #b9a36a; --hairline: #251e10;
+    --brand-1: #0c0905; --brand-2: #2a200c; --brand-3: #5e4716;
+    --on-brand: #f7ecc9; --on-brand-soft: rgba(228, 190, 92, 0.13); --on-brand-line: rgba(228, 190, 92, 0.38);
+    --accent: #e4be5c; --accent-ink: #120d03; --brand-ink: #e4be5c;
+    --panel: #100d08; --panel-line: #2c2312; --soft: #1d160a; --soft-2: #140f07;
+    --chip: #1d160a; --chip-ink: #bda468; --shadow: rgba(0, 0, 0, 0.7); --dial: #0f0c07;
+}
+html[data-mode="dark"][data-accent="navy"] {
+    --page-bg: #0f1724; --surface: #16202f; --ink: #e9eef6; --ink-2: #a9b7ca; --hairline: #26334a;
+    --brand-1: #1b2740; --brand-2: #2c4165; --brand-3: #3f5a89;
+    --on-brand: #f4f0e4; --on-brand-soft: rgba(230, 205, 148, 0.13); --on-brand-line: rgba(230, 205, 148, 0.3);
+    --accent: #e7cf99; --accent-ink: #16202f; --brand-ink: #d3dcec;
+    --panel: #182334; --panel-line: #273449; --soft: #202d43; --soft-2: #1b2637;
+    --chip: #1f2c42; --chip-ink: #a9b7ca; --shadow: rgba(0, 0, 0, 0.45); --dial: #17222f;
+}
+html[data-mode="dark"][data-accent="rose"] {
+    --page-bg: #0a0608; --surface: #140b0f; --ink: #f8e9ef; --ink-2: #cba5b4; --hairline: #2e1a22;
+    --brand-1: #21101a; --brand-2: #d6457f; --brand-3: #ff7eb0;
+    --on-brand: #ffffff; --on-brand-soft: rgba(255, 126, 176, 0.14); --on-brand-line: rgba(255, 126, 176, 0.34);
+    --accent: #ff8fba; --accent-ink: #21101a; --brand-ink: #ff8fba;
+    --panel: #1a0e14; --panel-line: #36212b; --soft: #2a1520; --soft-2: #20111a;
+    --chip: #2a1520; --chip-ink: #cba5b4; --shadow: rgba(0, 0, 0, 0.5); --dial: #1e1017;
+}
+html[data-mode="dark"] .status.error { color: #ff8a8a; }
+html[data-mode="dark"] .status.warn { color: #e8c96f; }
+html[data-mode="dark"] .day-item.on .day-name { color: #e8c96f; }
+html[data-mode="dark"][data-accent="rose"] .hijri,
+html[data-mode="dark"][data-accent="rose"] .next-value,
+html[data-mode="dark"][data-accent="rose"] .next-at { color: #ffc2da; }
+html[data-mode="dark"][data-accent="rose"] .hero-note,
+html[data-mode="dark"][data-accent="rose"] .credit { color: #ffd6e5; }
+html[data-mode="dark"][data-accent="rose"] .credit { border-color: rgba(255, 214, 229, 0.5); }
+html[data-mode="dark"][data-accent="rose"] .next-name,
+html[data-mode="dark"][data-accent="rose"] .next-count { color: #ffffff; }
+html[data-mode="dark"][data-accent="rose"] .duatop { color: #ff9cc4; }
+html[data-mode="dark"][data-accent="navy"] .duatop { color: #7FD0E6; }
+html[data-mode="dark"][data-accent="gold"] .duatop { color: #ecd48a; }
+
+/* الوضع الفاتح: اللون يحدد الهيدر والأزرار */
+html[data-accent="green"]:not([data-mode="dark"]) {
+    --brand-1: #0b5d4b; --brand-2: #12866f; --brand-3: #1a9c80;
+    --on-brand: #ffffff; --on-brand-soft: rgba(255, 255, 255, 0.16); --on-brand-line: rgba(255, 255, 255, 0.28);
+    --accent: #f0d78a; --accent-ink: #0b5d4b; --brand-ink: #0b5d4b;
+    --panel: #f7fbfa; --panel-line: #dceee7; --soft: #dcefe8; --soft-2: #eef6f2;
+    --chip: #eef1f0; --chip-ink: #4a645a; --dial: #f2f7f5;
+}
+html[data-accent="gold"]:not([data-mode="dark"]) {
+    --page-bg: #fbf7ec; --surface: #ffffff; --ink: #2a2214; --ink-2: #6e5f3d; --hairline: #eadfc2; --shadow: rgba(110, 85, 20, 0.12);
+    --brand-1: #d2ab45; --brand-2: #e0be62; --brand-3: #eed78c;
+    --on-brand: #33260a; --on-brand-soft: rgba(255, 255, 255, 0.4); --on-brand-line: rgba(51, 38, 10, 0.3);
+    --accent: #fff6d8; --accent-ink: #5b4310; --brand-ink: #7a5c14;
+    --panel: #fffaf0; --panel-line: #eddfb8; --soft: #f6ebc9; --soft-2: #fcf5e1;
+    --chip: #f3ead2; --chip-ink: #6e5a26; --dial: #fdf8ea;
+}
+html[data-accent="rose"]:not([data-mode="dark"]) {
+    --brand-1: #d6457f; --brand-2: #d6457f; --brand-3: #ff7eb0;
+    --on-brand: #ffffff; --on-brand-soft: rgba(255, 255, 255, 0.18); --on-brand-line: rgba(255, 255, 255, 0.34);
+    --accent: #ff8fba; --accent-ink: #21101a; --brand-ink: #d6457f;
+    --panel: #fff8fa; --panel-line: #f3d9e3; --soft: #fbe3ec; --soft-2: #fdf1f5;
+    --chip: #f8eaef; --chip-ink: #7d4a5e; --dial: #fdf4f7;
+}
+html[data-accent="navy"]:not([data-mode="dark"]) {
+    --brand-1: #1b2740; --brand-2: #2c4165; --brand-3: #3f5a89;
+    --on-brand: #ffffff; --on-brand-soft: rgba(255, 255, 255, 0.16); --on-brand-line: rgba(255, 255, 255, 0.3);
+    --accent: #e7cf99; --accent-ink: #16202f; --brand-ink: #2c4165;
+    --panel: #f8fafd; --panel-line: #dbe3f0; --soft: #dfe7f4; --soft-2: #eff3fa;
+    --chip: #edf0f6; --chip-ink: #4b5c78; --dial: #f2f5fa;
+}
+html[data-accent="gold"]:not([data-mode="dark"]) .day-item.on .day-name { color: #7a5c14; }
+html[data-accent="gold"]:not([data-mode="dark"]) .hero-note,
+html[data-accent="gold"]:not([data-mode="dark"]) .credit,
+html[data-accent="gold"]:not([data-mode="dark"]) .hijri { color: #3f2f0a; }
+html[data-accent="gold"]:not([data-mode="dark"]) .credit { border-color: rgba(51, 38, 10, 0.45); }
+html[data-accent="gold"]:not([data-mode="dark"]) .duatop { color: #8a6a1c; }
+html[data-accent="green"]:not([data-mode="dark"]) .duatop { color: var(--brand-ink); }
+
+/* أزرار المظهر في الهيدر */
+.look { position: relative; display: inline-flex; gap: 8px; }
+.look-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--on-brand-line); background: var(--on-brand-soft); color: var(--on-brand); font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.look-caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; opacity: .75; }
+.look-sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.22); flex: none; }
+.look-sw.m-dark { background: linear-gradient(135deg, #2a3b34 50%, #0b1512 50%); }
+.look-sw.m-light { background: linear-gradient(135deg, #ffffff 50%, #ece6da 50%); }
+.look-sw.a-green { background: #12866f; }
+.look-sw.a-gold { background: #d2ab45; }
+.look-sw.a-rose { background: #d6457f; }
+.look-sw.a-navy { background: #2c4165; }
+.look-menu { position: absolute; top: calc(100% + 6px); inset-inline-start: 0; z-index: 30; min-width: 150px; padding: 6px; border-radius: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); box-shadow: 0 10px 28px var(--shadow); }
+.look-menu[hidden] { display: none; }
+.look-menu.at-accent { inset-inline-start: 96px; }
+.look-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; text-align: start; }
+.look-item .look-sw { width: 20px; height: 20px; }
+.look-item[aria-checked="true"] { background: var(--soft); color: var(--brand-ink); }
+.look-item[aria-checked="true"]::after { content: "✓"; margin-inline-start: auto; font-weight: 800; }
+html[data-accent="rose"]:not([data-mode="dark"]) .hijri,
+html[data-accent="rose"]:not([data-mode="dark"]) .next-value,
+html[data-accent="rose"]:not([data-mode="dark"]) .next-at,
+html[data-accent="rose"]:not([data-mode="dark"]) .hero-note,
+html[data-accent="rose"]:not([data-mode="dark"]) .credit { color: #ffffff; }
+html[data-accent="rose"]:not([data-mode="dark"]) .credit { border-color: rgba(255, 255, 255, 0.55); }
