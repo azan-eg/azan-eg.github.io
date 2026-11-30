@@ -62,7 +62,7 @@
 
   <header class="hero">
     <div class="hero-top">
-      <div class="look" id="look">
+      <div class="look" id="look" data-view="home">
         <button type="button" class="look-btn" id="look-mode-btn" aria-haspopup="true" aria-expanded="false" aria-label="الوضع"><span class="look-sw" id="look-mode-sw"></span><span id="look-mode-nm">داكن</span><span class="look-caret" aria-hidden="true"></span></button>
         <button type="button" class="look-btn" id="look-accent-btn" aria-haspopup="true" aria-expanded="false" aria-label="اللون"><span class="look-sw" id="look-accent-sw"></span><span id="look-accent-nm">أخضر</span><span class="look-caret" aria-hidden="true"></span></button>
         <div class="look-menu" id="look-menu" role="menu" hidden></div>
@@ -620,6 +620,8 @@
 
 
 
+
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -695,12 +697,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=126"></script>
+<script defer src="app.js?v=127"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
     if (window.__APPV >= 111) return;
-    try { if (sessionStorage.getItem('heal125')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    try { if (sessionStorage.getItem('heal126')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];
