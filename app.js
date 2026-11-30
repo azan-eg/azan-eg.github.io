@@ -1636,14 +1636,16 @@ window.__APPV = 136;
 
             var count = document.createElement('span');
             count.className = 'dhikr-count';
+            var plain = adhkarTab === 'night' && d.count === 1;
             count.textContent = remaining === 0
                 ? 'تمّت'
-                : ('التكرار: ' + repeatText(d.count) + (cur > 0 ? '، باقي ' + remaining : ''));
+                : (plain ? 'لسه' : ('التكرار: ' + (d.count > 10 ? d.count + ' مرة' : repeatText(d.count)) + (cur > 0 ? '، باقي ' + remaining : '')));
+            if (plain && remaining !== 0) count.hidden = true;
 
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'dhikr-btn';
-            btn.textContent = remaining === 0 ? 'خلصتها' : 'سجّل تكرار';
+            btn.textContent = remaining === 0 ? (plain ? 'تمّت' : 'خلصتها') : (plain ? 'قرأت' : 'سجّل تكرار');
             btn.disabled = remaining === 0;
             btn.addEventListener('click', function () {
                 var now = adhkarDone[key] || 0;
