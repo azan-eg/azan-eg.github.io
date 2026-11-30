@@ -1415,7 +1415,7 @@ button, input, select, textarea { font-family: inherit; font-weight: 600; }
 
 /* ---------- الشاشة الأولى: الصلاة الجاية ---------- */
 .hero { padding: 14px 18px 16px; margin-bottom: 14px; }
-.hero-top { margin-bottom: 6px; justify-content: flex-end; }
+.hero-top { margin-bottom: 6px; justify-content: space-between; }
 .hero-rule, .hero-lead { display: none; }
 .hero h1 { margin-bottom: 2px; }
 .hero .city-picker { margin-top: 10px; }
@@ -2093,6 +2093,17 @@ html[data-accent="green"]:not([data-mode="dark"]) .duatop { color: var(--brand-i
 .look-dot.a-rose { background: #d6457f; }
 .look-dot.a-navy { background: #2c4165; }
 .look-dot[aria-checked="true"] { box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--brand-ink); }
+/* dots in the header card + sun/moon toggle */
+.hero-top .look-dots { gap: 8px; padding: 0; }
+.hero-top .look-dot { width: 26px; height: 26px; border: 2px solid var(--on-brand-line); background: linear-gradient(135deg, #2ec4a1, #0a3d32); }
+.hero-top .look-dot.a-green { background: linear-gradient(135deg, #2ec4a1, #0a3d32); }
+.hero-top .look-dot.a-gold { background: linear-gradient(135deg, #e4be5c, #1a1406); }
+.hero-top .look-dot.a-navy { background: linear-gradient(135deg, #e7cf99, #2c4165); }
+.hero-top .look-dot.a-rose { background: linear-gradient(135deg, #ff8fba, #14090e); }
+.hero-top .look-dot[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--on-brand-soft); }
+.look-btn svg { display: none; }
+html[data-mode="dark"] .look-btn .ic-sun { display: block; }
+html[data-mode="light"] .look-btn .ic-moon { display: block; }
 .look-seg button:focus-visible, .look-dot:focus-visible, .look-btn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .look-seg button:focus:not(:focus-visible), .look-dot:focus:not(:focus-visible) { outline: none; }
 html[data-accent="rose"]:not([data-mode="dark"]) .hijri,
