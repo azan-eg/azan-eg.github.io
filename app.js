@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 117;
+window.__APPV = 118;
 (function () {
     'use strict';
 
@@ -3618,7 +3618,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             b.className = 'st-card';
             b.setAttribute('data-st', s.id);
             var img = document.createElement('img');
-            img.src = 'stories/' + s.id + '-t.webp?v=1';
+            img.src = 'stories/' + s.id + '-t.webp?v=' + (s.id === 'ayyub' ? 2 : 1);
             img.alt = '';
             img.loading = 'lazy';
             img.width = 320; img.height = 320;
@@ -3699,7 +3699,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         view.appendChild(back);
         var hero = document.createElement('img');
         hero.className = 'st-hero';
-        hero.src = 'stories/' + id + '.webp?v=1';
+        hero.src = 'stories/' + id + '.webp?v=' + (id === 'ayyub' ? 2 : 1);
         hero.alt = meta.f;
         hero.width = 720; hero.height = 720;
         view.appendChild(hero);
@@ -3785,6 +3785,29 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             if (e.target.closest && e.target.closest('[data-open="stories"]')) stClose();
         });
         stApplyHide();
+    })();
+
+    /* إشعار "جديد" مرة واحدة لكل جهاز: لتغيير الإشعار في إصدار جاي غيّر id وtext وgo */
+    (function () {
+        var NEWS = { id: 'stories1', text: 'جديد: قصص القرآن مع التلاوة', btn: 'افتحها', go: ['more', 'stories'] };
+        var box = $('news');
+        if (!box) return;
+        var seen = '';
+        try { seen = localStorage.getItem('news.seen.v1') || ''; } catch (e) { /* ignore */ }
+        if (seen === NEWS.id) return;
+        function done() {
+            box.hidden = true;
+            try { localStorage.setItem('news.seen.v1', NEWS.id); } catch (e) { /* ignore */ }
+        }
+        $('news-t').textContent = NEWS.text;
+        $('news-go').textContent = NEWS.btn;
+        box.hidden = false;
+        $('news-x').addEventListener('click', done);
+        $('news-go').addEventListener('click', function () {
+            done();
+            showView(NEWS.go[0]);
+            if (NEWS.go[1]) { showMore(NEWS.go[1]); if (NEWS.go[1] === 'stories') stClose(); }
+        });
     })();
 
     function pageStart(Q, p) { return Q.p[p - 1]; }
