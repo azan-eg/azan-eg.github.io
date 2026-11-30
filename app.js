@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 113;
+window.__APPV = 114;
 (function () {
     'use strict';
 
@@ -735,7 +735,7 @@ window.__APPV = 113;
         var cc = city;
         var i = 2;
         (function step() {
-            if (i > 8 || city !== cc) return;
+            if (i > 13 || city !== cc) return;
             var d = new Date(day.getTime());
             d.setDate(d.getDate() + i);
             i++;
