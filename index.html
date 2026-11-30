@@ -54,7 +54,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=90" />
+<link rel="stylesheet" href="app.css?v=91" />
 </head>
 <body>
 <main class="page">
@@ -62,9 +62,13 @@
   <header class="hero">
     <div class="hero-top">
       <div class="look" id="look" data-view="home">
-        <button type="button" class="look-btn" id="look-mode-btn" aria-haspopup="true" aria-expanded="false" aria-label="الوضع"><span class="look-sw" id="look-mode-sw"></span><span id="look-mode-nm">داكن</span><span class="look-caret" aria-hidden="true"></span></button>
-        <button type="button" class="look-btn" id="look-accent-btn" aria-haspopup="true" aria-expanded="false" aria-label="اللون"><span class="look-sw" id="look-accent-sw"></span><span id="look-accent-nm">أخضر</span><span class="look-caret" aria-hidden="true"></span></button>
-        <div class="look-menu" id="look-menu" role="menu" hidden></div>
+        <button type="button" class="look-btn" id="look-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="المظهر واللون"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.3 0 2-.9 2-1.9 0-1.4-1.3-1.8-1.3-2.9 0-.9.8-1.6 1.8-1.6h1.6a4.9 4.9 0 0 0 4.9-4.9c0-3.7-4-6.3-9-6.3Z"/><circle cx="8.1" cy="10.1" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.9" cy="10.1" r="1.05" fill="currentColor" stroke="none"/></svg></button>
+        <div class="look-sheet" id="look-sheet" role="dialog" aria-label="المظهر واللون" hidden>
+          <p class="look-h">الوضع</p>
+          <div class="look-seg" id="look-modes" role="radiogroup" aria-label="الوضع"></div>
+          <p class="look-h">اللون</p>
+          <div class="look-dots" id="look-accents" role="radiogroup" aria-label="اللون"></div>
+        </div>
       </div>
     </div>
 
@@ -625,6 +629,7 @@
 
 
 
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -700,12 +705,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=129"></script>
+<script defer src="app.js?v=130"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
     if (window.__APPV >= 111) return;
-    try { if (sessionStorage.getItem('heal128')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    try { if (sessionStorage.getItem('heal129')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

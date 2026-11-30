@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 129;
+window.__APPV = 130;
 (function () {
     'use strict';
 
@@ -1760,6 +1760,7 @@ window.__APPV = 129;
     var MODES = [['light', 'فاتح'], ['dark', 'داكن']];
     var ACCENTS = [['green', 'أخضر'], ['gold', 'ذهبي'], ['rose', 'وردي'], ['navy', 'كحلي']];
     var look = { mode: document.documentElement.getAttribute('data-mode') || 'dark', accent: document.documentElement.getAttribute('data-accent') || 'green' };
+    var lookPaint = null;
     function nameOf(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return ''; }
     function applyLook(save) {
         var root = document.documentElement;
@@ -1770,38 +1771,47 @@ window.__APPV = 129;
         var a = $('look-mode-nm'), b = $('look-accent-nm');
         if (a) a.textContent = nameOf(MODES, look.mode);
         if (b) b.textContent = nameOf(ACCENTS, look.accent);
-        if ($('look-mode-sw')) $('look-mode-sw').className = 'look-sw m-' + look.mode;
-        if ($('look-accent-sw')) $('look-accent-sw').className = 'look-sw a-' + look.accent;
+        if (lookPaint) lookPaint();
         if (save) {
             try { localStorage.setItem('mode.v1', look.mode); localStorage.setItem('accent.v1', look.accent); } catch (e) { /* private mode */ }
         }
     }
     (function () {
-        var menu = $('look-menu'), mb = $('look-mode-btn'), ab = $('look-accent-btn'), openFor = null;
-        if (!menu || !mb || !ab) return;
-        function close() { menu.hidden = true; mb.setAttribute('aria-expanded', 'false'); ab.setAttribute('aria-expanded', 'false'); openFor = null; }
-        function open(kind) {
-            var list = kind === 'mode' ? MODES : ACCENTS, cur = kind === 'mode' ? look.mode : look.accent;
-            menu.innerHTML = '';
-            list.forEach(function (it) {
+        var btn = $('look-btn'), sheet = $('look-sheet'), mBox = $('look-modes'), aBox = $('look-accents');
+        if (!btn || !sheet || !mBox || !aBox) return;
+        function build() {
+            mBox.innerHTML = ''; aBox.innerHTML = '';
+            MODES.forEach(function (it) {
                 var o = document.createElement('button');
-                o.type = 'button'; o.className = 'look-item'; o.setAttribute('role', 'menuitemradio');
-                o.setAttribute('aria-checked', it[0] === cur ? 'true' : 'false');
-                o.innerHTML = '<span class="look-sw ' + (kind === 'mode' ? 'm-' : 'a-') + it[0] + '"></span><span>' + it[1] + '</span>';
-                o.addEventListener('click', function () {
-                    if (kind === 'mode') look.mode = it[0]; else look.accent = it[0];
-                    applyLook(true); close();
-                });
-                menu.appendChild(o);
+                o.type = 'button'; o.setAttribute('role', 'radio'); o.setAttribute('data-k', it[0]);
+                o.textContent = it[1];
+                o.addEventListener('click', function () { look.mode = it[0]; applyLook(true); });
+                mBox.appendChild(o);
             });
-            menu.className = 'look-menu ' + (kind === 'mode' ? 'at-mode' : 'at-accent');
-            menu.hidden = false; openFor = kind;
-            (kind === 'mode' ? mb : ab).setAttribute('aria-expanded', 'true');
+            ACCENTS.forEach(function (it) {
+                var o = document.createElement('button');
+                o.type = 'button'; o.className = 'look-dot a-' + it[0];
+                o.setAttribute('role', 'radio'); o.setAttribute('data-k', it[0]);
+                o.setAttribute('aria-label', it[1]); o.title = it[1];
+                o.addEventListener('click', function () { look.accent = it[0]; applyLook(true); });
+                aBox.appendChild(o);
+            });
         }
-        mb.addEventListener('click', function (e) { e.stopPropagation(); if (openFor === 'mode') close(); else { close(); open('mode'); } });
-        ab.addEventListener('click', function (e) { e.stopPropagation(); if (openFor === 'accent') close(); else { close(); open('accent'); } });
-        document.addEventListener('click', function (e) { if (openFor && !menu.contains(e.target)) close(); });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+        function paint() {
+            var i, ms = mBox.children, as = aBox.children;
+            for (i = 0; i < ms.length; i++) ms[i].setAttribute('aria-checked', ms[i].getAttribute('data-k') === look.mode ? 'true' : 'false');
+            for (i = 0; i < as.length; i++) as[i].setAttribute('aria-checked', as[i].getAttribute('data-k') === look.accent ? 'true' : 'false');
+        }
+        function close() { sheet.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+        build(); paint(); lookPaint = paint;
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!sheet.hidden) { close(); return; }
+            paint();
+            sheet.hidden = false; btn.setAttribute('aria-expanded', 'true');
+        });
+        document.addEventListener('click', function (e) { if (!sheet.hidden && !sheet.contains(e.target)) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
     })();
 
     /* ---------- adhan audio ---------- */

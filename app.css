@@ -2058,23 +2058,25 @@ html[data-accent="gold"]:not([data-mode="dark"]) .duatop { color: #8a6a1c; }
 html[data-accent="green"]:not([data-mode="dark"]) .duatop { color: var(--brand-ink); }
 
 /* أزرار المظهر في الهيدر */
-.look { position: relative; display: inline-flex; gap: 8px; }
-.look-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--on-brand-line); background: var(--on-brand-soft); color: var(--on-brand); font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
-.look-caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; opacity: .75; }
-.look-sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.22); flex: none; }
-.look-sw.m-dark { background: linear-gradient(135deg, #2a3b34 50%, #0b1512 50%); }
-.look-sw.m-light { background: linear-gradient(135deg, #ffffff 50%, #ece6da 50%); }
-.look-sw.a-green { background: #12866f; }
-.look-sw.a-gold { background: #d2ab45; }
-.look-sw.a-rose { background: #d6457f; }
-.look-sw.a-navy { background: #2c4165; }
-.look-menu { position: absolute; top: calc(100% + 6px); inset-inline-start: 0; z-index: 30; min-width: 150px; padding: 6px; border-radius: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); box-shadow: 0 10px 28px var(--shadow); }
-.look-menu[hidden] { display: none; }
-.look-menu.at-accent { inset-inline-start: 96px; }
-.look-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; text-align: start; }
-.look-item .look-sw { width: 20px; height: 20px; }
-.look-item[aria-checked="true"] { background: var(--soft); color: var(--brand-ink); }
-.look-item[aria-checked="true"]::after { content: "✓"; margin-inline-start: auto; font-weight: 800; }
+/* زر المظهر الواحد + لوحة الوضع واللون */
+.look { position: relative; display: inline-flex; }
+.look-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1.5px solid var(--on-brand-line); background: var(--on-brand-soft); color: var(--on-brand); cursor: pointer; }
+.look-btn[aria-expanded="true"] { background: var(--on-brand); color: var(--brand-1); border-color: var(--on-brand); }
+.look-sheet { position: absolute; top: calc(100% + 8px); inset-inline-start: 0; z-index: 40; width: 214px; padding: 12px 13px 13px; border-radius: 18px; background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); box-shadow: 0 12px 30px var(--shadow); }
+.look-sheet[hidden] { display: none; }
+.look-h { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.look-seg { display: flex; gap: 4px; margin-bottom: 12px; padding: 3px; border-radius: 12px; background: var(--soft-2); border: 1px solid var(--hairline); }
+.look-seg button { flex: 1; min-height: 32px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.look-seg button[aria-checked="true"] { background: var(--surface); color: var(--brand-ink); box-shadow: inset 0 0 0 1.5px var(--brand-ink); }
+.look-dots { display: flex; gap: 11px; padding: 2px; }
+.look-dot { width: 29px; height: 29px; padding: 0; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.2); cursor: pointer; }
+.look-dot.a-green { background: #12866f; }
+.look-dot.a-gold { background: #d2ab45; }
+.look-dot.a-rose { background: #d6457f; }
+.look-dot.a-navy { background: #2c4165; }
+.look-dot[aria-checked="true"] { box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--brand-ink); }
+.look-seg button:focus-visible, .look-dot:focus-visible, .look-btn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.look-seg button:focus:not(:focus-visible), .look-dot:focus:not(:focus-visible) { outline: none; }
 html[data-accent="rose"]:not([data-mode="dark"]) .hijri,
 html[data-accent="rose"]:not([data-mode="dark"]) .next-value,
 html[data-accent="rose"]:not([data-mode="dark"]) .next-at,
