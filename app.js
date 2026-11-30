@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 135;
+window.__APPV = 136;
 (function () {
     'use strict';
 
@@ -1568,10 +1568,55 @@ window.__APPV = 135;
         try { renderMyDay(); } catch (e) { /* later */ }
     }
 
+    function srcLink(d) {
+        var a = document.createElement('a');
+        a.className = 'src-link';
+        a.href = d.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'المصدر: ' + d.src;
+        return a;
+    }
+
+    function fillQuranText(d, el, row) {
+        el.textContent = 'جاري التحميل...';
+        loadQuran().then(function (Q) {
+            var parts = [];
+            d.q.forEach(function (r) {
+                var ayat = Q.a[r[0] - 1], seg = [];
+                for (var i = r[1]; i <= r[2]; i++) seg.push(ayat[i - 1] + ' \u06DD' + arNum(i));
+                parts.push(seg.join(' '));
+            });
+            el.textContent = parts.join('\n\n');
+            el.style.whiteSpace = 'pre-line';
+        }).catch(function () { el.textContent = 'تعذّر تحميل نص المصحف. جرّب مرة ثانية.'; });
+    }
+
     function renderAdhkar() {
-        var list = adhkarTab === 'morning' ? MORNING : EVENING;
+        var list = adhkarTab === 'morning' ? MORNING : (adhkarTab === 'night' ? NIGHT : EVENING);
         var wrap = $('adhkar-list');
         wrap.innerHTML = '';
+        var cap = $('adhkar-caption');
+        if (cap) cap.textContent = adhkarTab === 'night'
+            ? 'كل ذكر منسوب لمصدره من الصحيحين أو السنن (sunnah.com). الآيات من المصحف في التطبيق.'
+            : 'نصوص الأذكار من كتاب حصن المسلم، بابي أذكار الصباح وأذكار المساء.';
+
+        if (adhkarTab === 'night') {
+            var pre = document.createElement('div');
+            pre.className = 'dhikr dhikr-pre';
+            var ph = document.createElement('p');
+            ph.className = 'dhikr-pre-title';
+            ph.textContent = 'قبل ما تنام';
+            pre.appendChild(ph);
+            NIGHT_PRE.forEach(function (it) {
+                var r = document.createElement('p');
+                r.className = 'dhikr-pre-item';
+                r.appendChild(document.createTextNode(it.text + ' '));
+                r.appendChild(srcLink(it));
+                pre.appendChild(r);
+            });
+            wrap.appendChild(pre);
+        }
 
         list.forEach(function (d) {
             var key = adhkarTab + '-' + d.id;
@@ -1583,7 +1628,8 @@ window.__APPV = 135;
 
             var text = document.createElement('p');
             text.className = 'dhikr-text';
-            text.textContent = d.text;
+            text.textContent = d.text || '';
+            if (d.q) fillQuranText(d, text, row);
 
             var foot = document.createElement('div');
             foot.className = 'dhikr-foot';
@@ -1611,7 +1657,29 @@ window.__APPV = 135;
 
             foot.appendChild(count);
             foot.appendChild(btn);
-            row.appendChild(text);
+            if (d.q && d.long) {
+                var det = document.createElement('details');
+                det.className = 'dhikr-more';
+                var sm = document.createElement('summary');
+                sm.textContent = d.label || 'اقرأ النص';
+                det.appendChild(sm);
+                det.appendChild(text);
+                row.appendChild(det);
+            } else {
+                row.appendChild(text);
+            }
+            if (d.note) {
+                var nt = document.createElement('p');
+                nt.className = 'dhikr-note';
+                nt.textContent = d.note;
+                row.appendChild(nt);
+            }
+            if (d.src) {
+                var sp = document.createElement('p');
+                sp.className = 'dhikr-src';
+                sp.appendChild(srcLink(d));
+                row.appendChild(sp);
+            }
             row.appendChild(foot);
             wrap.appendChild(row);
         });
@@ -3033,7 +3101,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
     var dayPlan = read('dayplan.v1', {}) || {};
 
     function adhkarComplete(tab) {
-        var list = tab === 'morning' ? MORNING : EVENING;
+        var list = tab === 'morning' ? MORNING : (tab === 'night' ? NIGHT : EVENING);
         return list.every(function (d) { return (adhkarDone[tab + '-' + d.id] || 0) >= d.count; });
     }
 

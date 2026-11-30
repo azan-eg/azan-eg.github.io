@@ -2121,3 +2121,13 @@ html[data-cc="SY"] #tabbar [data-tab="cal"] { display: none; }
 #day-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,.8) 50%, transparent 80%); transform: translateX(130%); animation: day-gold-shimmer 3.2s ease-in-out infinite; }
 @keyframes day-gold-shimmer { 0%, 15% { transform: translateX(130%); } 70%, 100% { transform: translateX(-130%); } }
 @media (prefers-reduced-motion: reduce) { #day-fill::after { animation: none; transform: none; opacity: .2; } }
+
+/* أذكار النوم */
+.dhikr-pre { gap: 6px; }
+.dhikr-pre-title { margin: 0; font-weight: 700; color: var(--brand-ink); }
+.dhikr-pre-item { margin: 0; font-size: 15px; line-height: 1.9; color: var(--ink); }
+.dhikr-src, .dhikr-note { margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--muted, #6b7a72); }
+.src-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.dhikr-more > summary { cursor: pointer; font-weight: 600; color: var(--brand-ink); min-height: 32px; }
+.dhikr-more > .dhikr-text { margin-top: 8px; }
+.dhikr-pre-item .src-link { display: block; font-size: 12.5px; opacity: .75; }

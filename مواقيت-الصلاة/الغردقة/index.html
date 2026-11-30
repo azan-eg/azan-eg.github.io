@@ -55,7 +55,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=96" />
+<link rel="stylesheet" href="app.css?v=97" />
 </head>
 <body>
 <main class="page">
@@ -236,12 +236,13 @@
     <div class="tabs" id="adhkar-tabs">
       <button type="button" class="tab" data-tab="morning">أذكار الصباح</button>
       <button type="button" class="tab" data-tab="evening">أذكار المساء</button>
+      <button type="button" class="tab" data-tab="night">أذكار النوم</button>
     </div>
     <div id="adhkar-list"></div>
     <div class="tasbeeh-meta">
       <button type="button" class="reset-btn" id="adhkar-reset">ابدأ الأذكار من الأول</button>
     </div>
-    <p class="caption">نصوص الأذكار من كتاب حصن المسلم، بابي أذكار الصباح وأذكار المساء.</p>
+    <p class="caption" id="adhkar-caption">نصوص الأذكار من كتاب حصن المسلم، بابي أذكار الصباح وأذكار المساء.</p>
   </section>
 
   <section class="block" data-view="quran" id="mushaf-card">
@@ -638,6 +639,7 @@
 
 
 
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -711,15 +713,15 @@
   </div>
 </div>
 <script>window.__CITY="الغردقة";</script>
-<script defer src="data.js?v=3"></script>
+<script defer src="data.js?v=4"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=135"></script>
+<script defer src="app.js?v=136"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
     if (window.__APPV >= 111) return;
-    try { if (sessionStorage.getItem('heal134')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    try { if (sessionStorage.getItem('heal135')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];
