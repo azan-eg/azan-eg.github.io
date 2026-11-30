@@ -1,0 +1,9 @@
+audio/cover-quran.jpg — cover photo for the Quran player card (home screen)
+
+Photo: rawpixel.com — CC0 1.0 (public domain, no attribution required).
+Source page: https://www.rawpixel.com/image/5950167/free-public-domain-cc0-photo
+Found through the Openverse CC0 / public-domain filter.
+
+Taken 30 Nov 2026. Cropped square and given a warm sepia tone; 400x400, 18.6 KB.
+One shared cover for all surahs. CC0 does not require a credit line, so none is
+shown in the app; this note is the record of where the image came from.
