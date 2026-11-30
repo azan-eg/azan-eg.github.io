@@ -48,7 +48,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=85" />
+<link rel="stylesheet" href="app.css?v=86" />
 </head>
 <body>
 <main class="page">
@@ -86,7 +86,7 @@
   </div>
 
   <div class="news" id="news" data-view="home" hidden>
-    <span class="news-t" id="news-t"></span>
+    <span class="news-b"><span class="news-h">جديد في التطبيق</span><span class="news-t" id="news-t"></span></span>
     <button type="button" class="news-go" id="news-go"></button>
     <button type="button" class="news-x" id="news-x" aria-label="إغلاق">&times;</button>
   </div>
@@ -601,6 +601,7 @@
 
 
 
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -676,12 +677,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=119"></script>
+<script defer src="app.js?v=120"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
     if (window.__APPV >= 111) return;
-    try { if (sessionStorage.getItem('heal118')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    try { if (sessionStorage.getItem('heal119')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

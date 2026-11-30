@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 119;
+window.__APPV = 120;
 (function () {
     'use strict';
 
@@ -3813,26 +3813,30 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         stApplyHide();
     })();
 
-    /* إشعار "جديد" مرة واحدة لكل جهاز: لتغيير الإشعار في إصدار جاي غيّر id وtext وgo */
+    /* إشعار "جديد": كل تحديث مهم = سطر جديد في آخر القائمة (id فريد، text، btn، go = [الشاشة، القسم]).
+       يظهر آخر سطر لم يُشاهَد فقط، مرة واحدة لكل جهاز، وبيتقفل بالزر أو بالـ× */
     (function () {
-        var NEWS = { id: 'stories1', text: 'جديد: قصص القرآن مع التلاوة', btn: 'افتحها', go: ['more', 'stories'] };
+        var NEWS = [
+            { id: 'stories1', text: 'قصص القرآن مع التلاوة', btn: 'افتحها', go: ['more', 'stories'] }
+        ];
         var box = $('news');
-        if (!box) return;
+        if (!box || !NEWS.length) return;
+        var cur = NEWS[NEWS.length - 1];
         var seen = '';
         try { seen = localStorage.getItem('news.seen.v1') || ''; } catch (e) { /* ignore */ }
-        if (seen === NEWS.id) return;
+        if (seen === cur.id) return;
         function done() {
             box.hidden = true;
-            try { localStorage.setItem('news.seen.v1', NEWS.id); } catch (e) { /* ignore */ }
+            try { localStorage.setItem('news.seen.v1', cur.id); } catch (e) { /* ignore */ }
         }
-        $('news-t').textContent = NEWS.text;
-        $('news-go').textContent = NEWS.btn;
+        $('news-t').textContent = cur.text;
+        $('news-go').textContent = cur.btn;
         box.hidden = false;
         $('news-x').addEventListener('click', done);
         $('news-go').addEventListener('click', function () {
             done();
-            showView(NEWS.go[0]);
-            if (NEWS.go[1]) { showMore(NEWS.go[1]); if (NEWS.go[1] === 'stories') stClose(); }
+            showView(cur.go[0]);
+            if (cur.go[1]) { showMore(cur.go[1]); if (cur.go[1] === 'stories') stClose(); }
         });
     })();
 
