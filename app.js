@@ -453,6 +453,8 @@ window.__APPV = 128;
             hn.textContent = base;
         }
         if (h1) h1.textContent = sa ? OFFC[COUNTRY].title : 'مواقيت الصلاة في مصر';
+        document.documentElement.setAttribute('data-cc', COUNTRY);
+        try { if (COUNTRY === 'SY' && typeof curView !== 'undefined' && curView === 'cal') showView('home'); } catch (e) { /* ignore */ }
         try { if (window.__pushCountry) window.__pushCountry(); } catch (e) { /* ignore */ }
     }
     function normAr(s) {
@@ -659,7 +661,7 @@ window.__APPV = 128;
         var years = {};
         cands.forEach(function (u) { years[u.getUTCFullYear()] = 1; });
         var ys = Object.keys(years);
-        return Promise.all([Promise.all(ys.map(function (y) { return saYear(c, +y); })), saHijriTable(c.cc)]).then(function (r) {
+        return Promise.all([Promise.all(ys.map(function (y) { return saYear(c, +y); })), c.cc === 'SY' ? Promise.resolve(null) : saHijriTable(c.cc)]).then(function (r) {
             var rows = {};
             ys.forEach(function (y, i) { rows[y] = r[0][i]; });
             var tab = r[1];
@@ -680,6 +682,7 @@ window.__APPV = 128;
                 out[k] = pad(pick.inst.getHours()) + ':' + pad(pick.inst.getMinutes());
                 if (k === 'Dhuhr') dhuhrCity = pick.u;
             });
+            if (c.cc === 'SY') return { timings: out, hijri: saWk.format(dhuhrCity), hp: null };
             var h = saHijriOf(tab, dhuhrCity);
             if (!h) throw new Error('sa-hijri');
             return {
@@ -3603,6 +3606,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
 
     function showView(v, noScroll) {
         if (VIEW_IDS.indexOf(v) < 0) v = 'home';
+        if (v === 'cal' && COUNTRY === 'SY') v = 'home';
         curView = v;
         document.documentElement.setAttribute('data-view', v);
         if (v === 'more' && !noScroll) showMore('');

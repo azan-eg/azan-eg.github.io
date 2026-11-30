@@ -3,7 +3,7 @@ var CACHE = 'prayer-v157';
 var SHELL = [
     './',
     'index.html',
-    'app.css?v=89',
+    'app.css?v=90',
     'app-bridge.js?v=1',
     'app.js?v=128',
     'data.js?v=3',

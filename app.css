@@ -2081,3 +2081,6 @@ html[data-accent="rose"]:not([data-mode="dark"]) .next-at,
 html[data-accent="rose"]:not([data-mode="dark"]) .hero-note,
 html[data-accent="rose"]:not([data-mode="dark"]) .credit { color: #ffffff; }
 html[data-accent="rose"]:not([data-mode="dark"]) .credit { border-color: rgba(255, 255, 255, 0.55); }
+
+/* سوريا: مفيش تقويم هجري رسمي، فتبويب التقويم مخفي */
+html[data-cc="SY"] #tabbar [data-tab="cal"] { display: none; }
