@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 125;
+window.__APPV = 126;
 (function () {
     'use strict';
 
@@ -1753,7 +1753,7 @@ window.__APPV = 125;
     /* ---------- themes ---------- */
 
     var DARK_BAR = { green: '#0b1512', gold: '#070604', navy: '#0f1724', rose: '#0a0608' };
-    var MODES = [['dark', 'داكن'], ['light', 'فاتح']];
+    var MODES = [['light', 'فاتح'], ['dark', 'داكن']];
     var ACCENTS = [['green', 'أخضر'], ['gold', 'ذهبي'], ['rose', 'وردي'], ['navy', 'كحلي']];
     var look = { mode: document.documentElement.getAttribute('data-mode') || 'dark', accent: document.documentElement.getAttribute('data-accent') || 'green' };
     function nameOf(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return ''; }
