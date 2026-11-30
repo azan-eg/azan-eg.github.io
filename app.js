@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 110;
+window.__APPV = 111;
 (function () {
     'use strict';
 
@@ -3453,6 +3453,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             shLast = t;
             shCount.n += 1;
             store('share.v1', shCount);
+            try { fetch('https://adhan-push.ahmedmohamedgamal1o1.workers.dev/share', { method: 'POST', keepalive: true, mode: 'cors', headers: { 'content-type': 'text/plain' }, body: '1' }).catch(function () {}); } catch (e) { /* ignore */ }
             renderShareCount();
             replayClass($('share-count'), 'tap', 600);
             cheerToast('جزاك الله خير', false);
