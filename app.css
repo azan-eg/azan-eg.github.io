@@ -2082,7 +2082,7 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .st-tf { padding: 0 0 12px; }
 .st-tf b { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
 .st-tf p { margin: 0; font-size: 15px; line-height: 2; color: var(--ink); white-space: pre-line; }
-.st-credit { margin: 18px 0 4px; text-align: center; font-size: 11px; color: var(--ink-2); opacity: .7; direction: ltr; }
+.st-credit { margin: 8px 0 4px; text-align: center; font-size: 11px; color: var(--ink-2); opacity: .7; direction: rtl; }
 .st-setting { margin-top: 12px; }
 
 .st-play { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; margin-top: 10px; border: 1px solid var(--panel-line); border-radius: 999px; background: transparent; color: var(--accent); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
@@ -2095,3 +2095,20 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 .news-t { flex: 1; font-size: 14.5px; font-weight: 600; color: var(--ink); }
 .news-go { font: inherit; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; cursor: pointer; background: var(--brand-2); color: #0B1512; }
 .news-x { font: inherit; font-size: 22px; line-height: 1; min-width: 40px; min-height: 40px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+
+.st-lead { font-weight: 600; color: var(--ink); }
+.st-sec { margin: 0 0 12px; border: 1px solid var(--panel-line); border-radius: 16px; background: var(--panel); padding: 0 14px; }
+.st-sec > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 52px; font-weight: 700; font-size: 16px; color: var(--ink); cursor: pointer; }
+.st-sec > summary::-webkit-details-marker { display: none; }
+.st-sec[open] > summary { border-bottom: 1px solid var(--panel-line); margin-bottom: 12px; }
+.st-sec .st-ayat { background: transparent; padding: 10px 0; border: 0; border-top: 1px dashed var(--panel-line); border-radius: 0; margin: 0; }
+.st-sec .st-nar:last-of-type { margin-bottom: 8px; }
+.st-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand-2); color: #0B1512; font-size: 14px; flex: none; }
+.st-les { margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--panel-line); border-radius: 16px; background: var(--panel); }
+.st-h { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+.st-les ol { margin: 0; padding: 0 20px 0 0; line-height: 1.9; color: var(--ink-2); font-size: 15.5px; }
+.st-credit:last-child { direction: ltr; margin-top: 14px; }
+.st-sub { margin: -6px 0 14px; text-align: center; color: var(--ink-2); font-size: 15px; }
+.st-sec .st-nar + .st-ayat { margin-top: 0; }
+
+.st-sira { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--panel-line); color: var(--muted, var(--ink)); font-size: 12.5px; font-weight: 700; }

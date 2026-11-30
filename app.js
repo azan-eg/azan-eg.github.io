@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 118;
+window.__APPV = 119;
 (function () {
     'use strict';
 
@@ -3703,7 +3703,8 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         hero.alt = meta.f;
         hero.width = 720; hero.height = 720;
         view.appendChild(hero);
-        view.appendChild(stEl('h3', 'st-title', meta.f));
+        var ttl = stEl('h3', 'st-title', meta.f); view.appendChild(ttl);
+        var ttl2 = stEl('p', 'st-sub'); ttl2.hidden = true; view.appendChild(ttl2);
         var body = stEl('div', 'st-body');
         body.appendChild(stEl('p', 'panel-note', 'جاري التحميل…'));
         view.appendChild(body);
@@ -3712,47 +3713,72 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         Promise.all([stLoad(id), loadQuran()]).then(function (res) {
             var j = res[0], Q = res[1];
             body.innerHTML = '';
-            body.appendChild(stEl('p', 'st-nar', j.n));
             var amsg = stEl('p', 'panel-note st-amsg'); amsg.hidden = true;
-            var all = [];
-            j.segs.forEach(function (sg) { for (var v = sg[1]; v <= sg[2]; v++) all.push([sg[0], v]); });
-            var allb = stEl('button', 'st-play st-play-all', '\u25B6 استمع للقصة كلها');
-            allb.type = 'button'; allb.setAttribute('data-l', allb.textContent); stBtns.push(allb);
-            allb.addEventListener('click', function () { stAPlay(allb, all, amsg); });
-            body.appendChild(allb);
-            body.appendChild(amsg);
-            j.segs.forEach(function (sg) {
-                var s = sg[0], a = sg[1], b = sg[2];
+            function range(r) { var o = []; for (var v = r[1]; v <= r[2]; v++) o.push([r[0], v]); return o; }
+            function vblock(r) {
+                var s = r[0], a = r[1], b = r[2];
                 var box = stEl('div', 'st-ayat');
-                box.appendChild(stEl('div', 'st-ref', 'سورة ' + Q.n[s - 1] + '، الآيات ' + arNum(a) + '-' + arNum(b)));
+                box.appendChild(stEl('div', 'st-ref', 'سورة ' + Q.n[s - 1] + '، ' + (a === b ? 'الآية ' + arNum(a) : 'الآيات ' + arNum(a) + '-' + arNum(b))));
                 var p = stEl('p', 'st-verse');
                 var txt = '';
                 for (var v = a; v <= b; v++) txt += Q.a[s - 1][v - 1] + ' \uFD3F' + arNum(v) + '\uFD3E ';
                 p.textContent = txt.trim();
                 box.appendChild(p);
-                var items = [];
-                for (var w = a; w <= b; w++) items.push([s, w]);
                 var pb = stEl('button', 'st-play', '\u25B6 استمع');
                 pb.type = 'button'; pb.setAttribute('data-l', pb.textContent); stBtns.push(pb);
-                pb.addEventListener('click', function () { stAPlay(pb, items, amsg); });
+                pb.addEventListener('click', function () { stAPlay(pb, range(r), amsg); });
                 box.appendChild(pb);
-                body.appendChild(box);
+                return box;
+            }
+            var all = [], names = [];
+            function addName(s) { var n = Q.n[s - 1]; if (names.indexOf(n) < 0) names.push(n); }
+            function eachV(items, fn) { items.forEach(function (x) { if (typeof x !== 'string') fn(x); }); }
+            j.secs.forEach(function (sec) { eachV(sec.b, function (r) { all = all.concat(range(r)); addName(r[0]); }); });
+            eachV(j.i, function (r) { all = all.concat(range(r)); addName(r[0]); });
+            eachV(j.c, function (r) { all = all.concat(range(r)); addName(r[0]); });
+            if (j.t1) { ttl.textContent = j.t1; if (j.t2) { ttl2.textContent = j.t2; ttl2.hidden = false; } }
+            function put(host, items, cls) { items.forEach(function (x) { host.appendChild(typeof x === 'string' ? stEl('p', cls || 'st-nar', x) : vblock(x)); }); }
+            put(body, j.i, 'st-nar st-lead');
+            var allb = stEl('button', 'st-play st-play-all', '\u25B6 استمع للقصة كلها');
+            allb.type = 'button'; allb.setAttribute('data-l', allb.textContent); stBtns.push(allb);
+            allb.addEventListener('click', function () { stAPlay(allb, all, amsg); });
+            body.appendChild(allb);
+            body.appendChild(amsg);
+            j.secs.forEach(function (sec, i) {
+                var d = document.createElement('details');
+                d.className = 'st-sec';
+                if (i === 0) d.open = true;
+                var sm = document.createElement('summary');
+                sm.appendChild(stEl('span', 'st-num', arNum(i + 1)));
+                sm.appendChild(document.createTextNode(sec.h));
+                d.appendChild(sm);
+                if (sec.sira) d.appendChild(stEl('p', 'st-sira', 'من كتب السيرة، وليس من القرآن أو الحديث'));
+                put(d, sec.b);
+                body.appendChild(d);
             });
             if (j.h) {
                 var h = stEl('blockquote', 'st-hadith', j.h.t);
                 h.appendChild(stEl('cite', 'share-src', j.h.s));
                 body.appendChild(h);
             }
-            var d = stEl('details', 'st-tafsir');
-            d.appendChild(stEl('summary', '', 'تفسير السعدي'));
+            var les = stEl('div', 'st-les');
+            les.appendChild(stEl('h4', 'st-h', 'الدروس المستفادة'));
+            var ol = document.createElement('ol');
+            j.les.forEach(function (x) { ol.appendChild(stEl('li', '', x)); });
+            les.appendChild(ol);
+            body.appendChild(les);
+            put(body, j.c);
+            var d2 = stEl('details', 'st-tafsir');
+            d2.appendChild(stEl('summary', '', 'تفسير السعدي'));
             j.tafsir.forEach(function (t) {
                 if (!t[3]) return;
                 var row = stEl('div', 'st-tf');
                 row.appendChild(stEl('b', '', 'سورة ' + Q.n[t[0] - 1] + '، ' + (t[1] === t[2] ? 'الآية ' + arNum(t[1]) : 'الآيات ' + arNum(t[1]) + '-' + arNum(t[2]))));
                 row.appendChild(stEl('p', '', t[3]));
-                d.appendChild(row);
+                d2.appendChild(row);
             });
-            body.appendChild(d);
+            body.appendChild(d2);
+            body.appendChild(stEl('p', 'st-credit', 'المصدر: القرآن الكريم، سور ' + names.join(' و') + '، وتفسير السعدي.'));
             body.appendChild(stEl('p', 'st-credit', 'التلاوة: الشيخ محمود خليل الحصري، من everyayah.com'));
             body.appendChild(stEl('p', 'st-credit', 'made by Ahmed Gamal'));
         }).catch(function () {
