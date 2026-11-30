@@ -47,7 +47,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=79" />
+<link rel="stylesheet" href="app.css?v=81" />
 </head>
 <body>
 <main class="page">
@@ -368,6 +368,7 @@
     <h2 class="section-title">المزيد</h2>
     <div class="more-list">
       <button type="button" class="more-row more-feat" data-open="jannah"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 21.5c.3-4 .4-7.5.1-10.5"/><path d="M12.3 11C10 8.6 6.6 8.6 3.8 10.8"/><path d="M12.3 11C10.6 7.6 8 6.2 4.8 6.6"/><path d="M12.3 11c2.3-2.4 5.7-2.4 8.5-.2"/><path d="M12.3 11c1.7-3.4 4.3-4.8 7.5-4.4"/><path d="M12.3 11c0-3 0-5.3 0-7.6"/></svg></span><span class="more-txt"><span class="more-t">ابنِ جنتك<span class="more-new">جديد</span></span><span class="more-s">أذكار بفضلها ومصدرها، وعدّاد لكل ذكر</span></span></button>
+      <button type="button" class="more-row" id="st-row" data-open="stories"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-1.8-1.3-4.2-1.8-7-1.5v12c2.8-.3 5.2.2 7 1.5 1.8-1.3 4.2-1.8 7-1.5V5c-2.8-.3-5.2.2-7 1.5z"/><path d="M12 6.5V19"/></svg></span><span class="more-txt"><span class="more-t">قصص القرآن<span class="more-new">جديد</span></span></span></button>
       <button type="button" class="more-row" data-open="qibla"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span class="more-txt"><span class="more-t">اتجاه القبلة</span><span class="more-s">بوصلة بتوريك اتجاه الكعبة</span></span></button>
       <button type="button" class="more-row" data-open="alerts"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="more-txt"><span class="more-t">تنبيه وقت الصلاة</span><span class="more-s">الأذان والتنبيهات</span></span></button>
       <button type="button" class="more-row" data-open="zoom"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l4.5-12L13 18M5.7 14h5.6"/><path d="M15 18l2.7-7 2.8 7M16 16h3.4"/></svg></span><span class="more-txt"><span class="more-t">حجم العرض</span><span class="more-s">كبّر أو صغّر الكتابة</span></span></button>
@@ -394,6 +395,14 @@
     </div>
     <div class="jn-list" id="jannah-list"></div>
     <p class="panel-note jn-foot">كل فضل هنا جاي من حديث صحيح أو حسن، ومكتوب جنبه الكتاب ورقم الحديث ودرجته. الأذكار دي بتتحسب كمان في «إنجازاتك».</p>
+  </section>
+
+  <section class="block" data-view="more" data-msec="stories" id="stories">
+    <div id="st-list">
+      <h2 class="section-title">قصص القرآن</h2>
+      <div class="st-grid" id="st-grid"></div>
+    </div>
+    <div id="st-view" hidden></div>
   </section>
 
   <section class="block" data-view="more" data-msec="share" id="share">
@@ -481,6 +490,12 @@
         <button type="button" class="zoom-reset" id="zoom-reset">الأصلي</button>
       </div>
     </div>
+    <div class="panel st-setting">
+      <div class="switch-row">
+        <span class="switch-label">إظهار «قصص القرآن» في المزيد</span>
+        <button type="button" class="switch on" id="st-switch" role="switch" aria-checked="true"><span class="switch-knob"></span></button>
+      </div>
+    </div>
   </section>
 
   <section class="install" data-view="more" data-msec="install" id="install">
@@ -522,6 +537,8 @@
   </section>
 
   <footer class="closing" data-view="more">المواقيت من Aladhan API. الشروق معروض للعلم بس، ومش محسوب ضمن الصلوات.<br><span class="credits">نص المصحف: <a href="https://tanzil.net" rel="noopener">Tanzil Project</a> (CC BY 3.0)</span></footer>
+
+
 
 
 
@@ -649,12 +666,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=115"></script>
+<script defer src="app.js?v=117"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
     if (window.__APPV >= 111) return;
-    try { if (sessionStorage.getItem('heal114')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    try { if (sessionStorage.getItem('heal116')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

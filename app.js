@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 115;
+window.__APPV = 117;
 (function () {
     'use strict';
 
@@ -3585,6 +3585,207 @@ function setSrc(n, done) { audio.src = url(n); done(); }
 
     function arNum(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(d); }); }
     function saveMf() { store('mushaf.v1', mf); }
+
+    /* ---------- قصص القرآن: الآيات من نص المصحف نفسه، والتفسير للسعدي ---------- */
+    var STORIES = [
+        { id: 'adam', t: 'آدم', f: 'آدم عليه السلام' },
+        { id: 'nuh', t: 'نوح', f: 'نوح عليه السلام' },
+        { id: 'ibrahim', t: 'إبراهيم', f: 'إبراهيم عليه السلام' },
+        { id: 'yusuf', t: 'يوسف', f: 'يوسف عليه السلام' },
+        { id: 'yunus', t: 'يونس', f: 'يونس عليه السلام' },
+        { id: 'ayyub', t: 'أيوب', f: 'أيوب عليه السلام' },
+        { id: 'sulayman', t: 'سليمان', f: 'سليمان عليه السلام' },
+        { id: 'salih', t: 'صالح', f: 'صالح عليه السلام' },
+        { id: 'kahf', t: 'أصحاب الكهف', f: 'أصحاب الكهف' },
+        { id: 'fil', t: 'أصحاب الفيل', f: 'أصحاب الفيل' }
+    ];
+    var stCache = {};
+    function stApplyHide() {
+        var off = !!read('stories.off.v1', false);
+        var row = $('st-row');
+        if (row) row.classList.toggle('st-hidden', off);
+        var sw = $('st-switch');
+        if (sw) { sw.classList.toggle('on', !off); sw.setAttribute('aria-checked', off ? 'false' : 'true'); }
+        if (off && more.cur === 'stories') showMore('');
+    }
+    function stGrid() {
+        var g = $('st-grid');
+        if (!g || g.getAttribute('data-ok')) return;
+        g.setAttribute('data-ok', '1');
+        STORIES.forEach(function (s) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'st-card';
+            b.setAttribute('data-st', s.id);
+            var img = document.createElement('img');
+            img.src = 'stories/' + s.id + '-t.webp?v=1';
+            img.alt = '';
+            img.loading = 'lazy';
+            img.width = 320; img.height = 320;
+            var sp = document.createElement('span');
+            sp.textContent = s.t;
+            b.appendChild(img); b.appendChild(sp);
+            g.appendChild(b);
+        });
+    }
+    function stLoad(id) {
+        if (stCache[id]) return Promise.resolve(stCache[id]);
+        return fetch('stories/' + id + '.json?v=1').then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (j) { stCache[id] = j; return j; });
+    }
+    function stEl(tag, cls, txt) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (txt != null) e.textContent = txt;
+        return e;
+    }
+    /* استماع آيات القصص: Husary 64k من everyayah.com، آية آية، والمسموع بيتخزن في الجهاز */
+    var stA = new Audio(), stTok = 0, stBtn = null, stBtns = [];
+    function stAUrl(s, v) { return 'https://everyayah.com/data/Husary_64kbps/' + ('00' + s).slice(-3) + ('00' + v).slice(-3) + '.mp3'; }
+    function stAGet(u) {
+        if (!window.caches) return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); });
+        return caches.open('st-audio-v1').then(function (c) {
+            return c.match(u).then(function (h) {
+                if (h) return h.blob();
+                return fetch(u).then(function (r) { if (!r.ok) throw 0; c.put(u, r.clone()); return r.blob(); });
+            });
+        });
+    }
+    function stAStop() {
+        stTok++;
+        try { stA.pause(); } catch (e) { }
+        if (stA.src && stA.src.indexOf('blob:') === 0) { try { URL.revokeObjectURL(stA.src); } catch (e) { } }
+        stBtns.forEach(function (b) { b.classList.remove('on'); b.textContent = b.getAttribute('data-l'); });
+        stBtn = null;
+    }
+    function stAPlay(btn, items, msg) {
+        if (stBtn === btn) { stAStop(); return; }
+        stAStop();
+        var tok = stTok; stBtn = btn;
+        btn.classList.add('on'); btn.textContent = '\u25A0 إيقاف';
+        if (msg) msg.hidden = true;
+        var i = 0;
+        function next() {
+            if (tok !== stTok) return;
+            if (i >= items.length) { stAStop(); return; }
+            var it = items[i++];
+            stAGet(stAUrl(it[0], it[1])).then(function (bl) {
+                if (tok !== stTok) return;
+                if (stA.src && stA.src.indexOf('blob:') === 0) { try { URL.revokeObjectURL(stA.src); } catch (e) { } }
+                stA.src = URL.createObjectURL(bl);
+                stA.onended = next;
+                var pr = stA.play(); if (pr && pr.catch) pr.catch(fail);
+            }).catch(fail);
+        }
+        function fail() {
+            if (tok !== stTok) return;
+            stAStop();
+            if (msg) { msg.textContent = 'الصوت محتاج نت. شغّله وأنت أونلاين مرة وهيفضل متاح بعدها.'; msg.hidden = false; }
+        }
+        next();
+    }
+    function stOpen(id) {
+        var meta = null;
+        STORIES.forEach(function (s) { if (s.id === id) meta = s; });
+        if (!meta) return;
+        var view = $('st-view'), list = $('st-list');
+        stAStop(); stBtns = [];
+        view.innerHTML = '';
+        var back = stEl('button', 'st-back', '\u2039 القصص');
+        back.type = 'button';
+        back.addEventListener('click', stClose);
+        view.appendChild(back);
+        var hero = document.createElement('img');
+        hero.className = 'st-hero';
+        hero.src = 'stories/' + id + '.webp?v=1';
+        hero.alt = meta.f;
+        hero.width = 720; hero.height = 720;
+        view.appendChild(hero);
+        view.appendChild(stEl('h3', 'st-title', meta.f));
+        var body = stEl('div', 'st-body');
+        body.appendChild(stEl('p', 'panel-note', 'جاري التحميل…'));
+        view.appendChild(body);
+        list.hidden = true; view.hidden = false;
+        window.scrollTo(0, 0);
+        Promise.all([stLoad(id), loadQuran()]).then(function (res) {
+            var j = res[0], Q = res[1];
+            body.innerHTML = '';
+            body.appendChild(stEl('p', 'st-nar', j.n));
+            var amsg = stEl('p', 'panel-note st-amsg'); amsg.hidden = true;
+            var all = [];
+            j.segs.forEach(function (sg) { for (var v = sg[1]; v <= sg[2]; v++) all.push([sg[0], v]); });
+            var allb = stEl('button', 'st-play st-play-all', '\u25B6 استمع للقصة كلها');
+            allb.type = 'button'; allb.setAttribute('data-l', allb.textContent); stBtns.push(allb);
+            allb.addEventListener('click', function () { stAPlay(allb, all, amsg); });
+            body.appendChild(allb);
+            body.appendChild(amsg);
+            j.segs.forEach(function (sg) {
+                var s = sg[0], a = sg[1], b = sg[2];
+                var box = stEl('div', 'st-ayat');
+                box.appendChild(stEl('div', 'st-ref', 'سورة ' + Q.n[s - 1] + '، الآيات ' + arNum(a) + '-' + arNum(b)));
+                var p = stEl('p', 'st-verse');
+                var txt = '';
+                for (var v = a; v <= b; v++) txt += Q.a[s - 1][v - 1] + ' \uFD3F' + arNum(v) + '\uFD3E ';
+                p.textContent = txt.trim();
+                box.appendChild(p);
+                var items = [];
+                for (var w = a; w <= b; w++) items.push([s, w]);
+                var pb = stEl('button', 'st-play', '\u25B6 استمع');
+                pb.type = 'button'; pb.setAttribute('data-l', pb.textContent); stBtns.push(pb);
+                pb.addEventListener('click', function () { stAPlay(pb, items, amsg); });
+                box.appendChild(pb);
+                body.appendChild(box);
+            });
+            if (j.h) {
+                var h = stEl('blockquote', 'st-hadith', j.h.t);
+                h.appendChild(stEl('cite', 'share-src', j.h.s));
+                body.appendChild(h);
+            }
+            var d = stEl('details', 'st-tafsir');
+            d.appendChild(stEl('summary', '', 'تفسير السعدي'));
+            j.tafsir.forEach(function (t) {
+                if (!t[3]) return;
+                var row = stEl('div', 'st-tf');
+                row.appendChild(stEl('b', '', 'سورة ' + Q.n[t[0] - 1] + '، ' + (t[1] === t[2] ? 'الآية ' + arNum(t[1]) : 'الآيات ' + arNum(t[1]) + '-' + arNum(t[2]))));
+                row.appendChild(stEl('p', '', t[3]));
+                d.appendChild(row);
+            });
+            body.appendChild(d);
+            body.appendChild(stEl('p', 'st-credit', 'التلاوة: الشيخ محمود خليل الحصري، من everyayah.com'));
+            body.appendChild(stEl('p', 'st-credit', 'made by Ahmed Gamal'));
+        }).catch(function () {
+            body.innerHTML = '';
+            body.appendChild(stEl('p', 'panel-note', 'القصة محتاجة نت لأول مرة. افتحها وأنت أونلاين مرة وهتفضل متاحة بعد كده.'));
+        });
+    }
+    function stClose() {
+        stAStop();
+        var view = $('st-view'), list = $('st-list');
+        if (view) view.hidden = true;
+        if (list) list.hidden = false;
+        window.scrollTo(0, 0);
+    }
+    (function () {
+        var g = $('st-grid');
+        if (!g) return;
+        stGrid();
+        g.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('[data-st]') : null;
+            if (b) stOpen(b.getAttribute('data-st'));
+        });
+        var sw = $('st-switch');
+        if (sw) sw.addEventListener('click', function () {
+            store('stories.off.v1', !read('stories.off.v1', false));
+            stApplyHide();
+        });
+        var menu = $('more-menu');
+        if (menu) menu.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('[data-open="stories"]')) stClose();
+        });
+        stApplyHide();
+    })();
 
     function pageStart(Q, p) { return Q.p[p - 1]; }
 
