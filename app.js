@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 134;
+window.__APPV = 135;
 (function () {
     'use strict';
 
@@ -3194,13 +3194,17 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         var okNames = [];
         items.forEach(function (it) { if (it.id ? manual.indexOf(it.id) > -1 : it.ok) okNames.push(it.t); });
         try { saveDayLog(today, done, items.length, okNames); renderDayHist(); } catch (e) { /* later */ }
-        $('day-sum').textContent = done === items.length ? 'ما شاء الله، كمّلت يومك كله، تقبّل الله' : ('كمّلت ' + done + ' من ' + items.length + ' النهارده');
+        var doneLabel = done === 1 ? 'مهمة واحدة' : done === 2 ? 'مهمتين' : done <= 10 ? arNum(done) + ' مهام' : arNum(done) + ' مهمة';
+        $('day-sum').textContent = done === items.length
+            ? 'كمّلت كل مهام النهارده. تقبّل الله.'
+            : done === 0 ? 'ابدأ بأول مهمة النهارده.'
+            : 'كمّلت ' + doneLabel + ' من ' + arNum(items.length) + ' النهارده.';
         try {
             var msg = $('day-msg');
             if (msg) {
                 var r = done / items.length;
                 msg.textContent = done === items.length ? 'حافظ على نفس الهمّة بكرة.'
-                    : r === 0 ? 'ابدأ بأي بند. أحب الأعمال إلى الله أدومها وإن قلّ (متفق عليه).'
+                    : r === 0 ? 'ابدأ بأي مهمة. أحب الأعمال إلى الله أدومها وإن قلّ (متفق عليه).'
                     : r < 0.5 ? 'بداية حلوة. كمّل خطوة خطوة.'
                     : 'فاضل القليل، ربنا يعينك.';
             }
@@ -3209,7 +3213,12 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             while (dayLog[stampOf(dd)] && dayLog[stampOf(dd)].d > 0 && st < 400) { st++; dd.setDate(dd.getDate() - 1); }
             dayCelebrate(today, items, manual, done, st);
             var se = $('day-streak');
-            if (se) { se.hidden = st < 2; se.textContent = st < 2 ? '' : arNum(st) + ' أيام ورا بعض وإنت معلّم على يومك. استمر بالقليل الدايم.'; }
+            if (se) {
+                se.hidden = st < 2;
+                var streakDays = st === 2 ? 'ليومين متتاليين' : st <= 10 ? 'لـ' + arNum(st) + ' أيام متتالية' : 'لـ' + arNum(st) + ' يوم متتالي';
+                var throughYesterday = !(dayLog[today] && dayLog[today].d > 0);
+                se.textContent = st < 2 ? '' : 'مهمة واحدة على الأقل كل يوم، ' + streakDays + (throughYesterday ? ' لحد امبارح' : '') + '.';
+            }
         } catch (e) { /* encouragement is optional */ }
         $('day-fill').style.width = Math.round(done / items.length * 100) + '%';
     }

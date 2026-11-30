@@ -2115,3 +2115,9 @@ html[data-accent="rose"]:not([data-mode="dark"]) .credit { border-color: rgba(25
 
 /* سوريا: مفيش تقويم هجري رسمي، فتبويب التقويم مخفي */
 html[data-cc="SY"] #tabbar [data-tab="cal"] { display: none; }
+
+/* Day progress: warm gold with a gentle traveling highlight. */
+#day-fill { position: relative; overflow: hidden; background: linear-gradient(100deg, #a96f12, #e2b547 48%, #f4d785); }
+#day-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,.8) 50%, transparent 80%); transform: translateX(130%); animation: day-gold-shimmer 3.2s ease-in-out infinite; }
+@keyframes day-gold-shimmer { 0%, 15% { transform: translateX(130%); } 70%, 100% { transform: translateX(-130%); } }
+@media (prefers-reduced-motion: reduce) { #day-fill::after { animation: none; transform: none; opacity: .2; } }
