@@ -42,12 +42,12 @@
         if (t !== 'gold' && t !== 'navy' && t !== 'rose') t = 'dark';
         document.documentElement.setAttribute('data-theme', t);
         var m = document.getElementById('theme-color');
-        if (m) m.setAttribute('content', t === 'gold' ? '#070604' : (t === 'navy' ? '#0f1724' : (t === 'rose' ? '#0a0608' : '#0b1512')));
+        if (m) m.setAttribute('content', t === 'gold' ? '#fbf7ec' : (t === 'navy' ? '#0f1724' : (t === 'rose' ? '#0a0608' : '#0b1512')));
     } catch (e) {}
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=87" />
+<link rel="stylesheet" href="app.css?v=88" />
 </head>
 <body>
 <main class="page">
@@ -56,7 +56,7 @@
     <div class="hero-top">
       <div class="themes" id="themes" role="group" aria-label="شكل الألوان">
         <button type="button" class="theme-dot" data-theme="dark" aria-label="الداكن" aria-pressed="true"></button>
-        <button type="button" class="theme-dot" data-theme="gold" aria-label="الذهبي" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme="gold" aria-label="الأبيض والذهبي" aria-pressed="false"></button>
         <button type="button" class="theme-dot" data-theme="navy" aria-label="الكحلي" aria-pressed="false"></button>
         <button type="button" class="theme-dot" data-theme="rose" aria-label="الوردي" aria-pressed="false"></button>
       </div>
@@ -609,6 +609,7 @@
 
 
 
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -683,12 +684,12 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=122"></script>
+<script defer src="app.js?v=123"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
     if (window.__APPV >= 111) return;
-    try { if (sessionStorage.getItem('heal121')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
+    try { if (sessionStorage.getItem('heal122')) return; sessionStorage.setItem('heal89', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

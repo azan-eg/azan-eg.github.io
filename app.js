@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 122;
+window.__APPV = 123;
 (function () {
     'use strict';
 
@@ -1752,7 +1752,7 @@ window.__APPV = 122;
 
     /* ---------- themes ---------- */
 
-    var THEME_COLORS = { dark: '#0b1512', gold: '#050403', navy: '#0f1724', rose: '#0a0608' };
+    var THEME_COLORS = { dark: '#0b1512', gold: '#fbf7ec', navy: '#0f1724', rose: '#0a0608' };
     var themeBtns = Array.prototype.slice.call(document.querySelectorAll('#themes .theme-dot'));
 
     function applyTheme(name, save) {
