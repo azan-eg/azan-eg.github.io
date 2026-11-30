@@ -1695,7 +1695,6 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 .plog-btn:active { transform: scale(0.95); }
 .plog-tick { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--panel-line); display: grid; place-items: center; font-size: 14px; line-height: 1; }
 .plog-btn.on { border-color: var(--brand-2); background: var(--soft); color: var(--brand-ink); }
-.plog-btn.on .plog-tick { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
 .plog-week { display: flex; justify-content: space-between; gap: 4px; margin: 14px 0 8px; }
 .plog-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; background: var(--soft-2); color: var(--ink-2); }
 .plog-day b { font-size: 15px; }
@@ -1750,9 +1749,12 @@ html.has-tabbar .block { scroll-margin-top: 12px; }
 .day-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 2px; min-height: 52px; font: inherit; font-size: 16px; cursor: pointer; background: none; border: 0; color: var(--ink); text-align: right; }
 .day-item .day-name { flex: 1; font-weight: 600; }
 .day-item .day-det { font-size: 13px; color: var(--ink-2); }
-.day-item.on .plog-tick { background: #c9a227; border-color: #c9a227; color: #fff; }
 .day-item.on .day-name { color: #8a6a10; }
-html[data-theme="dark"] .day-item.on .plog-tick, html[data-theme="gold"] .day-item.on .plog-tick, html[data-theme="navy"] .day-item.on .plog-tick, html[data-theme="rose"] .day-item.on .plog-tick { background: #e8c96f; border-color: #e8c96f; color: #1a1405; }
+/* shiny gold tick: gradient + soft highlight + slow sheen */
+.day-item.on .plog-tick, .plog-btn.on .plog-tick { background: linear-gradient(135deg, #8f6b12 0%, #e6c14d 22%, #fff1b0 40%, #d4a62a 60%, #f0d575 80%, #a7801c 100%); background-size: 220% 220%; border-color: #b8922a; color: #4a3500; font-weight: 700; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .65), 0 1px 4px rgba(184, 146, 42, .45); animation: goldSheen 5s ease-in-out infinite; }
+@keyframes goldSheen { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) { .day-item.on .plog-tick, .plog-btn.on .plog-tick { animation: none; } }
+.plog-btn.on { border-color: #c9a227; }
 html[data-theme="dark"] .day-item.on .day-name, html[data-theme="gold"] .day-item.on .day-name, html[data-theme="navy"] .day-item.on .day-name, html[data-theme="rose"] .day-item.on .day-name { color: #e8c96f; }
 .day-item:active { opacity: .7; }
 
