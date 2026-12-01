@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 143;
+window.__APPV = 144;
 (function () {
     'use strict';
 
@@ -3817,6 +3817,9 @@ function setSrc(n, done) { audio.src = url(n); done(); }
     if (!mf.page) mf.page = 1;
     if (!mf.size) mf.size = 26;
     if (!mf.logged) mf.logged = {};
+    if (!Array.isArray(mf.bm)) mf.bm = [];
+    if (!Array.isArray(mf.fav)) mf.fav = [];
+    if (!Array.isArray(mf.hist)) mf.hist = [];
     var qLoading = null;
 
     function loadQuran() {
@@ -4342,6 +4345,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         var p = Math.min(604, Math.max(1, mf.page));
         var seq = ++glSeq;
         renderMushafText(Q);
+        try { recordVisit(Q, p); mfMarkBtn(); } catch (e) { /* history is optional */ }
         var box = $('mf-page');
         if (!window.fetch) return;
         box.style.visibility = 'hidden';
@@ -4360,15 +4364,120 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         });
     }
 
+    function recordVisit(Q, p) {
+        var su = suraOfPage(Q, p), i;
+        for (i = mf.hist.length - 1; i >= 0; i--) if (mf.hist[i].s === su) mf.hist.splice(i, 1);
+        mf.hist.unshift({ s: su, p: p });
+        if (mf.hist.length > 6) mf.hist.length = 6;
+        saveMf();
+    }
+    function mfMarkBtn() {
+        var b = $('mf-bm');
+        if (!b) return;
+        var on = mf.bm.some(function (x) { return x.p === mf.page; });
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.setAttribute('aria-label', on ? 'احذف العلامة المرجعية من الصفحة' : 'علامة مرجعية على الصفحة');
+    }
     function renderMfLast() {
-        var el = $('mf-last');
-        if (!el) return;
-        if (!window.QURAN) {
-            el.textContent = mf.page > 1 ? ('وقفت عند صفحة ' + mf.page + ' من 604') : 'ابدأ من أول المصحف، أو من فهرس السور.';
+        var sura = $('qh-sura');
+        if (!sura) {
+            var old = $('mf-last');
+            if (old) {
+                var Q0 = window.QURAN;
+                old.textContent = !Q0 ? (mf.page > 1 ? 'وقفت عند صفحة ' + mf.page + ' من 604' : 'ابدأ من أول المصحف، أو من فهرس السور.')
+                    : 'وقفت عند صفحة ' + mf.page + ' (سورة ' + Q0.n[suraOfPage(Q0, mf.page) - 1] + '، جزء ' + juzOfPage(Q0, mf.page) + ')';
+            }
             return;
         }
-        var Q = window.QURAN;
-        el.textContent = 'وقفت عند صفحة ' + mf.page + ' (سورة ' + Q.n[suraOfPage(Q, mf.page) - 1] + '، جزء ' + juzOfPage(Q, mf.page) + ')';
+        var seen = mf.hist.length > 0 || mf.page > 1;
+        var Q = window.QURAN, p = Math.min(604, Math.max(1, mf.page));
+        $('qh-pill').hidden = !seen;
+        $('mushaf-open').textContent = seen ? 'متابعة القراءة' : 'ابدأ القراءة';
+        $('qh-pg').textContent = 'الصفحة ' + arNum(p) + ' من ' + arNum(604);
+        $('qh-fill').style.width = (p / 604 * 100).toFixed(1) + '%';
+        $('qh-bar').setAttribute('aria-valuenow', p);
+        if (Q) sura.textContent = 'سورة ' + Q.n[suraOfPage(Q, p) - 1];
+        else sura.textContent = seen ? 'صفحة ' + arNum(p) : 'سورة الفاتحة';
+        $('qh-bm-s').textContent = mf.bm.length ? arNum(mf.bm.length) + ' محفوظة' : 'مواضعك المحفوظة';
+        $('qh-fav-s').textContent = mf.fav.length ? arNum(mf.fav.length) + ' آية' : 'آياتك المفضلة';
+        var w = $('qh-recent-w'), box = $('qh-recent');
+        box.innerHTML = '';
+        var shown = mf.hist.slice(0, 5);
+        w.hidden = !Q || !shown.length;
+        if (!Q) return;
+        shown.forEach(function (h) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'qh-row';
+            b.innerHTML = '<span></span><i></i>';
+            b.children[0].textContent = 'سورة ' + Q.n[h.s - 1];
+            b.children[1].textContent = 'صفحة ' + arNum(h.p);
+            b.setAttribute('data-p', h.p);
+            box.appendChild(b);
+        });
+    }
+    function qhHydrate() {
+        renderMfLast();
+        if (!window.QURAN) loadQuran().then(renderMfLast).catch(function () { /* offline: page numbers still show */ });
+    }
+
+    /* العلامات المرجعية والمفضلة */
+    var qbTab = 'bm';
+    function qbOpen(t) { qbTab = t; $('qb-sheet').hidden = false; qbRender(); loadQuran().then(qbRender).catch(function () {}); }
+    function qbClose() { $('qb-sheet').hidden = true; }
+    function qbRender() {
+        var Q = window.QURAN, list = $('qb-list');
+        if (!list || $('qb-sheet').hidden) return;
+        Array.prototype.forEach.call(document.querySelectorAll('#qb-tabs .tab'), function (t) {
+            t.classList.toggle('active', t.getAttribute('data-t') === qbTab);
+        });
+        list.innerHTML = '';
+        var arr = qbTab === 'bm' ? mf.bm : mf.fav;
+        if (!arr.length) {
+            var em = document.createElement('p');
+            em.className = 'qb-empty';
+            em.textContent = qbTab === 'bm' ? 'لسه ما حفظتش علامة. وإنت بتقرأ اضغط على أيقونة العلامة فوق الصفحة.' : 'لسه ما ضفتش آية. اضغط على آية في المصحف وبعدين على القلب.';
+            list.appendChild(em);
+            return;
+        }
+        arr.forEach(function (x, i) {
+            var row = document.createElement('div');
+            row.className = 'qb-item';
+            var o = document.createElement('button');
+            o.type = 'button';
+            o.className = 'qb-open';
+            var t = document.createElement('b'), sub = document.createElement('span');
+            if (qbTab === 'bm') {
+                t.textContent = Q ? 'سورة ' + Q.n[suraOfPage(Q, x.p) - 1] : 'صفحة ' + arNum(x.p);
+                sub.textContent = 'صفحة ' + arNum(x.p);
+                o.setAttribute('data-p', x.p);
+            } else {
+                t.textContent = Q ? 'سورة ' + Q.n[x.s - 1] + ' · آية ' + arNum(x.a) : 'آية ' + arNum(x.a);
+                sub.textContent = Q ? 'صفحة ' + arNum(pageOfAya(Q, x.s, x.a)) : '';
+                o.setAttribute('data-s', x.s); o.setAttribute('data-a', x.a);
+            }
+            o.appendChild(t); o.appendChild(sub);
+            var d = document.createElement('button');
+            d.type = 'button'; d.className = 'qb-del'; d.textContent = '✕';
+            d.setAttribute('aria-label', 'احذف'); d.setAttribute('data-i', i);
+            row.appendChild(o); row.appendChild(d);
+            list.appendChild(row);
+        });
+    }
+    function qbOpenItem(el) {
+        var pg = el.getAttribute('data-p'), s = el.getAttribute('data-s'), a = el.getAttribute('data-a');
+        qbClose();
+        loadQuran().then(function (Q) {
+            mf.page = pg ? Number(pg) : pageOfAya(Q, Number(s), Number(a));
+            openMushaf(false);
+        }).catch(function () { openMushaf(false); });
+    }
+    function tfFavBtn() {
+        var b = $('tf-fav');
+        if (!b || !tfCur) return;
+        var on = mf.fav.some(function (x) { return x.s === tfCur[0] && x.a === tfCur[1]; });
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.setAttribute('aria-label', on ? 'احذف الآية من المفضلة' : 'أضف الآية للمفضلة');
     }
 
     var TF_URL = 'https://azan-tafsir.ahmedmohamedgamal1o1.workers.dev/';
@@ -4386,7 +4495,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         });
         body.scrollTop = 0;
     }
-    function tfOpen(s, a) {
+    function tfOpen(s, a, el) {
         store('tf.seen', true);
         var box = $('tf-sheet'), body = $('tf-body'), sub = $('tf-sub');
         if (!box || !body || !window.QURAN) return;
@@ -4394,7 +4503,18 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         var seq = ++tfSeq;
         tfCur = [s, a];
         sub.textContent = 'سورة ' + Q.n[s - 1] + ' · آية ' + arNum(a);
+        var ay = $('tf-aya');
+        if (ay) {
+            var at = Q.a[s - 1][a - 1];
+            if (a === 1 && s !== 1 && s !== 9) at = at.split(' ').slice(4).join(' ');
+            ay.textContent = at + ' \uFD3F' + arNum(a) + '\uFD3E';
+        }
+        var pv = $('tf-prev'), nx = $('tf-next');
+        if (pv) pv.disabled = (s === 1 && a === 1);
+        if (nx) nx.disabled = (s === 114 && a === Q.a[113].length);
         box.hidden = false;
+        tfMark(s, a, false, el);
+        tfFavBtn();
         var k = s + ':' + a;
         if (tfMem[k] && Date.now() - tfMem[k].at < 259200000) { tfShow(tfMem[k].text); return; }
         body.innerHTML = '<p class="tf-load">جاري التحميل…</p>';
@@ -4411,7 +4531,25 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             body.innerHTML = '<p class="tf-err">مقدرتش أحمّل التفسير. جرّب تاني.</p><button type="button" class="btn" id="tf-retry">جرّب تاني</button>';
         });
     }
-    function tfClose() { tfSeq++; var b = $('tf-sheet'); if (b) b.hidden = true; }
+    function tfMark(s, a, noScroll, only) {
+        var pg = $('mf-page'), old = pg ? pg.querySelectorAll('.tf-on') : [], i, first = null;
+        for (i = old.length - 1; i >= 0; i--) old[i].classList.remove('tf-on');
+        if (!pg) return;
+        var els = pg.querySelectorAll('[data-s="' + s + '"][data-a="' + a + '"]');
+                for (i = 0; i < els.length; i++) { els[i].classList.add('tf-on'); if (!first) first = els[i]; }
+        if (first && !noScroll) {
+            var mb = $('mf-body'), r = first.getBoundingClientRect(), lim = window.innerHeight * 0.3;
+            if (mb && (r.top < 60 || r.bottom > lim)) mb.scrollTop += r.top - 80;
+        }
+    }
+    function tfStep(d) {
+        if (!tfCur || !window.QURAN) return;
+        var Q = window.QURAN, s = tfCur[0], a = tfCur[1] + d;
+        if (a < 1) { if (s === 1) return; s--; a = Q.a[s - 1].length; }
+        else if (a > Q.a[s - 1].length) { if (s === 114) return; s++; a = 1; }
+        tfOpen(s, a);
+    }
+    function tfClose() { tfSeq++; var b = $('tf-sheet'); if (b) b.hidden = true; tfMark(0, 0, true); }
 
     function openMushaf(sheet) {
         var m = $('mushaf');
@@ -4480,6 +4618,59 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                 }).catch(function () { openMushaf(false); });
             });
             $('mushaf-index').addEventListener('click', function () { openMushaf(true); });
+            if ($('qh-read') && $('qb-sheet')) {
+            $('qh-read').addEventListener('click', function () { mf.page = 1; openMushaf(false); });
+            $('qh-tafsir').addEventListener('click', function () { openMushaf(false); });
+            $('qh-listen').addEventListener('click', function () {
+                var l = $('listen');
+                if (l) { try { l.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { l.scrollIntoView(); } }
+            });
+            $('qh-bm').addEventListener('click', function () { qbOpen('bm'); });
+            $('qh-fav').addEventListener('click', function () { qbOpen('fav'); });
+            $('qh-recent').addEventListener('click', function (e) {
+                var b = e.target.closest ? e.target.closest('[data-p]') : null;
+                if (!b) return;
+                mf.page = Number(b.getAttribute('data-p')) || 1;
+                openMushaf(false);
+            });
+            $('qb-close').addEventListener('click', qbClose);
+            $('qb-dim').addEventListener('click', qbClose);
+            $('qb-tabs').addEventListener('click', function (e) {
+                var t = e.target.closest ? e.target.closest('[data-t]') : null;
+                if (!t) return;
+                qbTab = t.getAttribute('data-t');
+                qbRender();
+            });
+            $('qb-list').addEventListener('click', function (e) {
+                var d = e.target.closest ? e.target.closest('.qb-del') : null;
+                if (d) {
+                    var arr = qbTab === 'bm' ? mf.bm : mf.fav;
+                    arr.splice(Number(d.getAttribute('data-i')), 1);
+                    saveMf(); qbRender(); renderMfLast(); mfMarkBtn(); tfFavBtn();
+                    return;
+                }
+                var o = e.target.closest ? e.target.closest('.qb-open') : null;
+                if (o) qbOpenItem(o);
+            });
+            }
+            if ($('mf-bm')) {
+            $('mf-bm').addEventListener('click', function () {
+                var i, on = false;
+                for (i = mf.bm.length - 1; i >= 0; i--) if (mf.bm[i].p === mf.page) { mf.bm.splice(i, 1); on = true; }
+                if (!on) { mf.bm.unshift({ p: mf.page, t: Date.now() }); if (mf.bm.length > 100) mf.bm.length = 100; }
+                saveMf(); mfMarkBtn(); renderMfLast();
+            });
+            }
+            if ($('tf-fav')) {
+            $('tf-fav').addEventListener('click', function () {
+                if (!tfCur) return;
+                var i, on = false;
+                for (i = mf.fav.length - 1; i >= 0; i--) if (mf.fav[i].s === tfCur[0] && mf.fav[i].a === tfCur[1]) { mf.fav.splice(i, 1); on = true; }
+                if (!on) { mf.fav.unshift({ s: tfCur[0], a: tfCur[1], t: Date.now() }); if (mf.fav.length > 200) mf.fav.length = 200; }
+                saveMf(); tfFavBtn(); renderMfLast();
+            });
+            }
+
             $('mf-close').addEventListener('click', closeMushaf);
             $('mf-menu').addEventListener('click', openSheet);
             $('mf-sheet-close').addEventListener('click', closeSheet);
@@ -4533,9 +4724,12 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                     while (t && t !== this && !(t.dataset && t.dataset.s && t.dataset.a)) t = t.parentNode;
                     if (!t || t === this || !t.dataset) return;
                     var s = Number(t.dataset.s), a = Number(t.dataset.a);
-                    if (s && a) tfOpen(s, a);
+                    if (s && a) tfOpen(s, a, t);
                 });
                 $('tf-close').addEventListener('click', tfClose);
+                if ($('tf-dim')) $('tf-dim').addEventListener('click', tfClose);
+                if ($('tf-prev')) $('tf-prev').addEventListener('click', function () { tfStep(-1); });
+                if ($('tf-next')) $('tf-next').addEventListener('click', function () { tfStep(1); });
                 $('tf-body').addEventListener('click', function (e) {
                     if (e.target && e.target.id === 'tf-retry' && tfCur) {
                         delete tfMem[tfCur[0] + ':' + tfCur[1]];
@@ -4553,12 +4747,13 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             }, { passive: true });
             document.addEventListener('keydown', function (e) {
                 if ($('mushaf').hidden) return;
-                if (e.key === 'Escape') { var tb = $('tf-sheet'); if (tb && !tb.hidden) tfClose(); else closeMushaf(); }
+                if (e.key === 'Escape' && $('qb-sheet') && !$('qb-sheet').hidden) qbClose();
+                else if (e.key === 'Escape') { var tb = $('tf-sheet'); if (tb && !tb.hidden) tfClose(); else closeMushaf(); }
                 else if ($('tf-sheet') && !$('tf-sheet').hidden) return;
                 else if (e.key === 'ArrowLeft') goPage(mf.page + 1);
                 else if (e.key === 'ArrowRight') goPage(mf.page - 1);
             });
-            renderMfLast();
+            qhHydrate();
         }
     } catch (e) { /* no mushaf */ }
 
