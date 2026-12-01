@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 147;
+window.__APPV = 148;
 (function () {
     'use strict';
 

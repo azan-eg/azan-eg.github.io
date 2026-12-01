@@ -25,14 +25,34 @@ STYLE = """<style>
 def links(items):
     return "<ul>" + "".join('<li><a href="%s">%s</a></li>' % (E(h), E(t)) for h, t in items) + "</ul>"
 def rel(*parts): return "/" + "/".join(urllib.parse.quote(p) for p in parts) + "/"
+TIMES = json.load(open("scripts/seo_times.json", encoding="utf-8"))
+MONTHS = {"2026-12": "ديسمبر 2026", "2027-01": "يناير 2027"}
+STYLE += """<style>.seo details{margin:10px 0;border:1px solid rgba(128,128,128,.28);border-radius:12px;padding:0 12px}.seo summary{cursor:pointer;padding:10px 0;font-size:14px;color:var(--ink-2,#b9c7c1)}.seo table{width:100%;border-collapse:collapse;font-size:13px;text-align:center;margin:6px 0 12px}.seo th,.seo td{white-space:nowrap;padding:5px 1px;font-size:12px;border-bottom:1px solid rgba(128,128,128,.2)}.seo p{margin:6px 0}</style>"""
+def t12(x):
+    h, m = int(x[:2]), x[3:]
+    return "%d:%s %s" % ((h % 12) or 12, m, "ص" if h < 12 else "م")
+def city_blocks(g, c):
+    out = ""
+    for ym, mn in MONTHS.items():
+        rows = TIMES.get(ym + "|" + c)
+        if not rows: continue
+        fj = [r[1] for r in rows]; ish = [r[6] for r in rows]; dh = [r[3] for r in rows]
+        txt = "في %s يبدأ أذان الفجر في %s حوالي %s أول الشهر وحوالي %s في آخره، ويتراوح أذان الظهر من %s إلى %s، والعشاء من %s إلى %s. المواعيد حسب الهيئة المصرية العامة للمساحة وبالتوقيت المحلي." % (
+            mn, c, t12(fj[0]), t12(fj[-1]), t12(min(dh)), t12(max(dh)), t12(min(ish)), t12(max(ish)))
+        tb = "<table><thead><tr><th>اليوم</th><th>الفجر</th><th>الشروق</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead><tbody>" + "".join(
+            "<tr><td>%d</td>%s</tr>" % (int(r[0]), "".join("<td>%s</td>" % t12(x) for x in r[1:])) for r in rows) + "</tbody></table>"
+        out += "<details><summary>جدول مواقيت الصلاة في %s، %s</summary><p>%s</p>%s</details>" % (E(c), mn, E(txt), tb)
+    return out
 def seo_home():
-    return ""  # removed by request: no visible links block on the main tab
-    return STYLE + '<nav class="seo" aria-label="المحافظات" data-view="home"><h2>مواقيت الصلاة حسب المحافظة</h2>' + links([(rel(DIR, gslug(g)), g) for g, _ in groups]) + "</nav>"
+    top = ["القاهرة", "الإسكندرية", "الجيزة", "المنصورة", "طنطا", "أسوان", "الأقصر", "بورسعيد", "السويس", "الإسماعيلية"]
+    allc = {c: g for g, cs in groups for c in cs}
+    tl = [(rel(DIR, slug(c)), "مواقيت الصلاة في " + c) for c in top if c in allc]
+    return STYLE + '<nav class="seo" aria-label="المحافظات" data-view="home"><details><summary>مواقيت الصلاة حسب المحافظة والمدينة</summary>' + links(tl) + '<h2>كل المحافظات</h2>' + links([(rel(DIR, gslug(g)), g) for g, _ in groups]) + '</details></nav>'
 def seo_city(g, c):
-    return ""  # removed by request
     sib = [(rel(DIR, slug(x)), x) for x in dict(groups)[g] if x != c]
-    return STYLE + '<nav class="seo" aria-label="مدن أخرى" data-view="home"><h2>مواقيت الصلاة في مدن أخرى بمحافظة %s</h2>%s<h2>روابط</h2>%s</nav>' % (
-        E(g), links(sib), links([(rel(DIR, gslug(g)), "كل مدن " + g), ("/", "كل المحافظات")]))
+    sibh = ('<details><summary>مدن أخرى في محافظة %s</summary>%s</details>' % (E(g), links(sib))) if sib else ''
+    return STYLE + '<nav class="seo" aria-label="مواقيت المدينة" data-view="home">%s%s<details><summary>روابط</summary>%s</details></nav>' % (
+        city_blocks(g, c), sibh, links([(rel(DIR, gslug(g)), "كل مدن " + g), ("/", "الصفحة الرئيسية")]))
 def head_common(title, desc, canon):
     return ('<link rel="canonical" href="%s" />' % canon)
 # --- home: canonical, structured data, links ---
@@ -60,7 +80,7 @@ def city_page(g, c):
     p = p.replace('<link rel="canonical" href="%s/" />' % ROOT, '<link rel="canonical" href="%s" />' % canon)
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "تذكير الصلاة", "item": ROOT + "/"},
-        {"@type": "ListItem", "position": 2, "name": g, "item": url(DIR, gslug(g))},
+        {"@type": "ListItem", "position": 2, "name": "محافظة " + g, "item": url(DIR, gslug(g))},
         {"@type": "ListItem", "position": 3, "name": c, "item": canon}]}
     p = re.sub(r'<script type="application/ld\+json">.*?</script>', lambda m: '<script type="application/ld+json">%s</script>' % json.dumps(crumbs, ensure_ascii=False), p, 1, flags=re.S)
     p = p.replace('<meta name="viewport"', '<base href="/" />\n<meta name="viewport"', 1)
@@ -81,7 +101,7 @@ for g, cs in groups:
     canon = url(DIR, gslug(g))
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "تذكير الصلاة", "item": ROOT + "/"},
-        {"@type": "ListItem", "position": 2, "name": g, "item": canon}]}
+        {"@type": "ListItem", "position": 2, "name": "محافظة " + g, "item": canon}]}
     page = """<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -129,9 +149,12 @@ li a{display:block;padding:10px 12px;border:1px solid #26433a;border-radius:12px
         os.makedirs(os.path.join(DIR, slug(c)))
         open(os.path.join(DIR, slug(c), "index.html"), "w", encoding="utf-8").write(city_page(g, c))
         urls.append((url(DIR, slug(c)), "0.8"))
+import subprocess
 today = datetime.date.today().isoformat()
+try: inst = subprocess.check_output(["git", "log", "-1", "--format=%cs", "--", "install.html"]).decode().strip() or today
+except Exception: inst = today
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-    "<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (u, today) for u, _ in urls) + "</urlset>\n"
+    "<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (u, inst if u.endswith("install.html") else today) for u, _ in urls) + "</urlset>\n"
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
 open("robots.txt", "w").write("User-agent: *\nAllow: /\nDisallow: /stats.html\n\nSitemap: %s/sitemap.xml\n" % ROOT)
 print(len(urls), "urls")

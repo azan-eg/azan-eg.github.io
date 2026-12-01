@@ -2235,3 +2235,4 @@ html[data-mode="dark"] .qh-card svg { color: var(--accent); }
 .about-card { display: grid; gap: 10px; }
 .about-line { margin: 0; font-size: 14px; color: var(--ink-2); direction: rtl; }
 .about-line a { color: inherit; }
+
