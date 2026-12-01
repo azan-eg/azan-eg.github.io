@@ -54,7 +54,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=106" />
+<link rel="stylesheet" href="app.css?v=107" />
 </head>
 <body>
 <main class="page">
@@ -419,6 +419,7 @@
       <button type="button" class="more-row" data-open="zoom"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l4.5-12L13 18M5.7 14h5.6"/><path d="M15 18l2.7-7 2.8 7M16 16h3.4"/></svg></span><span class="more-txt"><span class="more-t">حجم العرض</span><span class="more-s">كبّر أو صغّر الكتابة</span></span></button>
       <button type="button" class="more-row" data-open="install"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></svg></span><span class="more-txt"><span class="more-t">ثبّت التطبيق</span><span class="more-s">على الشاشة الرئيسية أو تطبيق الأندرويد</span></span></button>
       <button type="button" class="more-row" data-open="share"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></span><span class="more-txt"><span class="more-t">شارك الخير</span><span class="more-s">ابعت الموقع لحد تحبه</span></span></button>
+      <button type="button" class="more-row" data-open="about"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2M12 7.8v.1"/></svg></span><span class="more-txt"><span class="more-t">عن التطبيق</span><span class="more-s">المصادر والشكر</span></span></button>
     </div>
   </section>
 
@@ -448,6 +449,19 @@
       <div class="st-grid" id="st-grid"></div>
     </div>
     <div id="st-view" hidden></div>
+  </section>
+
+  <section class="block" data-view="more" data-msec="about" id="about">
+    <h2 class="section-title">عن التطبيق</h2>
+    <div class="panel about-card">
+      <p class="about-line">Quran data provided by Quran Foundation</p>
+      <p class="about-line">Quran fonts provided by Quran Foundation</p>
+      <p class="about-line">نص المصحف: <bdi><a href="https://tanzil.net" rel="noopener">Tanzil Project</a> (CC BY 3.0)</bdi></p>
+      <p class="about-line">تفسير السعدي: <bdi>Quran Foundation</bdi></p>
+      <p class="about-line">المواقيت: <bdi>Aladhan API</bdi></p>
+      <p class="about-line">التلاوة: <bdi>MP3Quran.net</bdi></p>
+      <p class="about-line">تلاوة الآيات: <bdi>everyayah.com</bdi></p>
+    </div>
   </section>
 
   <section class="block" data-view="more" data-msec="share" id="share">
@@ -729,7 +743,6 @@
         <button type="button" class="tf-nav" id="tf-prev">الآية السابقة</button>
         <button type="button" class="tf-nav" id="tf-next">الآية التالية</button>
       </div>
-      <div class="tf-credit">Quran data provided by Quran Foundation</div>
     </div>
   </div>
 </div>
@@ -769,12 +782,12 @@
 <script defer src="data.js?v=5"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=146"></script>
+<script defer src="app.js?v=147"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 145) return;
-    try { if (sessionStorage.getItem('heal145')) return; sessionStorage.setItem('heal145', '1'); } catch (e) { return; }
+    if (window.__APPV >= 146) return;
+    try { if (sessionStorage.getItem('heal146')) return; sessionStorage.setItem('heal146', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 146;
+window.__APPV = 147;
 (function () {
     'use strict';
 
@@ -4340,10 +4340,6 @@ function setSrc(n, done) { audio.src = url(n); try { audio.playbackRate = st.sp;
             g.appendChild(ln);
         }
         box.appendChild(g);
-        var cr = document.createElement('p');
-        cr.className = 'mf-credit';
-        cr.textContent = 'Quran fonts provided by Quran Foundation';
-        box.appendChild(cr);
         var gl = g.querySelectorAll('.mfg-l'), sums = [], mx = 0;
         for (i = 0; i < gl.length; i++) {
             var sum = 0, ch = gl[i].children, k;

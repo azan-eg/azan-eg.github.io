@@ -2232,3 +2232,6 @@ html[data-mode="dark"] .qh-card svg { color: var(--accent); }
 .ls-extra { display: flex; flex-wrap: nowrap; gap: 6px; justify-content: center; margin: 12px 0 4px; }
 .ls-chip { flex: 1 1 0; white-space: nowrap; min-height: 38px; padding: 0 6px; border-radius: 19px; border: 1.5px solid var(--panel-line); background: var(--panel); color: var(--brand-ink); font: inherit; font-size: 12.5px; cursor: pointer; }
 .ls-chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.about-card { display: grid; gap: 10px; }
+.about-line { margin: 0; font-size: 14px; color: var(--ink-2); direction: rtl; }
+.about-line a { color: inherit; }
