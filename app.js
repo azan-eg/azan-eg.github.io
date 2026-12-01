@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 139;
+window.__APPV = 140;
 (function () {
     'use strict';
 
@@ -1581,13 +1581,36 @@ window.__APPV = 139;
     function fillQuranText(d, el, row) {
         el.textContent = 'جاري التحميل...';
         loadQuran().then(function (Q) {
-            var parts = [], segs = [];
+            var segs = [], bsms = [];
             d.q.forEach(function (r) {
                 var ayat = Q.a[r[0] - 1], seg = [];
-                for (var i = r[1]; i <= r[2]; i++) seg.push(ayat[i - 1] + ' \u06DD' + arNum(i));
-                parts.push(seg.join(' '));
+                var hasB = r[1] === 1 && r[0] !== 1 && r[0] !== 9;
+                for (var i = r[1]; i <= r[2]; i++) {
+                    var t = ayat[i - 1];
+                    if (i === 1 && hasB) t = t.split(' ').slice(4).join(' ');
+                    seg.push(t + ' \u06DD' + arNum(i));
+                }
                 segs.push(seg);
+                bsms.push(hasB);
             });
+            function paint(full) {
+                el.textContent = '';
+                segs.forEach(function (seg, k) {
+                    if (!full && k) return;
+                    var blk = document.createElement('div');
+                    blk.className = 'dhikr-sura-blk';
+                    if (bsms[k]) {
+                        var bp = document.createElement('div');
+                        bp.className = 'dhikr-bsm';
+                        bp.textContent = Q.b;
+                        blk.appendChild(bp);
+                    }
+                    var tp = document.createElement('div');
+                    tp.textContent = full ? seg.join(' ') : seg.slice(0, 3).join(' ') + ' …';
+                    blk.appendChild(tp);
+                    el.appendChild(blk);
+                });
+            }
             var label = document.createElement('p');
             label.className = 'dhikr-aya-label';
             d.q.forEach(function (r, k) {
@@ -1605,20 +1628,19 @@ window.__APPV = 139;
                 label.appendChild(sl);
             }
             el.parentNode.insertBefore(label, el);
-            el.style.whiteSpace = 'pre-line';
             if (d.long) {
-                el.textContent = segs[0].slice(0, 3).join(' ') + ' …';
+                paint(false);
                 var mb = document.createElement('button');
                 mb.type = 'button';
                 mb.className = 'dhikr-more-btn';
                 mb.textContent = 'المزيد';
                 mb.addEventListener('click', function () {
-                    el.textContent = parts.join('\n\n');
+                    paint(true);
                     if (mb.parentNode) mb.parentNode.removeChild(mb);
                 });
                 el.parentNode.insertBefore(mb, el.nextSibling);
             } else {
-                el.textContent = parts.join('\n\n');
+                paint(true);
             }
         }).catch(function () { el.textContent = 'تعذّر تحميل نص المصحف. جرّب مرة ثانية.'; });
     }
