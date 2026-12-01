@@ -1581,25 +1581,45 @@ window.__APPV = 139;
     function fillQuranText(d, el, row) {
         el.textContent = 'جاري التحميل...';
         loadQuran().then(function (Q) {
-            var parts = [];
+            var parts = [], segs = [];
             d.q.forEach(function (r) {
                 var ayat = Q.a[r[0] - 1], seg = [];
                 for (var i = r[1]; i <= r[2]; i++) seg.push(ayat[i - 1] + ' \u06DD' + arNum(i));
                 parts.push(seg.join(' '));
+                segs.push(seg);
             });
-            el.textContent = parts.join('\n\n');
+            var label = document.createElement('p');
+            label.className = 'dhikr-aya-label';
+            d.q.forEach(function (r, k) {
+                if (k) label.appendChild(document.createTextNode(' · '));
+                label.appendChild(document.createTextNode('سورة ' + Q.n[r[0] - 1]));
+            });
+            if (d.src) {
+                label.appendChild(document.createTextNode(' · '));
+                var sl = document.createElement('a');
+                sl.className = 'src-link';
+                sl.href = d.url;
+                sl.target = '_blank';
+                sl.rel = 'noopener noreferrer';
+                sl.textContent = d.src;
+                label.appendChild(sl);
+            }
+            el.parentNode.insertBefore(label, el);
             el.style.whiteSpace = 'pre-line';
-            var goBox = document.createElement('div');
-            goBox.className = 'dhikr-goto-row';
-            d.q.forEach(function (r) {
-                var gb = document.createElement('button');
-                gb.type = 'button';
-                gb.className = 'dhikr-goto';
-                gb.textContent = 'سورة ' + Q.n[r[0] - 1];
-                gb.addEventListener('click', function () { openMushafAya(r[0], r[1]); });
-                goBox.appendChild(gb);
-            });
-            el.parentNode.insertBefore(goBox, el.nextSibling);
+            if (d.long) {
+                el.textContent = segs[0].slice(0, 3).join(' ') + ' …';
+                var mb = document.createElement('button');
+                mb.type = 'button';
+                mb.className = 'dhikr-more-btn';
+                mb.textContent = 'المزيد';
+                mb.addEventListener('click', function () {
+                    el.textContent = parts.join('\n\n');
+                    if (mb.parentNode) mb.parentNode.removeChild(mb);
+                });
+                el.parentNode.insertBefore(mb, el.nextSibling);
+            } else {
+                el.textContent = parts.join('\n\n');
+            }
         }).catch(function () { el.textContent = 'تعذّر تحميل نص المصحف. جرّب مرة ثانية.'; });
     }
 
@@ -1680,24 +1700,15 @@ window.__APPV = 139;
 
             foot.appendChild(count);
             foot.appendChild(btn);
-            if (d.q && d.long) {
-                var det = document.createElement('details');
-                det.className = 'dhikr-more';
-                var sm = document.createElement('summary');
-                sm.textContent = d.label || 'اقرأ النص';
-                det.appendChild(sm);
-                det.appendChild(text);
-                row.appendChild(det);
-            } else {
-                row.appendChild(text);
-            }
+            row.appendChild(text);
+            if (d.long) row.classList.add('dhikr-long');
             if (d.note) {
                 var nt = document.createElement('p');
                 nt.className = 'dhikr-note';
                 nt.textContent = d.note;
                 row.appendChild(nt);
             }
-            if (d.src) {
+            if (d.src && !d.q) {
                 var sp = document.createElement('p');
                 sp.className = 'dhikr-src';
                 sp.appendChild(srcLink(d));
@@ -4122,6 +4133,12 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         var box = $('mf-page');
         box.innerHTML = '';
         box.style.fontSize = mf.size + 'px';
+        if (!read('tf.seen', false)) {
+            var hint = document.createElement('p');
+            hint.className = 'mf-hint';
+            hint.textContent = 'اضغط على أي آية لقراءة تفسيرها (تفسير السعدي)';
+            box.appendChild(hint);
+        }
         var s = st[0], a = st[1];
         var wrap = null;
         function flow() {
@@ -4203,6 +4220,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         body.scrollTop = 0;
     }
     function tfOpen(s, a) {
+        store('tf.seen', true);
         var box = $('tf-sheet'), body = $('tf-body'), sub = $('tf-sub');
         if (!box || !body || !window.QURAN) return;
         var Q = window.QURAN;
@@ -4236,25 +4254,6 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         loadQuran().then(function (Q) {
             renderMushafPage(Q);
             if (sheet) openSheet();
-        }).catch(function () {
-            $('mf-page').textContent = 'مقدرتش أحمّل المصحف. اتأكد من النت وجرّب تاني.';
-        });
-    }
-
-    function openMushafAya(s, a) {
-        var m = $('mushaf');
-        m.hidden = false;
-        document.documentElement.classList.add('mf-open');
-        $('mf-page').textContent = 'جاري التحميل...';
-        loadQuran().then(function (Q) {
-            mf.page = pageOfAya(Q, s, a);
-            renderMushafPage(Q);
-            var span = document.querySelector('#mf-page .mf-aya[data-s="' + s + '"][data-a="' + a + '"]');
-            if (span) {
-                span.classList.add('mf-hit');
-                try { span.scrollIntoView({ block: 'center' }); } catch (e) { /* older browsers */ }
-                setTimeout(function () { span.classList.remove('mf-hit'); }, 4500);
-            }
         }).catch(function () {
             $('mf-page').textContent = 'مقدرتش أحمّل المصحف. اتأكد من النت وجرّب تاني.';
         });
