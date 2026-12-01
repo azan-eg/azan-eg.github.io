@@ -420,7 +420,7 @@
       <button type="button" class="more-row" data-open="zoom"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l4.5-12L13 18M5.7 14h5.6"/><path d="M15 18l2.7-7 2.8 7M16 16h3.4"/></svg></span><span class="more-txt"><span class="more-t">حجم العرض</span><span class="more-s">كبّر أو صغّر الكتابة</span></span></button>
       <button type="button" class="more-row" data-open="install"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></svg></span><span class="more-txt"><span class="more-t">ثبّت التطبيق</span><span class="more-s">على الشاشة الرئيسية أو تطبيق الأندرويد</span></span></button>
       <button type="button" class="more-row" data-open="share"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></span><span class="more-txt"><span class="more-t">شارك الخير</span><span class="more-s">ابعت الموقع لحد تحبه</span></span></button>
-      <button type="button" class="more-row" data-open="about"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2M12 7.8v.1"/></svg></span><span class="more-txt"><span class="more-t">عن التطبيق</span><span class="more-s">المصادر والشكر</span></span></button>
+      <button type="button" class="more-row" data-open="about"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2M12 7.8v.1"/></svg></span><span class="more-txt"><span class="more-t">عن التطبيق</span><span class="more-s">المصادر</span></span></button>
     </div>
   </section>
 
@@ -680,6 +680,7 @@
 
 
 
+
 <style>
 .seo{max-width:720px;margin:28px auto 96px;padding:0 16px;color:var(--ink-2,#b9c7c1);font-size:15px;line-height:1.9}
 .seo h2{font-size:17px;margin:18px 0 8px;color:var(--ink,#eef4f1)}
@@ -794,12 +795,12 @@
 <script defer src="data.js?v=5"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=149"></script>
+<script defer src="app.js?v=150"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 148) return;
-    try { if (sessionStorage.getItem('heal148')) return; sessionStorage.setItem('heal148', '1'); } catch (e) { return; }
+    if (window.__APPV >= 149) return;
+    try { if (sessionStorage.getItem('heal149')) return; sessionStorage.setItem('heal149', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];
