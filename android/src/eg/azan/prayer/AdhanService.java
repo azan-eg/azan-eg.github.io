@@ -182,7 +182,7 @@ public class AdhanService extends Service {
         intent2.setAction(ACTION_STOP);
         PendingIntent service = PendingIntent.getService(this, 11, intent2, i);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
-        builder.setSmallIcon(R.drawable.ic_stat).setContentTitle("حان الآن وقت صلاة " + str).setContentText(Times.clock(j) + " • " + Times.city(this)).setCategory("alarm").setPriority(2).setOngoing(true).setAutoCancel(false).setVisibility(1).setContentIntent(activity).setFullScreenIntent(activity, true).setShowWhen(false);
+        builder.setSmallIcon(R.drawable.ic_stat).setContentTitle("حان الآن موعد أذان " + str).setContentText(Times.clock(j) + " • " + Times.city(this)).setCategory("alarm").setPriority(2).setOngoing(true).setAutoCancel(false).setVisibility(1).setContentIntent(activity).setFullScreenIntent(activity, true).setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 23) {
             builder.addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stat), "إيقاف الأذان", service).build());
         }

@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v177';
+var CACHE = 'prayer-v178';
 var SHELL = [
     './',
     'index.html',
@@ -186,7 +186,7 @@ self.addEventListener('push', function (event) {
                 return pushIdb().then(function (d0) { return [k, partsFor(d0)]; });
             }).then(function (kp) {
                 var k = kp[0];
-                return self.registration.showNotification(k ? 'حان الآن موعد ' + (k === 'Fajr' ? 'أذان ' : 'صلاة ') + AR[k] : 'حان الآن موعد الأذان', {
+                return self.registration.showNotification(k ? 'حان الآن موعد أذان ' + AR[k] : 'حان الآن موعد الأذان', {
                     body: LINES[k] || LINES.Dhuhr,
                     icon: 'icons/icon-192-v3.png',
                     badge: 'icons/icon-192-v3.png',

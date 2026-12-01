@@ -679,6 +679,7 @@
 
 
 
+
 <style>
 .seo{max-width:720px;margin:28px auto 96px;padding:0 16px;color:var(--ink-2,#b9c7c1);font-size:15px;line-height:1.9}
 .seo h2{font-size:17px;margin:18px 0 8px;color:var(--ink,#eef4f1)}
@@ -759,7 +760,7 @@
 
 <dialog id="adhan-dialog" class="adhan-dialog" aria-label="تنبيه وقت الصلاة">
   <div class="adhan-body">
-    <span class="adhan-kicker" id="adhan-kicker">حان الآن وقت صلاة</span>
+    <span class="adhan-kicker" id="adhan-kicker">حان الآن موعد أذان</span>
     <span class="adhan-name" id="adhan-name"></span>
     <span class="adhan-time" id="adhan-time"></span>
     <button type="button" class="adhan-dismiss" id="adhan-dismiss">تمام</button>
@@ -793,12 +794,12 @@
 <script defer src="data.js?v=5"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=148"></script>
+<script defer src="app.js?v=149"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 147) return;
-    try { if (sessionStorage.getItem('heal147')) return; sessionStorage.setItem('heal147', '1'); } catch (e) { return; }
+    if (window.__APPV >= 148) return;
+    try { if (sessionStorage.getItem('heal148')) return; sessionStorage.setItem('heal148', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 148;
+window.__APPV = 149;
 (function () {
     'use strict';
 
@@ -1198,7 +1198,7 @@ window.__APPV = 148;
     }
 
     function showDialog(name, when, isTest) {
-        $('adhan-kicker').textContent = isTest ? 'كده هيظهرلك التنبيه' : 'حان الآن وقت صلاة';
+        $('adhan-kicker').textContent = isTest ? 'كده هيظهرلك التنبيه' : 'حان الآن موعد أذان';
         $('adhan-name').textContent = name;
         $('adhan-time').textContent = timeFmt.format(when) + ' في ' + city.name;
         var d = $('adhan-dialog');
@@ -1232,7 +1232,7 @@ window.__APPV = 148;
     }
 
     function notify(name, when) {
-        notifyRaw('حان الآن وقت صلاة ' + name, timeFmt.format(when) + ' في ' + city.name, 'adhan');
+        notifyRaw('حان الآن موعد أذان ' + name, timeFmt.format(when) + ' في ' + city.name, 'adhan');
     }
 
     function fire(name, when, isTest) {

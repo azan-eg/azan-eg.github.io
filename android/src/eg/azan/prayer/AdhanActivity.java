@@ -52,7 +52,7 @@ public class AdhanActivity extends Activity {
         int i = (int) (28.0f * f);
         linearLayout.setPadding(i, i, i, i);
         TextView textView = new TextView(this);
-        textView.setText("حان الآن وقت صلاة");
+        textView.setText("حان الآن موعد أذان");
         textView.setTextColor(Color.parseColor("#E8EEF6"));
         textView.setTextSize(2, 24.0f);
         textView.setGravity(17);
