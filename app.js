@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 141;
+window.__APPV = 142;
 (function () {
     'use strict';
 
@@ -4147,7 +4147,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         return p;
     }
 
-    function renderMushafPage(Q) {
+    function renderMushafText(Q) {
         var p = Math.min(604, Math.max(1, mf.page));
         mf.page = p;
         var st = pageStart(Q, p);
@@ -4230,6 +4230,136 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         $('mf-body').scrollTop = 0;
         saveMf();
         renderMfLast();
+    }
+
+    /* مصحف بخط الصفحة (QCF v2 من Quran Foundation): الخط يتحمّل لكل صفحة لوحدها، وبيانات الصفحة من الـ Worker بتاعنا (بتتحدّث كل 3 أيام على الأكتر). لو فشل أي حاجة بنرجع للنص العادي. */
+    var GL_FONT = 'https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p';
+    var glMem = {}, glFonts = {}, glSeq = 0;
+    function glData(p) {
+        var m = glMem[p];
+        if (m && Date.now() - m.at < 259200000) return Promise.resolve(m.d);
+        return fetch(TF_URL + 'page?p=' + p, { credentials: 'omit' }).then(function (r) {
+            if (!r.ok) throw new Error('http');
+            return r.json();
+        }).then(function (d) {
+            if (!d || !d.w || !d.w.length || d.p !== p) throw new Error('bad');
+            glMem[p] = { d: d, at: Date.now() };
+            return d;
+        });
+    }
+    function glFont(p) {
+        if (!glFonts[p]) {
+            var st = document.createElement('style');
+            st.textContent = '@font-face{font-family:"QCF' + p + '";src:url("' + GL_FONT + p + '.woff2") format("woff2");font-display:block}';
+            document.head.appendChild(st);
+            glFonts[p] = st;
+        }
+        if (!document.fonts || !document.fonts.load) return Promise.resolve();
+        return document.fonts.load('30px "QCF' + p + '"', '\ufb50');
+    }
+    function glDraw(Q, p, d) {
+        var box = $('mf-page');
+        var st = pageStart(Q, p), en = p < 604 ? Q.p[p] : [115, 1];
+        var starts = [], s = st[0], a = st[1];
+        while (s < 115 && !(s === en[0] && a >= en[1]) && !(s > en[0])) {
+            if (a > Q.a[s - 1].length) { s++; a = 1; continue; }
+            if (a === 1) { starts.push(s); }
+            a++;
+        }
+        var toks = [];
+        starts.forEach(function (x) { toks.push(['b', x]); if (x !== 1 && x !== 9) toks.push(['m', x]); });
+        var lines = {}, i;
+        d.w.forEach(function (w) { (lines[w[0]] = lines[w[0]] || []).push(w); });
+        var W = Math.max(240, box.clientWidth), fs = W / 15.2, scale = mf.size / 26;
+        box.innerHTML = '';
+        box.style.fontSize = '';
+        box.style.overflowX = 'auto';
+        if (!read('tf.seen', false)) {
+            var hint = document.createElement('p');
+            hint.className = 'mf-hint';
+            hint.textContent = 'اضغط على أي آية لقراءة تفسيرها (تفسير السعدي)';
+            box.appendChild(hint);
+        }
+        var g = document.createElement('div');
+        g.className = 'mfg';
+        g.style.setProperty('--fs', fs + 'px');
+        g.style.width = W + 'px';
+        g.style.fontFamily = '"QCF' + p + '"';
+        var ti = 0, bad = 0, nl = 0, have = {}, empty = 0;
+        d.w.forEach(function (w) { if (w[0] > nl) nl = w[0]; have[w[0]] = 1; });
+        for (i = 1; i <= nl; i++) if (!have[i]) empty++;
+        var merge = toks.length === empty + 1 && toks.length >= 2 && toks[0][0] === 'b' && toks[1][0] === 'm';
+        for (i = 1; i <= nl; i++) {
+            var L = lines[i];
+            var ln = document.createElement('div');
+            if (L) {
+                ln.className = 'mfg-l';
+                L.forEach(function (w) {
+                    var sp = document.createElement('span');
+                    sp.className = w[4] ? 'mfg-w mf-end' : 'mfg-w';
+                    sp.dataset.s = w[2];
+                    sp.dataset.a = w[3];
+                    sp.textContent = w[1];
+                    ln.appendChild(sp);
+                });
+            } else {
+                var t = toks[ti++];
+                if (merge && ti === 1) {
+                    ti++;
+                    ln.className = 'mfg-h mfg-two';
+                    var b1 = document.createElement('div'), b2 = document.createElement('div');
+                    b1.className = 'mf-sura-banner';
+                    b1.textContent = 'سورة ' + Q.n[t[1] - 1];
+                    b2.className = 'mf-bsm';
+                    b2.textContent = Q.b;
+                    ln.appendChild(b1);
+                    ln.appendChild(b2);
+                } else if (!t) { bad++; ln.className = 'mfg-l'; }
+                else if (t[0] === 'b') { ln.className = 'mfg-h mf-sura-banner'; ln.textContent = 'سورة ' + Q.n[t[1] - 1]; }
+                else { ln.className = 'mfg-h mf-bsm'; ln.textContent = Q.b; }
+            }
+            g.appendChild(ln);
+        }
+        box.appendChild(g);
+        var cr = document.createElement('p');
+        cr.className = 'mf-credit';
+        cr.textContent = 'Quran fonts provided by Quran Foundation';
+        box.appendChild(cr);
+        var gl = g.querySelectorAll('.mfg-l'), sums = [], mx = 0;
+        for (i = 0; i < gl.length; i++) {
+            var sum = 0, ch = gl[i].children, k;
+            for (k = 0; k < ch.length; k++) sum += ch[k].getBoundingClientRect().width;
+            sums.push(sum);
+            if (sum > mx) mx = sum;
+        }
+        if (mx > 0) {
+            var r = W / mx * 0.995;
+            g.style.setProperty('--fs', (fs * r * scale) + 'px');
+            g.style.width = (W * scale) + 'px';
+            for (i = 0; i < gl.length; i++) if (gl[i].children.length && sums[i] * r < W * 0.78) gl[i].classList.add('c');
+        }
+        if (bad || ti !== toks.length) throw new Error('layout');
+    }
+    function renderMushafPage(Q) {
+        var p = Math.min(604, Math.max(1, mf.page));
+        var seq = ++glSeq;
+        renderMushafText(Q);
+        var box = $('mf-page');
+        if (!window.fetch) return;
+        box.style.visibility = 'hidden';
+        var done = false;
+        function show() { if (seq === glSeq) box.style.visibility = ''; }
+        var to = setTimeout(function () { if (!done) { done = true; show(); } }, 7000);
+        Promise.all([glData(p), glFont(p)]).then(function (r) {
+            if (done || seq !== glSeq) return;
+            done = true; clearTimeout(to);
+            try { glDraw(Q, p, r[0]); } catch (e) { renderMushafText(Q); }
+            show();
+        }).catch(function () {
+            if (seq !== glSeq) return;
+            done = true; clearTimeout(to);
+            show();
+        });
     }
 
     function renderMfLast() {
@@ -4382,6 +4512,22 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                 while (ks.length > 14) delete mf.logged[ks.shift()];
                 saveMf();
                 if (window.QURAN) renderMushafPage(window.QURAN);
+            });
+            $('mf-page').addEventListener('copy', function (e) {
+                var sel = window.getSelection ? window.getSelection() : null, Q = window.QURAN;
+                if (!sel || sel.isCollapsed || !Q || !e.clipboardData) return;
+                var ws = this.querySelectorAll('.mfg-w'), seen = {}, out = [], i;
+                for (i = 0; i < ws.length; i++) {
+                    var s = Number(ws[i].dataset.s), a = Number(ws[i].dataset.a), k = s + ':' + a;
+                    if (seen[k] || !sel.containsNode(ws[i], true)) continue;
+                    seen[k] = 1;
+                    var t = Q.a[s - 1][a - 1];
+                    if (a === 1 && s !== 1 && s !== 9) t = t.split(' ').slice(4).join(' ');
+                    out.push(t + ' \ufd3f' + arNum(a) + '\ufd3e');
+                }
+                if (!out.length) return;
+                e.clipboardData.setData('text/plain', out.join(' '));
+                e.preventDefault();
             });
             if ($('tf-sheet')) {
                 $('mf-page').addEventListener('click', function (e) {
