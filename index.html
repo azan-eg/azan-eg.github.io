@@ -54,7 +54,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=97" />
+<link rel="stylesheet" href="app.css?v=98" />
 </head>
 <body>
 <main class="page">
@@ -641,6 +641,7 @@
 
 
 
+
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
@@ -679,6 +680,14 @@
     </div>
     <div class="mf-list" id="mf-list"></div>
   </div>
+  <div class="tf-sheet" id="tf-sheet" hidden>
+    <div class="tf-bar">
+      <button type="button" class="mf-btn" id="tf-close" aria-label="إغلاق التفسير">رجوع</button>
+      <div class="tf-title"><b>تفسير السعدي</b><span id="tf-sub"></span></div>
+    </div>
+    <div class="tf-body" id="tf-body"></div>
+    <div class="tf-credit">Quran data provided by Quran Foundation</div>
+  </div>
 </div>
 
 <dialog id="adhan-dialog" class="adhan-dialog" aria-label="تنبيه وقت الصلاة">
@@ -716,12 +725,12 @@
 <script defer src="data.js?v=5"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=137"></script>
+<script defer src="app.js?v=138"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 137) return;
-    try { if (sessionStorage.getItem('heal136')) return; sessionStorage.setItem('heal136', '1'); } catch (e) { return; }
+    if (window.__APPV >= 138) return;
+    try { if (sessionStorage.getItem('heal137')) return; sessionStorage.setItem('heal137', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];

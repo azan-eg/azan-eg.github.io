@@ -2132,5 +2132,19 @@ html[data-cc="SY"] #tabbar [data-tab="cal"] { display: none; }
 .dhikr-more > .dhikr-text { margin-top: 8px; }
 .dhikr-pre-item .src-link { display: block; font-size: 12.5px; opacity: .75; }
 
+.tf-sheet { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: var(--page-bg); }
+.tf-sheet[hidden] { display: none; }
+.tf-bar { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; border-bottom: 1px solid var(--hairline); background: var(--surface); }
+.tf-title { flex: 1; display: flex; flex-direction: column; align-items: center; line-height: 1.5; }
+.tf-title b { font-size: 16px; }
+.tf-title span { font-size: 12.5px; color: var(--ink-2); }
+.tf-body { flex: 1; overflow-y: auto; padding: 16px 18px 24px; -webkit-overflow-scrolling: touch; }
+.tf-p { margin: 0 0 14px; font-size: 16.5px; line-height: 2; color: var(--ink); text-align: justify; }
+.tf-load, .tf-err { margin: 44px 0 14px; text-align: center; color: var(--ink-2); font-size: 15px; }
+.tf-body .btn { display: block; margin: 0 auto; }
+.tf-credit { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); text-align: center; font-size: 11.5px; color: var(--ink-2); border-top: 1px solid var(--hairline); background: var(--surface); }
+.mf-aya { cursor: pointer; border-radius: 6px; }
+.mf-aya:active { background: var(--soft); }
+
 .dhikr-pre-note { margin: 2px 0 6px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
 .dhikr-pre-note a { color: inherit; }

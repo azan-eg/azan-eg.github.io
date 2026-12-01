@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 137;
+window.__APPV = 138;
 (function () {
     'use strict';
 
@@ -4137,9 +4137,13 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             if (a === 1 && s !== 1 && s !== 9) t = t.split(' ').slice(4).join(' ');
             var span = document.createElement('span');
             span.className = 'mf-aya';
+            span.dataset.s = s;
+            span.dataset.a = a;
             span.textContent = t + ' ';
             var mark = document.createElement('span');
             mark.className = 'mf-end';
+            mark.dataset.s = s;
+            mark.dataset.a = a;
             mark.textContent = '﴿' + arNum(a) + '﴾ ';
             var w = flow();
             w.appendChild(span);
@@ -4172,6 +4176,47 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         el.textContent = 'وقفت عند صفحة ' + mf.page + ' (سورة ' + Q.n[suraOfPage(Q, mf.page) - 1] + '، جزء ' + juzOfPage(Q, mf.page) + ')';
     }
 
+    var TF_URL = 'https://azan-tafsir.ahmedmohamedgamal1o1.workers.dev/';
+    var tfMem = {}, tfCur = null, tfSeq = 0;
+    function tfShow(text) {
+        var body = $('tf-body');
+        if (!body) return;
+        var ps = String(text).split(/\n+/).filter(function (x) { return x.trim(); });
+        body.innerHTML = '';
+        ps.forEach(function (t) {
+            var p = document.createElement('p');
+            p.className = 'tf-p';
+            p.textContent = t;
+            body.appendChild(p);
+        });
+        body.scrollTop = 0;
+    }
+    function tfOpen(s, a) {
+        var box = $('tf-sheet'), body = $('tf-body'), sub = $('tf-sub');
+        if (!box || !body || !window.QURAN) return;
+        var Q = window.QURAN;
+        var seq = ++tfSeq;
+        tfCur = [s, a];
+        sub.textContent = 'سورة ' + Q.n[s - 1] + ' · آية ' + arNum(a);
+        box.hidden = false;
+        var k = s + ':' + a;
+        if (tfMem[k] && Date.now() - tfMem[k].at < 259200000) { tfShow(tfMem[k].text); return; }
+        body.innerHTML = '<p class="tf-load">جاري التحميل…</p>';
+        var base = TF_URL;
+        fetch(base + '?s=' + s + '&a=' + a, { credentials: 'omit' }).then(function (r) {
+            if (!r.ok) throw new Error('http');
+            return r.json();
+        }).then(function (d) {
+            if (!d || !d.text) throw new Error('empty');
+            tfMem[k] = { text: d.text, at: Date.now() };
+            if (!box.hidden && seq === tfSeq) tfShow(d.text);
+        }).catch(function () {
+            if (box.hidden || seq !== tfSeq) return;
+            body.innerHTML = '<p class="tf-err">مقدرتش أحمّل التفسير. جرّب تاني.</p><button type="button" class="btn" id="tf-retry">جرّب تاني</button>';
+        });
+    }
+    function tfClose() { tfSeq++; var b = $('tf-sheet'); if (b) b.hidden = true; }
+
     function openMushaf(sheet) {
         var m = $('mushaf');
         m.hidden = false;
@@ -4186,6 +4231,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
     }
 
     function closeMushaf() {
+        tfClose();
         $('mushaf').hidden = true;
         document.documentElement.classList.remove('mf-open');
         closeSheet();
@@ -4269,6 +4315,22 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                 saveMf();
                 if (window.QURAN) renderMushafPage(window.QURAN);
             });
+            if ($('tf-sheet')) {
+                $('mf-page').addEventListener('click', function (e) {
+                    var t = e.target;
+                    while (t && t !== this && !(t.dataset && t.dataset.s && t.dataset.a)) t = t.parentNode;
+                    if (!t || t === this || !t.dataset) return;
+                    var s = Number(t.dataset.s), a = Number(t.dataset.a);
+                    if (s && a) tfOpen(s, a);
+                });
+                $('tf-close').addEventListener('click', tfClose);
+                $('tf-body').addEventListener('click', function (e) {
+                    if (e.target && e.target.id === 'tf-retry' && tfCur) {
+                        delete tfMem[tfCur[0] + ':' + tfCur[1]];
+                        tfOpen(tfCur[0], tfCur[1]);
+                    }
+                });
+            }
             var tx = null;
             $('mf-body').addEventListener('touchstart', function (e) { tx = e.touches && e.touches[0] ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
             $('mf-body').addEventListener('touchend', function (e) {
@@ -4279,7 +4341,8 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             }, { passive: true });
             document.addEventListener('keydown', function (e) {
                 if ($('mushaf').hidden) return;
-                if (e.key === 'Escape') closeMushaf();
+                if (e.key === 'Escape') { var tb = $('tf-sheet'); if (tb && !tb.hidden) tfClose(); else closeMushaf(); }
+                else if ($('tf-sheet') && !$('tf-sheet').hidden) return;
                 else if (e.key === 'ArrowLeft') goPage(mf.page + 1);
                 else if (e.key === 'ArrowRight') goPage(mf.page - 1);
             });
