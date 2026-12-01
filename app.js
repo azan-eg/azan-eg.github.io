@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 140;
+window.__APPV = 141;
 (function () {
     'use strict';
 
@@ -4182,6 +4182,23 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                     bs.textContent = Q.b;
                     box.appendChild(bs);
                 }
+            }
+            if (s === 1 && a === 1) {
+                var fb = document.createElement('div');
+                fb.className = 'mf-bsm mf-aya';
+                fb.dataset.s = 1;
+                fb.dataset.a = 1;
+                fb.appendChild(document.createTextNode(ayas[0] + ' '));
+                var fm = document.createElement('span');
+                fm.className = 'mf-end';
+                fm.dataset.s = 1;
+                fm.dataset.a = 1;
+                fm.textContent = '﴿' + arNum(1) + '﴾';
+                fb.appendChild(fm);
+                box.appendChild(fb);
+                wrap = null;
+                a++;
+                continue;
             }
             var t = ayas[a - 1];
             if (a === 1 && s !== 1 && s !== 9) t = t.split(' ').slice(4).join(' ');
