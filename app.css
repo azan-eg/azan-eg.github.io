@@ -2166,6 +2166,3 @@ html[data-cc="SY"] #tabbar [data-tab="cal"] { display: none; }
 .mfg-h { height: calc(var(--fs) * 2.7); margin: 0; padding: 0 8px; display: flex; align-items: center; justify-content: center; font-family: "Amiri", "Cairo", serif; box-sizing: border-box; }
 .mfg-h.mf-sura-banner { font-size: calc(var(--fs) * .95); }
 .mfg-h.mf-bsm { font-size: calc(var(--fs) * 1.0); }
-.mfg-two { flex-direction: column; justify-content: center; gap: 0; padding: 0; }
-.mfg-two .mf-sura-banner { margin: 0; padding: 0 12px; height: 42%; display: flex; align-items: center; justify-content: center; font-size: calc(var(--fs) * .8); width: 100%; box-sizing: border-box; }
-.mfg-two .mf-bsm { margin: 0; height: 48%; display: flex; align-items: center; justify-content: center; font-size: calc(var(--fs) * .85); }
