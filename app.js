@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 145;
+window.__APPV = 146;
 (function () {
     'use strict';
 
@@ -2338,6 +2338,15 @@ window.__APPV = 145;
         audio.preload = 'none';
         var now = $('ls-now'), title = $('ls-title'), sub = $('ls-sub'), seek = $('ls-seek'), msg = $('ls-msg'), play = $('ls-play'), auto = $('ls-auto');
         var volW = $('ls-vol'), volR = $('ls-vol-r');
+        var spBtn = $('ls-speed'), repBtn = $('ls-rep');
+        var SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+        if (SPEEDS.indexOf(st.sp) < 0) st.sp = 1;
+        var lastSave = 0, pendingSeek = 0;
+        function paintExtra() {
+            if (spBtn) spBtn.textContent = arNum(String(st.sp).replace('.', '٫')) + '× السرعة';
+            if (repBtn) { repBtn.classList.toggle('on', !!st.rep); repBtn.setAttribute('aria-pressed', st.rep ? 'true' : 'false'); }
+            try { audio.playbackRate = st.sp; } catch (e) { /* ignore */ }
+        }
         function save() { store('listen.v1', st); }
         function pad3(n) { return ('00' + n).slice(-3); }
         function url(n) { return 'https://cdn.mp3quran.net/audio/' + BASE[st.r] + '/' + pad3(n) + '.mp3'; }
@@ -2365,10 +2374,12 @@ window.__APPV = 145;
             for (var i = 0; i < items.length; i++) items[i].classList.toggle('on', Number(items[i].getAttribute('data-n')) === cur && !audio.paused);
             play.innerHTML = audio.paused ? ICON_PLAY : ICON_PAUSE;
         }
-function setSrc(n, done) { audio.src = url(n); done(); }
+function setSrc(n, done) { audio.src = url(n); try { audio.playbackRate = st.sp; } catch (e) { /* ignore */ } done(); }
         function load(n, go) {
             if (n < 1 || n > 114) return;
-            cur = n; st.s = n; save();
+            cur = n; if (st.s !== n) { st.ps = 0; } st.s = n; st.pr = st.r; save();
+            var pend = pendingSeek; pendingSeek = 0;
+            if (pend) audio.addEventListener('loadedmetadata', function f() { audio.removeEventListener('loadedmetadata', f); try { if (pend < audio.duration - 3) audio.currentTime = pend; } catch (e) { /* ignore */ } });
             if (go && window.__stStop) window.__stStop();
             now.hidden = false;
             title.textContent = 'سورة ' + NAMES[n - 1];
@@ -2401,11 +2412,16 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         });
         window.__lsStop = function () { try { audio.pause(); paint(); } catch (e) { } };
         play.addEventListener('click', function () {
-            if (!audio.src) { load(st.s || 1, true); return; }
+            if (!audio.src) { if (st.s && st.pr === st.r && st.ps > 5) pendingSeek = st.ps; load(st.s || 1, true); return; }
             if (audio.paused) { if (window.__stStop) window.__stStop(); var p = audio.play(); if (p && p.catch) p.catch(function () { }); } else audio.pause();
         });
         $('ls-next').addEventListener('click', function () { load(cur + 1, true); });
         $('ls-prev').addEventListener('click', function () { load(cur - 1, true); });
+        if (spBtn) spBtn.addEventListener('click', function () { st.sp = SPEEDS[(SPEEDS.indexOf(st.sp) + 1) % SPEEDS.length]; save(); paintExtra(); });
+        if (repBtn) repBtn.addEventListener('click', function () { st.rep = !st.rep; save(); paintExtra(); });
+        function skip(d) { if (!audio.src || !audio.duration) return; audio.currentTime = Math.max(0, Math.min(audio.duration - 1, audio.currentTime + d)); }
+        if ($('ls-back')) $('ls-back').addEventListener('click', function () { skip(-15); });
+        if ($('ls-fwd')) $('ls-fwd').addEventListener('click', function () { skip(15); });
         auto.addEventListener('click', function () { st.auto = !st.auto; save(); paintAuto(); });
         if (volW && volR) {
             var iosVol = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2429,18 +2445,20 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             if (!seeking && audio.duration) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
             $('ls-cur').textContent = fmt(audio.currentTime);
             paintSeek(Number(seek.value) / 10);
+            var t = Date.now();
+            if (!audio.paused && t - lastSave > 4000) { lastSave = t; st.ps = Math.floor(audio.currentTime); st.pr = st.r; save(); }
         });
         audio.addEventListener('loadedmetadata', function () { $('ls-dur').textContent = fmt(audio.duration); });
         audio.addEventListener('play', function () { say(''); paint(); });
         audio.addEventListener('pause', paint);
-        audio.addEventListener('ended', function () { if (st.auto && cur < 114) load(cur + 1, true); else paint(); });
+        audio.addEventListener('ended', function () { st.ps = 0; save(); if (st.rep) { audio.currentTime = 0; var rp = audio.play(); if (rp && rp.catch) rp.catch(function () { paint(); }); return; } if (st.auto && cur < 114) load(cur + 1, true); else paint(); });
         audio.addEventListener('error', function () {
             paint();
             say(navigator.onLine === false ? 'مفيش نت دلوقتي. الصوت محتاج اتصال، جرّب تاني لما النت يرجع.' : 'مش قادر أشغّل الصوت دلوقتي. ممكن مصدر الصوت واقف مؤقتاً، جرّب بعد شوية أو اختار قارئ تاني.');
         });
         // old offline-download data: free the space once
         try { if (window.caches) caches.delete('quran-audio-v1'); if (window.indexedDB) indexedDB.deleteDatabase('azan-dl'); localStorage.removeItem('listen.off.v1'); } catch (e) { /* ignore */ }
-        build(); paintAuto();
+        build(); paintAuto(); paintExtra();
         if (st.s) { cur = st.s; }
     })();
 

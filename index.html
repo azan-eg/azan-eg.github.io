@@ -54,7 +54,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=105" />
+<link rel="stylesheet" href="app.css?v=106" />
 </head>
 <body>
 <main class="page">
@@ -300,6 +300,12 @@
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4.2-3.4v11.8L7 14.5H4z"/><path d="M15.6 9.2a3.9 3.9 0 0 1 0 5.6"/></svg>
             <input type="range" id="ls-vol-r" min="0" max="100" value="100" aria-label="الصوت" dir="ltr" />
           </div>
+        </div>
+        <div class="ls-extra">
+          <button type="button" class="ls-chip" id="ls-back" aria-label="ارجع ١٥ ثانية">&#8634; ١٥ث</button>
+          <button type="button" class="ls-chip" id="ls-speed" aria-label="سرعة التشغيل">١× السرعة</button>
+          <button type="button" class="ls-chip" id="ls-rep" aria-pressed="false">كرّر السورة</button>
+          <button type="button" class="ls-chip" id="ls-fwd" aria-label="قدّم ١٥ ثانية">١٥ث &#8635;</button>
         </div>
         <div class="switch-row"><span class="switch-label" id="ls-auto-l">كمّل على السورة اللي بعدها</span>
           <button type="button" class="switch on" id="ls-auto" role="switch" aria-checked="true" aria-labelledby="ls-auto-l"><span class="switch-knob"></span></button></div>
@@ -763,12 +769,12 @@
 <script defer src="data.js?v=5"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=145"></script>
+<script defer src="app.js?v=146"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 144) return;
-    try { if (sessionStorage.getItem('heal144')) return; sessionStorage.setItem('heal144', '1'); } catch (e) { return; }
+    if (window.__APPV >= 145) return;
+    try { if (sessionStorage.getItem('heal145')) return; sessionStorage.setItem('heal145', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];
