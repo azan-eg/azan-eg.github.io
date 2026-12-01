@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v173';
+var CACHE = 'prayer-v174';
 var SHELL = [
     './',
     'index.html',

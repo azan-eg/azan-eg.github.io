@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 144;
+window.__APPV = 145;
 (function () {
     'use strict';
 
@@ -4472,6 +4472,36 @@ function setSrc(n, done) { audio.src = url(n); done(); }
             openMushaf(false);
         }).catch(function () { openMushaf(false); });
     }
+    function tfAyaText() {
+        if (!tfCur || !window.QURAN) return '';
+        var Q = window.QURAN, s = tfCur[0], a = tfCur[1], t = Q.a[s - 1][a - 1];
+        if (a === 1 && s !== 1 && s !== 9) t = t.split(' ').slice(4).join(' ');
+        return '\uFD3F' + t + '\uFD3E\n[سورة ' + Q.n[s - 1] + ': ' + arNum(a) + ']';
+    }
+    function tfCopy() {
+        var t = tfAyaText(), b = $('tf-copy');
+        if (!t || !b) return;
+        function done(ok) {
+            b.textContent = ok ? 'تم النسخ' : 'ما اتنسختش';
+            setTimeout(function () { b.textContent = 'نسخ الآية'; }, 1600);
+        }
+        function fallback() {
+            try {
+                var ta = document.createElement('textarea');
+                ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;opacity:0';
+                document.body.appendChild(ta); ta.select();
+                var ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                done(ok);
+            } catch (e) { done(false); }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { done(true); }, fallback);
+        else fallback();
+    }
+    function tfShare() {
+        var t = tfAyaText();
+        if (t && navigator.share) navigator.share({ text: t }).catch(function () {});
+    }
     function tfFavBtn() {
         var b = $('tf-fav');
         if (!b || !tfCur) return;
@@ -4578,6 +4608,8 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         renderMushafPage(window.QURAN);
     }
 
+    /* بداية كل حزب (سورة، آية): من بيانات Quran.com v4 verses/by_hizb */
+    var HIZB = [[1,1],[2,75],[2,142],[2,203],[2,253],[3,15],[3,93],[3,171],[4,24],[4,88],[4,148],[5,27],[5,82],[6,36],[6,111],[7,1],[7,88],[7,171],[8,41],[9,34],[9,93],[10,26],[11,6],[11,84],[12,53],[13,19],[15,1],[16,51],[17,1],[17,99],[18,75],[20,1],[21,1],[22,1],[23,1],[24,21],[25,21],[26,111],[27,56],[28,51],[29,46],[31,22],[33,31],[34,24],[36,28],[37,145],[39,32],[40,41],[41,47],[43,24],[46,1],[48,18],[51,31],[55,1],[58,1],[62,1],[67,1],[72,1],[78,1],[87,1]];
     var sheetTab = 'sura';
     function openSheet() { $('mf-sheet').hidden = false; renderSheet(); }
     function closeSheet() { var s = $('mf-sheet'); if (s) s.hidden = true; }
@@ -4589,13 +4621,14 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         Array.prototype.forEach.call(document.querySelectorAll('#mf-tabs .tab'), function (t) {
             t.classList.toggle('active', t.getAttribute('data-t') === sheetTab);
         });
-        var n = sheetTab === 'sura' ? 114 : 30, i;
+        var n = sheetTab === 'sura' ? 114 : sheetTab === 'juz' ? 30 : 60, i;
         for (i = 1; i <= n; i++) {
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'mf-item';
-            var pg = sheetTab === 'sura' ? pageOfAya(Q, i, 1) : pageOfAya(Q, Q.j[i - 1][0], Q.j[i - 1][1]);
-            var label = sheetTab === 'sura' ? Q.n[i - 1] : ('الجزء ' + arNum(i));
+            var st0 = sheetTab === 'hizb' ? HIZB[i - 1] : Q.j[i - 1];
+            var pg = sheetTab === 'sura' ? pageOfAya(Q, i, 1) : pageOfAya(Q, st0[0], st0[1]);
+            var label = sheetTab === 'sura' ? Q.n[i - 1] : sheetTab === 'juz' ? ('الجزء ' + arNum(i)) : ('الحزب ' + arNum(i) + ' · ' + Q.n[st0[0] - 1]);
             b.innerHTML = '<span class="mf-no"></span><span class="mf-nm"></span><span class="mf-pgn"></span>';
             b.children[0].textContent = arNum(i);
             b.children[1].textContent = sheetTab === 'sura' ? 'سورة ' + label : label;
@@ -4660,6 +4693,10 @@ function setSrc(n, done) { audio.src = url(n); done(); }
                 if (!on) { mf.bm.unshift({ p: mf.page, t: Date.now() }); if (mf.bm.length > 100) mf.bm.length = 100; }
                 saveMf(); mfMarkBtn(); renderMfLast();
             });
+            }
+            if ($('tf-copy')) {
+                $('tf-copy').addEventListener('click', tfCopy);
+                if (navigator.share) { $('tf-share').hidden = false; $('tf-share').addEventListener('click', tfShare); }
             }
             if ($('tf-fav')) {
             $('tf-fav').addEventListener('click', function () {

@@ -54,7 +54,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=104" />
+<link rel="stylesheet" href="app.css?v=105" />
 </head>
 <body>
 <main class="page">
@@ -702,7 +702,7 @@
   </div>
   <div class="mf-sheet" id="mf-sheet" hidden>
     <div class="mf-sheet-bar">
-      <div class="tabs" id="mf-tabs"><button type="button" class="tab active" data-t="sura">السور</button><button type="button" class="tab" data-t="juz">الأجزاء</button></div>
+      <div class="tabs" id="mf-tabs"><button type="button" class="tab active" data-t="sura">السور</button><button type="button" class="tab" data-t="juz">الأجزاء</button><button type="button" class="tab" data-t="hizb">الأحزاب</button></div>
       <button type="button" class="mf-btn" id="mf-sheet-close">رجوع</button>
     </div>
     <div class="mf-list" id="mf-list"></div>
@@ -717,6 +717,7 @@
         <button type="button" class="tf-x" id="tf-close" aria-label="إغلاق التفسير">✕</button>
       </div>
       <div class="tf-aya" id="tf-aya"></div>
+      <div class="tf-acts"><button type="button" class="tf-act" id="tf-copy">نسخ الآية</button><button type="button" class="tf-act" id="tf-share" hidden>مشاركة الآية</button></div>
       <div class="tf-body" id="tf-body"></div>
       <div class="tf-foot">
         <button type="button" class="tf-nav" id="tf-prev">الآية السابقة</button>
@@ -762,12 +763,12 @@
 <script defer src="data.js?v=5"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=144"></script>
+<script defer src="app.js?v=145"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
-    if (window.__APPV >= 143) return;
-    try { if (sessionStorage.getItem('heal143')) return; sessionStorage.setItem('heal143', '1'); } catch (e) { return; }
+    if (window.__APPV >= 144) return;
+    try { if (sessionStorage.getItem('heal144')) return; sessionStorage.setItem('heal144', '1'); } catch (e) { return; }
     var done = function () { location.replace(location.pathname + location.search); };
     try {
         var jobs = [];
