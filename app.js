@@ -1606,8 +1606,18 @@ window.__APPV = 136;
             pre.className = 'dhikr dhikr-pre';
             var ph = document.createElement('p');
             ph.className = 'dhikr-pre-title';
-            ph.textContent = 'قبل ما تنام';
+            ph.textContent = 'سنن قبل النوم';
             pre.appendChild(ph);
+            var pi = document.createElement('p');
+            pi.className = 'dhikr-pre-note';
+            pi.appendChild(document.createTextNode('دي سنن مستحبة، مش واجبة، وليست شرطًا لقراءة الأذكار اللي بعدها. '));
+            var pa = document.createElement('a');
+            pa.href = 'https://islamqa.info/ar/answers/12782';
+            pa.target = '_blank';
+            pa.rel = 'noopener';
+            pa.textContent = 'المصدر';
+            pi.appendChild(pa);
+            pre.appendChild(pi);
             NIGHT_PRE.forEach(function (it) {
                 var r = document.createElement('p');
                 r.className = 'dhikr-pre-item';
@@ -3135,7 +3145,7 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         if (h >= 6 && h < 11) return '☀️ أسعد الله صباحك وبارك لك في يومك';
         if (h >= 11 && h < 16) return '🌤️ رزقك الله بركة الوقت وراحة القلب';
         if (h >= 16 && h < 19) return '🌇 لا تنسى نصيبك من ذكر الله';
-        return '🌙 ليلة هادئة وقلب مطمئن بذكر الله';
+        return 'ليلة هادئة وقلب مطمئن بذكر الله';
     }
     var greetTried = 0;
     function showGreeting() {
