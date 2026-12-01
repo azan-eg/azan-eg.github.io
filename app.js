@@ -1,5 +1,5 @@
 /* مواقيت الصلاة في مصر — standalone app */
-window.__APPV = 138;
+window.__APPV = 139;
 (function () {
     'use strict';
 
@@ -1589,6 +1589,17 @@ window.__APPV = 138;
             });
             el.textContent = parts.join('\n\n');
             el.style.whiteSpace = 'pre-line';
+            var goBox = document.createElement('div');
+            goBox.className = 'dhikr-goto-row';
+            d.q.forEach(function (r) {
+                var gb = document.createElement('button');
+                gb.type = 'button';
+                gb.className = 'dhikr-goto';
+                gb.textContent = 'سورة ' + Q.n[r[0] - 1];
+                gb.addEventListener('click', function () { openMushafAya(r[0], r[1]); });
+                goBox.appendChild(gb);
+            });
+            el.parentNode.insertBefore(goBox, el.nextSibling);
         }).catch(function () { el.textContent = 'تعذّر تحميل نص المصحف. جرّب مرة ثانية.'; });
     }
 
@@ -4225,6 +4236,25 @@ function setSrc(n, done) { audio.src = url(n); done(); }
         loadQuran().then(function (Q) {
             renderMushafPage(Q);
             if (sheet) openSheet();
+        }).catch(function () {
+            $('mf-page').textContent = 'مقدرتش أحمّل المصحف. اتأكد من النت وجرّب تاني.';
+        });
+    }
+
+    function openMushafAya(s, a) {
+        var m = $('mushaf');
+        m.hidden = false;
+        document.documentElement.classList.add('mf-open');
+        $('mf-page').textContent = 'جاري التحميل...';
+        loadQuran().then(function (Q) {
+            mf.page = pageOfAya(Q, s, a);
+            renderMushafPage(Q);
+            var span = document.querySelector('#mf-page .mf-aya[data-s="' + s + '"][data-a="' + a + '"]');
+            if (span) {
+                span.classList.add('mf-hit');
+                try { span.scrollIntoView({ block: 'center' }); } catch (e) { /* older browsers */ }
+                setTimeout(function () { span.classList.remove('mf-hit'); }, 4500);
+            }
         }).catch(function () {
             $('mf-page').textContent = 'مقدرتش أحمّل المصحف. اتأكد من النت وجرّب تاني.';
         });
