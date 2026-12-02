@@ -166,15 +166,17 @@
     "EG": 20
    },
    "rf": {
-    "": 10
+    "lm.facebook.com": 10,
+    "": 10,
+    "azan-eg.github.io": 10
    },
    "dt": {
-    "mobile": 10
+    "mobile": 30
    }
   }
  },
  "start": "2026-11-28",
- "updated": "2026-12-02T11:00:19Z",
+ "updated": "2026-12-02T13:14:38Z",
  "downloads": {
   "2026-11-28": {
    "azan-v2.1": 31,
