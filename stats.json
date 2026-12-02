@@ -146,37 +146,39 @@
    }
   },
   "2026-12-02": {
-   "v": 20,
-   "pv": 30,
+   "v": 30,
+   "pv": 50,
    "c": {
     "US": 10,
-    "EG": 20
+    "EG": 40
    },
    "a": {
     "v": 10,
     "pv": 10
    },
    "r": {
-    "v": 10,
-    "pv": 20,
+    "v": 20,
+    "pv": 40,
     "av": 10
    },
    "cn": {
     "US": 10,
-    "EG": 20
+    "EG": 40
    },
    "rf": {
     "lm.facebook.com": 10,
+    "azan-eg.github.io": 20,
     "": 10,
-    "azan-eg.github.io": 10
+    "l.facebook.com": 10
    },
    "dt": {
-    "mobile": 30
+    "mobile": 30,
+    "desktop": 20
    }
   }
  },
  "start": "2026-11-28",
- "updated": "2026-12-02T13:14:38Z",
+ "updated": "2026-12-02T15:53:06Z",
  "downloads": {
   "2026-11-28": {
    "azan-v2.1": 31,
