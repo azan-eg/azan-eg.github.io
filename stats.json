@@ -103,10 +103,10 @@
    },
    "rf": {
     "m.facebook.com": 20,
+    "lm.facebook.com": 140,
     "": 60,
     "facebook.com": 30,
-    "azan-eg.github.io": 310,
-    "lm.facebook.com": 140
+    "azan-eg.github.io": 310
    },
    "dt": {
     "mobile": 520,
@@ -138,8 +138,8 @@
    },
    "rf": {
     "azan-eg.github.io": 30,
-    "lm.facebook.com": 20,
-    "": 50
+    "": 50,
+    "lm.facebook.com": 20
    },
    "dt": {
     "mobile": 100
@@ -168,8 +168,8 @@
     "IE": 10
    },
    "rf": {
-    "www.facebook.com": 10,
     "azan-eg.github.io": 20,
+    "www.facebook.com": 10,
     "": 20,
     "l.facebook.com": 10,
     "lm.facebook.com": 10
@@ -273,21 +273,41 @@
     "EG": 30
    },
    "rf": {
-    "lm.facebook.com": 10,
-    "": 20
+    "": 20,
+    "lm.facebook.com": 10
    },
    "dt": {
     "mobile": 30
    }
   },
   "2026-12-07": {
-   "v": 0,
-   "pv": 0,
-   "c": {}
+   "v": 10,
+   "pv": 10,
+   "c": {
+    "EG": 10
+   },
+   "a": {
+    "v": 0,
+    "pv": 0
+   },
+   "r": {
+    "v": 10,
+    "pv": 10,
+    "av": 0
+   },
+   "cn": {
+    "EG": 10
+   },
+   "rf": {
+    "": 10
+   },
+   "dt": {
+    "desktop": 10
+   }
   }
  },
  "start": "2026-11-28",
- "updated": "2026-12-07T13:32:31Z",
+ "updated": "2026-12-07T14:49:06Z",
  "downloads": {
   "2026-11-28": {
    "azan-v2.1": 31,
