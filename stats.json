@@ -23,8 +23,8 @@
     "US": 70
    },
    "rf": {
-    "azan-eg.github.io": 180,
     "": 210,
+    "azan-eg.github.io": 180,
     "m.facebook.com": 10
    },
    "dt": {
@@ -334,7 +334,7 @@
   }
  },
  "start": "2026-11-28",
- "updated": "2026-12-08T22:34:06Z",
+ "updated": "2026-12-08T23:39:11Z",
  "downloads": {
   "2026-11-28": {
    "azan-v2.1": 31,
