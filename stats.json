@@ -36,13 +36,13 @@
    "v": 250,
    "pv": 550,
    "c": {
+    "SA": 60,
     "EG": 420,
     "IL": 10,
-    "GB": 10,
     "OM": 20,
-    "SA": 60,
-    "DZ": 20,
-    "US": 10
+    "GB": 10,
+    "US": 10,
+    "DZ": 20
    },
    "a": {
     "v": 130,
@@ -54,17 +54,17 @@
     "av": 100
    },
    "cn": {
+    "SA": 60,
     "EG": 420,
     "IL": 10,
-    "GB": 10,
     "OM": 20,
-    "SA": 60,
-    "DZ": 20,
-    "US": 10
+    "GB": 10,
+    "US": 10,
+    "DZ": 20
    },
    "rf": {
-    "": 70,
     "azan-eg.github.io": 300,
+    "": 70,
     "lm.facebook.com": 120,
     "facebook.com": 60
    },
@@ -77,12 +77,12 @@
    "v": 250,
    "pv": 560,
    "c": {
-    "DZ": 10,
+    "IT": 30,
+    "EG": 460,
     "SA": 20,
     "IQ": 20,
-    "EG": 460,
-    "IT": 30,
-    "IL": 20
+    "IL": 20,
+    "DZ": 10
    },
    "a": {
     "v": 140,
@@ -94,23 +94,23 @@
     "av": 130
    },
    "cn": {
-    "DZ": 10,
+    "IT": 30,
+    "EG": 460,
     "SA": 20,
     "IQ": 20,
-    "EG": 460,
-    "IT": 30,
-    "IL": 20
+    "IL": 20,
+    "DZ": 10
    },
    "rf": {
-    "m.facebook.com": 20,
     "azan-eg.github.io": 310,
-    "facebook.com": 30,
     "": 60,
-    "lm.facebook.com": 140
+    "facebook.com": 30,
+    "lm.facebook.com": 140,
+    "m.facebook.com": 20
    },
    "dt": {
-    "mobile": 520,
     "desktop": 30,
+    "mobile": 520,
     "tablet": 10
    }
   },
@@ -138,8 +138,8 @@
    },
    "rf": {
     "": 50,
-    "lm.facebook.com": 20,
-    "azan-eg.github.io": 30
+    "azan-eg.github.io": 30,
+    "lm.facebook.com": 20
    },
    "dt": {
     "mobile": 100
@@ -149,9 +149,9 @@
    "v": 50,
    "pv": 70,
    "c": {
-    "IE": 10,
     "EG": 50,
-    "US": 10
+    "US": 10,
+    "IE": 10
    },
    "a": {
     "v": 10,
@@ -163,20 +163,20 @@
     "av": 10
    },
    "cn": {
-    "IE": 10,
     "EG": 50,
-    "US": 10
+    "US": 10,
+    "IE": 10
    },
    "rf": {
+    "": 20,
     "azan-eg.github.io": 20,
     "www.facebook.com": 10,
-    "": 20,
     "lm.facebook.com": 10,
     "l.facebook.com": 10
    },
    "dt": {
-    "desktop": 30,
-    "mobile": 40
+    "mobile": 40,
+    "desktop": 30
    }
   },
   "2026-12-03": {
@@ -299,12 +299,12 @@
     "EG": 20
    },
    "rf": {
-    "": 10,
-    "lm.facebook.com": 10
+    "lm.facebook.com": 10,
+    "": 10
    },
    "dt": {
-    "desktop": 10,
-    "mobile": 10
+    "mobile": 10,
+    "desktop": 10
    }
   },
   "2026-12-08": {
@@ -331,10 +331,15 @@
    "dt": {
     "mobile": 10
    }
+  },
+  "2026-12-09": {
+   "v": 0,
+   "pv": 0,
+   "c": {}
   }
  },
  "start": "2026-11-28",
- "updated": "2026-12-08T23:39:11Z",
+ "updated": "2026-12-09T01:25:58Z",
  "downloads": {
   "2026-11-28": {
    "azan-v2.1": 31,
@@ -486,6 +491,21 @@
    "azan-v1.0": 5
   },
   "2026-12-08": {
+   "azan-v2.2": 84,
+   "azan-v2.1": 32,
+   "azan-v2.0": 7,
+   "azan-v1.9": 7,
+   "azan-v1.8": 4,
+   "azan-v1.7": 4,
+   "azan-v1.6": 4,
+   "azan-v1.5": 5,
+   "azan-v1.4": 5,
+   "azan-v1.3": 4,
+   "azan-v1.2": 5,
+   "azan-v1.1": 8,
+   "azan-v1.0": 5
+  },
+  "2026-12-09": {
    "azan-v2.2": 84,
    "azan-v2.1": 32,
    "azan-v2.0": 7,
