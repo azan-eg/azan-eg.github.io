@@ -102,15 +102,15 @@
     "DZ": 10
    },
    "rf": {
-    "facebook.com": 40,
-    "azan-eg.github.io": 330,
+    "azan-eg.github.io": 310,
     "": 60,
-    "lm.facebook.com": 120,
-    "l.facebook.com": 10
+    "facebook.com": 30,
+    "lm.facebook.com": 140,
+    "m.facebook.com": 20
    },
    "dt": {
-    "mobile": 490,
-    "desktop": 60,
+    "desktop": 30,
+    "mobile": 520,
     "tablet": 10
    }
   },
@@ -137,11 +137,12 @@
     "US": 20
    },
    "rf": {
-    "azan-eg.github.io": 60,
-    "lm.facebook.com": 10
+    "azan-eg.github.io": 30,
+    "": 50,
+    "lm.facebook.com": 20
    },
    "dt": {
-    "mobile": 70
+    "mobile": 100
    }
   },
   "2026-12-02": {
@@ -167,13 +168,15 @@
     "IE": 10
    },
    "rf": {
-    "": 30,
-    "azan-eg.github.io": 50,
-    "www.facebook.com": 10
+    "lm.facebook.com": 10,
+    "": 20,
+    "azan-eg.github.io": 20,
+    "www.facebook.com": 10,
+    "l.facebook.com": 10
    },
    "dt": {
-    "desktop": 70,
-    "mobile": 20
+    "mobile": 40,
+    "desktop": 30
    }
   },
   "2026-12-03": {
@@ -195,12 +198,10 @@
     "EG": 40
    },
    "rf": {
-    "": 10,
-    "www.facebook.com": 10,
-    "azan-eg.github.io": 10
+    "azan-eg.github.io": 40
    },
    "dt": {
-    "mobile": 30
+    "mobile": 40
    }
   },
   "2026-12-04": {
@@ -222,11 +223,10 @@
     "SA": 10
    },
    "rf": {
-    "azan-eg.github.io": 40,
-    "": 10
+    "azan-eg.github.io": 10
    },
    "dt": {
-    "mobile": 50
+    "mobile": 10
    }
   },
   "2026-12-05": {
@@ -273,14 +273,11 @@
     "EG": 30
    },
    "rf": {
-    "azan-eg.github.io": 10,
-    "": 10,
     "lm.facebook.com": 10,
-    "www.facebook.com": 10
+    "": 20
    },
    "dt": {
-    "mobile": 30,
-    "desktop": 10
+    "mobile": 30
    }
   },
   "2026-12-07": {
@@ -302,13 +299,12 @@
     "EG": 20
    },
    "rf": {
-    "azan-eg.github.io": 10,
     "lm.facebook.com": 10,
     "": 10
    },
    "dt": {
-    "desktop": 10,
-    "mobile": 20
+    "mobile": 10,
+    "desktop": 10
    }
   },
   "2026-12-08": {
@@ -348,7 +344,7 @@
   }
  },
  "start": "2026-11-28",
- "updated": "2026-12-10T08:53:34Z",
+ "updated": "2026-12-10T10:51:06Z",
  "downloads": {
   "2026-11-28": {
    "azan-v2.1": 31,
