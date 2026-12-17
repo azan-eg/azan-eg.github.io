@@ -300,11 +300,12 @@
    },
    "rf": {
     "": 10,
-    "lm.facebook.com": 10
+    "lm.facebook.com": 10,
+    "azan-eg.github.io": 10
    },
    "dt": {
-    "desktop": 10,
-    "mobile": 10
+    "mobile": 20,
+    "desktop": 10
    }
   },
   "2026-12-08": {
@@ -371,10 +372,11 @@
     "EG": 10
    },
    "rf": {
+    "azan-eg.github.io": 10,
     "": 10
    },
    "dt": {
-    "mobile": 10
+    "mobile": 20
    }
   },
   "2026-12-14": {
@@ -435,7 +437,7 @@
   }
  },
  "start": "2026-11-28",
- "updated": "2026-12-17T06:59:34Z",
+ "updated": "2026-12-17T08:01:49Z",
  "downloads": {
   "2026-11-28": {
    "azan-v2.1": 31,
