@@ -1,0 +1,221 @@
+/* اسأل — صندوق أسئلة مبني على محتوى الموقع. كل إجابة معاها مصدرها. */
+
+.qa-fab {
+    position: fixed;
+    z-index: 35;
+    left: 16px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px 0 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--brand-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px var(--shadow);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.qa-fab svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.qa-fab:active { transform: scale(0.97); }
+.qa-fab[hidden] { display: none; }
+html:not(.has-tabbar) .qa-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+.qa {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.qa[hidden] { display: none; }
+
+.qa-back {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.qa-sheet {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    max-height: 84vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -10px 30px var(--shadow);
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+}
+
+.qa-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+}
+
+.qa-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.qa-x {
+    border: 0;
+    background: var(--chip);
+    color: var(--ink-2);
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.qa-hint {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin: 0 0 10px;
+    line-height: 1.6;
+}
+
+.qa-list {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 2px 0 10px;
+}
+
+.qa-a {
+    border: 1px solid var(--hairline);
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 10px 12px;
+}
+
+.qa-q {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin: 0 0 6px;
+}
+
+.qa-lead {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+.qa-quote {
+    margin: 0 0 8px;
+    padding: 8px 10px;
+    border-inline-start: 3px solid var(--brand-2);
+    background: var(--soft-2);
+    border-radius: 10px;
+    font-family: "Amiri", "Cairo", "Noto Naskh Arabic", serif;
+    font-size: 17px;
+    line-height: 2;
+    color: var(--ink);
+    white-space: pre-wrap;
+}
+
+.qa-src {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.7;
+}
+.qa-src b { color: var(--brand-ink); font-weight: 700; }
+
+.qa-note {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.7;
+}
+
+.qa-no {
+    background: var(--chip);
+    border-color: transparent;
+}
+.qa-no p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--ink); }
+.qa-no a {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--brand-ink);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid var(--panel-line);
+}
+
+.qa-wait {
+    font-size: 13px;
+    color: var(--ink-2);
+    padding: 4px 2px;
+}
+
+.qa-form {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid var(--hairline);
+}
+
+.qa-input {
+    flex: 1;
+    min-height: 42px;
+    max-height: 96px;
+    resize: none;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 9px 10px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.qa-input:focus { outline: 2px solid var(--brand-2); outline-offset: 1px; }
+
+.qa-send {
+    height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--brand-1);
+    color: var(--on-brand);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.qa-send[disabled] { opacity: 0.55; cursor: default; }
+
+.qa-count {
+    font-size: 11px;
+    color: var(--ink-2);
+    text-align: left;
+    padding: 2px 2px 0;
+}
