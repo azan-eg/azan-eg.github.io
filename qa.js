@@ -1,0 +1,196 @@
+/* اسأل — صندوق أسئلة بيجاوب من محتوى الموقع بس، وكل إجابة معاها مصدرها.
+   الواجهة بتتبني من هنا، فالتعديل على index.html سطرين بس. */
+(function () {
+    "use strict";
+
+    var ENDPOINT = window.QA_ENDPOINT || "https://azan-qa.ahmedmohamedgamal1o1.workers.dev/ask";
+    var MAX = 300;
+    var LIMIT_MSG = "وصلت لحد الأسئلة النهارده. تقدر ترجع بكدّه بكرة، أو تدور في الموقع على طول.";
+    var NET_MSG = "مفيش اتصال بالخدمة دلوقتي. جرّب تاني بعد شوية.";
+    var ERR_MSG = "حصلت مشكلة مؤقتة. جرّب تاني بعد شوية.";
+
+    var fab, box, back, closeBtn, list, form, input, send, count;
+    var busy = false;
+    var lastFocus = null;
+
+    function markup() {
+        return (
+            '<button type="button" class="qa-fab" id="qa-fab" aria-label="اسأل عن آية أو حديث">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-4.7A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg>' +
+            "<span>اسأل</span></button>" +
+            '<div class="qa" id="qa" hidden>' +
+            '<div class="qa-back" id="qa-back"></div>' +
+            '<div class="qa-sheet" role="dialog" aria-modal="true" aria-label="اسأل عن آية أو حديث">' +
+            '<div class="qa-head"><span class="qa-title">اسأل عن آية أو حديث</span>' +
+            '<button type="button" class="qa-x" id="qa-x" aria-label="إغلاق">&times;</button></div>' +
+            '<p class="qa-hint">الإجابة من محتوى الموقع بس، ومعاها مصدرها. مفيش فتاوى.</p>' +
+            '<div class="qa-list" id="qa-list"></div>' +
+            '<form class="qa-form" id="qa-form" autocomplete="off">' +
+            '<textarea class="qa-input" id="qa-input" rows="1" maxlength="' + MAX + '" placeholder="اكتب سؤالك…" enterkeyhint="send" aria-label="سؤالك"></textarea>' +
+            '<button type="submit" class="qa-send" id="qa-send">اسأل</button>' +
+            "</form>" +
+            '<div class="qa-count" id="qa-count"></div>' +
+            "</div></div>"
+        );
+    }
+
+    function pageCity() {
+        var cc = "EG";
+        var name = "";
+        try {
+            cc = String(localStorage.getItem("country.v1") || "EG").replace(/"/g, "");
+            name = String(localStorage.getItem("city.v1") || "").replace(/"/g, "");
+            if (!name) {
+                var saved = localStorage.getItem("city." + cc.toLowerCase() + ".v1");
+                if (saved) name = String(JSON.parse(saved).name || "").replace(/"/g, "");
+            }
+        } catch (e) { /* ignore */ }
+        return { city: name, cc: cc };
+    }
+
+    function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+    }
+
+    function open() {
+        lastFocus = document.activeElement;
+        box.hidden = false;
+        document.documentElement.style.overflow = "hidden";
+        setTimeout(function () { try { input.focus(); } catch (e) {} }, 60);
+    }
+
+    function close() {
+        box.hidden = true;
+        document.documentElement.style.overflow = "";
+        if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    }
+
+    function addQuestion(text) {
+        var card = el("div", "qa-a");
+        card.appendChild(el("p", "qa-q", text));
+        var body = el("div", "qa-body");
+        card.appendChild(body);
+        list.appendChild(card);
+        return { card: card, body: body };
+    }
+
+    function renderAnswer(card, body, r) {
+        body.textContent = "";
+        if (r && r.ok) {
+            body.appendChild(el("p", "qa-lead", r.lead || ""));
+            body.appendChild(el("blockquote", "qa-quote", r.quote || ""));
+            var src = el("div", "qa-src");
+            src.appendChild(document.createTextNode("المصدر: "));
+            src.appendChild(el("b", null, r.ref || ""));
+            if (r.source) src.appendChild(document.createTextNode(" — " + r.source));
+            body.appendChild(src);
+            if (r.note) body.appendChild(el("p", "qa-note", r.note));
+            return;
+        }
+        card.className = "qa-a qa-no";
+        body.appendChild(el("p", null, (r && r.message) || ERR_MSG));
+        if (r && r.link && r.link.url) {
+            var a = el("a", null, r.link.label || "المصدر");
+            a.href = r.link.url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            body.appendChild(a);
+        }
+    }
+
+    function renderLocal(card, body, msg) {
+        card.className = "qa-a qa-no";
+        body.textContent = "";
+        body.appendChild(el("p", null, msg));
+    }
+
+    function updateCount() {
+        var n = String(input.value || "").length;
+        count.textContent = n > MAX - 60 ? n + " / " + MAX : "";
+    }
+
+    function ask() {
+        var text = String(input.value || "").replace(/\s+/g, " ").trim();
+        if (!text || busy) return;
+        if (text.length > MAX) text = text.slice(0, MAX);
+
+        var qa = addQuestion(text);
+        var card = qa.card;
+        var body = qa.body;
+        body.appendChild(el("div", "qa-wait", "بدور في محتوى الموقع…"));
+        input.value = "";
+        updateCount();
+        card.scrollIntoView({ block: "nearest" });
+
+        busy = true;
+        send.disabled = true;
+
+        var where = pageCity();
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+
+        fetch(ENDPOINT, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ q: text, city: where.city, cc: where.cc }),
+            signal: ctrl ? ctrl.signal : undefined
+        })
+            .then(function (res) {
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                return res.json();
+            })
+            .then(function (r) {
+                if (r && r.kind === "limit") renderLocal(card, body, LIMIT_MSG);
+                else renderAnswer(card, body, r);
+            })
+            .catch(function () {
+                renderLocal(card, body, NET_MSG);
+            })
+            .then(function () {
+                if (timer) clearTimeout(timer);
+                busy = false;
+                send.disabled = false;
+                card.scrollIntoView({ block: "nearest" });
+            });
+    }
+
+    function build() {
+        var wrap = document.createElement("div");
+        wrap.innerHTML = markup();
+        while (wrap.firstChild) document.body.appendChild(wrap.firstChild);
+
+        fab = document.getElementById("qa-fab");
+        box = document.getElementById("qa");
+        back = document.getElementById("qa-back");
+        closeBtn = document.getElementById("qa-x");
+        list = document.getElementById("qa-list");
+        form = document.getElementById("qa-form");
+        input = document.getElementById("qa-input");
+        send = document.getElementById("qa-send");
+        count = document.getElementById("qa-count");
+
+        fab.addEventListener("click", open);
+        closeBtn.addEventListener("click", close);
+        back.addEventListener("click", close);
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && !box.hidden) close();
+        });
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            ask();
+        });
+        input.addEventListener("input", updateCount);
+        input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+                e.preventDefault();
+                ask();
+            }
+        });
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+    else build();
+})();
