@@ -120,7 +120,7 @@
         var qa = addQuestion(text);
         var card = qa.card;
         var body = qa.body;
-        body.appendChild(el("div", "qa-wait", "بدور في محتوى الموقع…"));
+        body.appendChild(el("div", "qa-wait", "ثانية واحدة... بجهز الإجابة"));
         input.value = "";
         updateCount();
         card.scrollIntoView({ block: "nearest" });
