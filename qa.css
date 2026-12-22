@@ -34,7 +34,22 @@
     stroke-linejoin: round;
 }
 
-.qa-fab:active { transform: scale(0.97); }
+/* نبضة خفيفة كل ٤ ثواني: ٠.٦ ثانية حركة والباقي سكون. */
+@keyframes qa-fab-pulse {
+    0% { transform: scale(1); }
+    7% { transform: scale(1.06); }
+    15% { transform: scale(1); }
+    100% { transform: scale(1); }
+}
+
+.qa-fab { animation: qa-fab-pulse 4s ease-in-out infinite; }
+.qa-fab.is-quiet { animation: none; }
+
+.qa-fab:active { animation: none; transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+    .qa-fab { animation: none !important; }
+}
 .qa-fab[hidden] { display: none; }
 html:not(.has-tabbar) .qa-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
 

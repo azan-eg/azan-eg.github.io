@@ -58,6 +58,21 @@
 
     /* آخر ٣ أسئلة وردودها — في الذاكرة بس، عشان الأسئلة المتابعة تتفهم. */
     var history = [];
+    var OPENED_KEY = "qa.opened.v1";
+
+    function quietPulse() {
+        var fab = document.getElementById("qa-fab");
+        if (fab) fab.classList.add("is-quiet");
+    }
+
+    function markOpened() {
+        try { localStorage.setItem(OPENED_KEY, "1"); } catch (e) {}
+        quietPulse();
+    }
+
+    function wasOpened() {
+        try { return localStorage.getItem(OPENED_KEY) === "1"; } catch (e) { return false; }
+    }
 
     function remember(q, r) {
         var a = String((r && (r.lead || r.message)) || "").replace(/\s+/g, " ").trim().slice(0, 200);
@@ -74,6 +89,7 @@
     }
 
     function open() {
+        markOpened();
         lastFocus = document.activeElement;
         box.hidden = false;
         document.documentElement.style.overflow = "hidden";
@@ -193,6 +209,7 @@
         send = document.getElementById("qa-send");
         count = document.getElementById("qa-count");
 
+        if (wasOpened()) quietPulse();
         fab.addEventListener("click", open);
         closeBtn.addEventListener("click", close);
         back.addEventListener("click", close);
