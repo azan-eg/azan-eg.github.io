@@ -47,6 +47,15 @@
         return { city: name, cc: cc };
     }
 
+    /* ثلاثة نقط بتنبض وهي مستنية الرد — من غير أي نص مرئي. */
+    function typingDots() {
+        var box = el("div", "qa-wait");
+        box.setAttribute("role", "status");
+        box.setAttribute("aria-label", "جاري تحضير الإجابة");
+        for (var i = 0; i < 3; i++) box.appendChild(el("span", "qa-dot"));
+        return box;
+    }
+
     function el(tag, cls, text) {
         var n = document.createElement(tag);
         if (cls) n.className = cls;
@@ -119,7 +128,7 @@
         var qa = addQuestion(text);
         var card = qa.card;
         var body = qa.body;
-        body.appendChild(el("div", "qa-wait", "ثانية واحدة... بجهز الإجابة"));
+        body.appendChild(typingDots());
         input.value = "";
         updateCount();
         card.scrollIntoView({ block: "nearest" });
