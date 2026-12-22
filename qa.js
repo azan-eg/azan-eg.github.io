@@ -20,10 +20,9 @@
             "<span>اسأل</span></button>" +
             '<div class="qa" id="qa" hidden>' +
             '<div class="qa-back" id="qa-back"></div>' +
-            '<div class="qa-sheet" role="dialog" aria-modal="true" aria-label="اسأل عن آية أو حديث">' +
-            '<div class="qa-head"><span class="qa-title">اسأل عن آية أو حديث</span>' +
+            '<div class="qa-sheet" role="dialog" aria-modal="true" aria-label="اسأل أي حاجة">' +
+            '<div class="qa-head"><span class="qa-title">اسأل أي حاجة</span>' +
             '<button type="button" class="qa-x" id="qa-x" aria-label="إغلاق">&times;</button></div>' +
-            '<p class="qa-hint">الإجابة من محتوى الموقع بس، ومعاها مصدرها. مفيش فتاوى.</p>' +
             '<div class="qa-list" id="qa-list"></div>' +
             '<form class="qa-form" id="qa-form" autocomplete="off">' +
             '<textarea class="qa-input" id="qa-input" rows="1" maxlength="' + MAX + '" placeholder="اكتب سؤالك…" enterkeyhint="send" aria-label="سؤالك"></textarea>' +
