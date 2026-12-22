@@ -4,7 +4,8 @@
     position: fixed;
     z-index: 35;
     left: 16px;
-    bottom: calc(78px + env(safe-area-inset-bottom));
+    /* فوق شريط التابات بمسافة كافية، مش على آخره. */
+    bottom: calc(88px + env(safe-area-inset-bottom));
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -61,7 +62,11 @@
     .qa-fab:active { transform: none; }
 }
 .qa-fab[hidden] { display: none; }
-html:not(.has-tabbar) .qa-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
+html:not(.has-tabbar) .qa-fab { bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+/* مساحة تحت المحتوى عشان آخر عنصر يتسكرول فوق الزرار وميتداراش تحته. */
+html.has-tabbar .page { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+html:not(.has-tabbar) .page { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 
 .qa {
     position: fixed;

@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# verify-site.sh — بواب النشر لموقع أذان.
+#
+# الهدف: أي تعديل على index.html مش مسموح يشيل عناصر موجودة بالغلط.
+# شغّله قبل أي نشر:  bash verify-site.sh            (فحص الملفات محليًا)
+#                    bash verify-site.sh --live     (فحص الملفات + رد 200 من الحيّ)
+# الناتج: exit 0 لو كله تمام، exit 1 ومعاه قائمة الناقص.
+#
+# اللي بيتأكد منه:
+#   ١. لينكات «المزيد» التلاتة: seerah.html و fiqh.html و books.html موجودة في index.html
+#      والملفات نفسها موجودة في الريبو.
+#   ٢. نسخة الـqa: qa.js?v=N و qa.css?v=N في index.html، ونفس الأسماء بنفس الرقم
+#      في SHELL جوه sw.js، و CACHE في sw.js بصيغة prayer-vN.
+#   ٣. العناصر الأساسية: مواقيت (#prayers)، المصحف (#mushaf-card)، الأذكار
+#      (#adhkar-sec)، القبلة (data-open="qibla")، الإشعارات (data-open="alerts")،
+#      التثبيت (data-open="install")، قائمة المزيد (#more-menu)، القصص
+#      (data-open="stories")، الجنة (data-open="jannah")، زرار اسأل (في qa.js)،
+#      ومانيفست + أيقونات.
+#   ٤. (--live) الملفات المشار إليها كلها بترجع 200 على الموقع الحيّ.
+
+set -u
+cd "$(dirname "$0")" || exit 1
+
+LIVE=0
+[ "${1:-}" = "--live" ] && LIVE=1
+BASE="https://azan-eg.github.io/"
+MISSING=()
+ok() { printf '  ok   %s\n' "$1"; }
+bad() { printf '  FAIL %s\n' "$1"; MISSING+=("$1"); }
+
+echo "== ١. لينكات المزيد =="
+for f in seerah.html fiqh.html books.html; do
+    if grep -q "href=\"$f\"" index.html; then ok "index.html → $f"; else bad "index.html مفيهوش لينك $f"; fi
+    if [ -f "$f" ]; then ok "$f موجود في الريبو"; else bad "$f مش موجود في الريبو"; fi
+done
+
+echo "== ٢. نسخة الـqa والكاش =="
+QJS=$(grep -o 'qa\.js?v=[0-9]\+' index.html | head -1 | grep -o '[0-9]\+$')
+QCSS=$(grep -o 'qa\.css?v=[0-9]\+' index.html | head -1 | grep -o '[0-9]\+$')
+[ -n "${QJS:-}" ] && ok "index.html: qa.js?v=$QJS" || bad "index.html مفيهوش qa.js?v=N"
+[ -n "${QCSS:-}" ] && ok "index.html: qa.css?v=$QCSS" || bad "index.html مفيهوش qa.css?v=N"
+[ "${QJS:-}" = "${QCSS:-}" ] || bad "رقم نسخة qa.js ($QJS) مش زي qa.css ($QCSS)"
+if [ -n "${QJS:-}" ]; then
+    grep -q "'qa\.js?v=$QJS'" sw.js && ok "sw.js SHELL: qa.js?v=$QJS" || bad "sw.js SHELL مفيهوش qa.js?v=$QJS"
+    grep -q "'qa\.css?v=$QCSS'" sw.js && ok "sw.js SHELL: qa.css?v=$QCSS" || bad "sw.js SHELL مفيهوش qa.css?v=$QCSS"
+fi
+CACHE=$(grep -o "var CACHE = 'prayer-v[0-9]\+'" sw.js | head -1 | grep -o 'prayer-v[0-9]\+')
+[ -n "${CACHE:-}" ] && ok "sw.js CACHE = $CACHE" || bad "sw.js مفيهوش CACHE بصيغة prayer-vN"
+[ "$(grep -c "var CACHE = " sw.js)" -eq 1 ] || bad "sw.js فيه أكتر من سطر CACHE"
+
+echo "== ٣. العناصر الأساسية في index.html =="
+check_id() { grep -q "id=\"$1\"" index.html && ok "#$1" || bad "index.html مفيهوش id=\"$1\""; }
+check_attr() { grep -q "$1" index.html && ok "$1" || bad "index.html مفيهوش $1"; }
+check_id prayers
+check_id mushaf-card
+check_id adhkar-sec
+check_id more-menu
+check_attr 'data-open="qibla"'
+check_attr 'data-open="alerts"'
+check_attr 'data-open="install"'
+check_attr 'data-open="stories"'
+check_attr 'data-open="jannah"'
+check_attr 'data-open="share"'
+check_attr 'data-open="about"'
+check_attr 'manifest.webmanifest'
+check_attr 'icons/apple-touch-icon-v3.png'
+check_attr 'icons/favicon-32-v3.png'
+check_attr 'qa.css?v='
+check_attr 'qa.js?v='
+check_attr 'app.css?v='
+# زرار «اسأل» بيتبني من qa.js، فنتأكد إنه موجود هناك.
+grep -q 'id="qa-fab"' qa.js && ok 'qa.js: زرار qa-fab' || bad 'qa.js مفيهوش زرار qa-fab'
+[ -f manifest.webmanifest ] && ok "manifest.webmanifest موجود" || bad "manifest.webmanifest مش موجود"
+
+if [ "$LIVE" = "1" ]; then
+    echo "== ٤. ردود الحيّ =="
+    for u in "index.html" "seerah.html" "fiqh.html" "books.html" "sw.js" "manifest.webmanifest" "qa.js?v=${QJS:-0}" "qa.css?v=${QCSS:-0}"; do
+        code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "${BASE}${u}" || echo 000)
+        if [ "$code" = "200" ]; then ok "200 $u"; else bad "$code $u"; fi
+    done
+fi
+
+echo
+if [ "${#MISSING[@]}" -eq 0 ]; then
+    echo "النتيجة: تمام — كل الفحوصات نجحت."
+    exit 0
+fi
+echo "النتيجة: فيه ${#MISSING[@]} مشكلة، ممنوع النشر:"
+for m in "${MISSING[@]}"; do echo "  - $m"; done
+exit 1
