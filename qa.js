@@ -56,6 +56,16 @@
         return box;
     }
 
+    /* آخر ٣ أسئلة وردودها — في الذاكرة بس، عشان الأسئلة المتابعة تتفهم. */
+    var history = [];
+
+    function remember(q, r) {
+        var a = String((r && (r.lead || r.message)) || "").replace(/\s+/g, " ").trim().slice(0, 200);
+        if (!a) return;
+        history.push({ q: String(q).slice(0, 120), a: a });
+        if (history.length > 3) history.shift();
+    }
+
     function el(tag, cls, text) {
         var n = document.createElement(tag);
         if (cls) n.className = cls;
@@ -143,7 +153,7 @@
         fetch(ENDPOINT, {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ q: text, city: where.city, cc: where.cc }),
+            body: JSON.stringify({ q: text, city: where.city, cc: where.cc, h: history }),
             signal: ctrl ? ctrl.signal : undefined
         })
             .then(function (res) {
@@ -152,7 +162,10 @@
             })
             .then(function (r) {
                 if (r && r.kind === "limit") renderLocal(card, body, LIMIT_MSG);
-                else renderAnswer(card, body, r);
+                else {
+                    renderAnswer(card, body, r);
+                    remember(text, r);
+                }
             })
             .catch(function () {
                 renderLocal(card, body, NET_MSG);
