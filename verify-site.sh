@@ -14,7 +14,7 @@
 #   ٣. العناصر الأساسية: مواقيت (#prayers)، المصحف (#mushaf-card)، الأذكار
 #      (#adhkar-sec)، القبلة (data-open="qibla")، الإشعارات (data-open="alerts")،
 #      التثبيت (data-open="install")، قائمة المزيد (#more-menu)، القصص
-#      (data-open="stories")، الجنة (data-open="jannah")، زرار اسأل (في qa.js)،
+#      (data-open="stories")، الجنة (data-open="jannah")، زرار «اسألني» (في qa.js)،
 #      ومانيفست + أيقونات.
 #   ٤. (--live) الملفات المشار إليها كلها بترجع 200 على الموقع الحيّ.
 
@@ -68,8 +68,9 @@ check_attr 'icons/favicon-32-v3.png'
 check_attr 'qa.css?v='
 check_attr 'qa.js?v='
 check_attr 'app.css?v='
-# زرار «اسأل» بيتبني من qa.js، فنتأكد إنه موجود هناك.
+# زرار «اسألني» بيتبني من qa.js، فنتأكد إنه موجود هناك وإن نصه المرئي صح.
 grep -q 'id="qa-fab"' qa.js && ok 'qa.js: زرار qa-fab' || bad 'qa.js مفيهوش زرار qa-fab'
+grep -q '<span>اسألني</span>' qa.js && ok 'qa.js: نص الزرار «اسألني»' || bad 'qa.js نص الزرار مش «اسألني»'
 [ -f manifest.webmanifest ] && ok "manifest.webmanifest موجود" || bad "manifest.webmanifest مش موجود"
 
 if [ "$LIVE" = "1" ]; then

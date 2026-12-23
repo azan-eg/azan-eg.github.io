@@ -17,7 +17,7 @@
         return (
             '<button type="button" class="qa-fab" id="qa-fab" aria-label="اسأل عن آية أو حديث">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-4.7A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/><path class="qa-spark" d="M12 7c.44 2.55 1.65 3.76 4.2 4.2-2.55.44-3.76 1.65-4.2 4.2-.44-2.55-1.65-3.76-4.2-4.2 2.55-.44 3.76-1.65 4.2-4.2Z"/></svg>' +
-            "<span>اسأل</span></button>" +
+            "<span>اسألني</span></button>" +
             '<div class="qa" id="qa" hidden>' +
             '<div class="qa-back" id="qa-back"></div>' +
             '<div class="qa-sheet" role="dialog" aria-modal="true" aria-label="اسأل أي حاجة">' +
