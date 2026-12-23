@@ -72,6 +72,9 @@ check_attr 'app.css?v='
 grep -q 'id="qa-fab"' qa.js && ok 'qa.js: زرار qa-fab' || bad 'qa.js مفيهوش زرار qa-fab'
 grep -q '<span>اسألني</span>' qa.js && ok 'qa.js: نص الزرار «اسألني»' || bad 'qa.js نص الزرار مش «اسألني»'
 grep -q 'qa-title">اسألني في أي حاجة<' qa.js && ok 'qa.js: عنوان الصندوق «اسألني في أي حاجة»' || bad 'qa.js عنوان الصندوق غلط'
+# شارة الاسم أسفل الصفحة.
+grep -q 'Made By Ahmed Mohamed' index.html && ok 'index.html: شارة «Made By Ahmed Mohamed»' || bad 'شارة الاسم في index.html غلط'
+grep -q 'Ahmed Gamal' index.html app.js && bad 'لسه فيه الاسم القديم Ahmed Gamal' || ok 'مفيش الاسم القديم Ahmed Gamal'
 [ -f manifest.webmanifest ] && ok "manifest.webmanifest موجود" || bad "manifest.webmanifest مش موجود"
 
 if [ "$LIVE" = "1" ]; then

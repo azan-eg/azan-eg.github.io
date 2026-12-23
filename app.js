@@ -3046,7 +3046,7 @@ function setSrc(n, done) { audio.src = url(n); try { audio.playbackRate = st.sp;
         ctx.fillStyle = ink2; ctx.font = '32px Cairo, sans-serif';
         ctx.fillText(h.s + (h.g ? ' · ' + h.g : ''), W / 2, y + 100);
         ctx.fillStyle = ink2; ctx.font = '28px Cairo, sans-serif'; ctx.globalAlpha = 0.8;
-        ctx.fillText('made by Ahmed Gamal', W / 2, H - 80); ctx.globalAlpha = 1;
+        ctx.fillText('Made By Ahmed Mohamed', W / 2, H - 80); ctx.globalAlpha = 1;
         return c;
     }
 
@@ -4085,7 +4085,7 @@ function setSrc(n, done) { audio.src = url(n); try { audio.playbackRate = st.sp;
             body.appendChild(d2);
             body.appendChild(stEl('p', 'st-credit', 'المصدر: القرآن الكريم، سور ' + names.join(' و') + '، وتفسير السعدي.'));
             body.appendChild(stEl('p', 'st-credit', 'التلاوة: الشيخ محمود خليل الحصري، من everyayah.com'));
-            body.appendChild(stEl('p', 'st-credit', 'made by Ahmed Gamal'));
+            body.appendChild(stEl('p', 'st-credit', 'Made By Ahmed Mohamed'));
         }).catch(function () {
             body.innerHTML = '';
             body.appendChild(stEl('p', 'panel-note', 'القصة محتاجة نت لأول مرة. افتحها وأنت أونلاين مرة وهتفضل متاحة بعد كده.'));
