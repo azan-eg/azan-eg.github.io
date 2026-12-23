@@ -71,6 +71,7 @@ check_attr 'app.css?v='
 # زرار «اسألني» بيتبني من qa.js، فنتأكد إنه موجود هناك وإن نصه المرئي صح.
 grep -q 'id="qa-fab"' qa.js && ok 'qa.js: زرار qa-fab' || bad 'qa.js مفيهوش زرار qa-fab'
 grep -q '<span>اسألني</span>' qa.js && ok 'qa.js: نص الزرار «اسألني»' || bad 'qa.js نص الزرار مش «اسألني»'
+grep -q 'qa-title">اسألني أي حاجة<' qa.js && ok 'qa.js: عنوان الصندوق «اسألني أي حاجة»' || bad 'qa.js عنوان الصندوق غلط'
 [ -f manifest.webmanifest ] && ok "manifest.webmanifest موجود" || bad "manifest.webmanifest مش موجود"
 
 if [ "$LIVE" = "1" ]; then
