@@ -39,7 +39,18 @@
 .qa-fab svg .qa-spark {
     fill: currentColor;
     stroke: none;
+    transform-box: fill-box;
+    transform-origin: center;
 }
+
+/* لمعة واحدة سريعة للشرارة لحظة الفتح (٠.٤ ثانية) وبعدها تهدى. */
+@keyframes qa-spark-flash {
+    0% { opacity: 1; transform: scale(1); }
+    35% { opacity: 0.25; transform: scale(1.45); }
+    65% { opacity: 1; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+}
+.qa-fab.is-flash svg .qa-spark { animation: qa-spark-flash 0.4s ease-out 1; }
 
 /* نبضة خفيفة كل ٤ ثواني: ٠.٦ ثانية حركة والباقي سكون. */
 @keyframes qa-fab-pulse {
@@ -60,6 +71,9 @@
     .qa-fab { animation: none !important; transition: none; }
     .qa-fab:hover,
     .qa-fab:active { transform: none; }
+    /* الصندوق بيظهر ويختفي على طول، ومفيش لمعة للشرارة. */
+    .qa-sheet { transform: none !important; opacity: 1 !important; transition: none !important; }
+    .qa-fab.is-flash svg .qa-spark { animation: none !important; }
 }
 .qa-fab[hidden] { display: none; }
 html:not(.has-tabbar) .qa-fab { bottom: calc(20px + env(safe-area-inset-bottom)); }
@@ -77,6 +91,8 @@ html:not(.has-tabbar) .page { padding-bottom: calc(84px + env(safe-area-inset-bo
     justify-content: center;
 }
 .qa[hidden] { display: none; }
+/* الصندوق بيطلع من تحت في ٠.٢٥ ثانية، وبينزل بنفس الحركة عند القفل. */
+.qa.is-open .qa-sheet { transform: translateY(0); opacity: 1; }
 
 .qa-back {
     position: absolute;
@@ -86,6 +102,9 @@ html:not(.has-tabbar) .page { padding-bottom: calc(84px + env(safe-area-inset-bo
 
 .qa-sheet {
     position: relative;
+    transform: translateY(100%);
+    opacity: 0;
+    transition: transform 0.25s ease, opacity 0.25s ease;
     width: 100%;
     max-width: 560px;
     max-height: 84vh;

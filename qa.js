@@ -88,18 +88,44 @@
         return n;
     }
 
+    function reducedMotion() {
+        try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+    }
+
+    function flashSpark() {
+        var f = document.getElementById("qa-fab");
+        if (!f || reducedMotion()) return;
+        f.classList.remove("is-flash");
+        void f.offsetWidth; /* restart the animation */
+        f.classList.add("is-flash");
+        setTimeout(function () { f.classList.remove("is-flash"); }, 450);
+    }
+
     function open() {
         markOpened();
         lastFocus = document.activeElement;
         box.hidden = false;
         document.documentElement.style.overflow = "hidden";
+        /* الصندوق يطلع من تحت، والشرارة تلمع مرة واحدة. */
+        void box.offsetWidth;
+        box.classList.add("is-open");
+        flashSpark();
+        /* الكيبورد لازم يطلع من نفس لمسة المستخدم، فالفوكس فورًا. */
+        try { input.focus(); } catch (e) {}
         setTimeout(function () { try { input.focus(); } catch (e) {} }, 60);
     }
 
     function close() {
-        box.hidden = true;
+        var done = function () {
+            box.hidden = true;
+            box.classList.remove("is-open");
+            if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+        };
         document.documentElement.style.overflow = "";
-        if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+        if (reducedMotion()) { done(); return; }
+        /* ينزل بنفس الحركة (٠.٢٥ ثانية) وبعدين يتشال من الشاشة. */
+        box.classList.remove("is-open");
+        setTimeout(done, 250);
     }
 
     function addQuestion(text) {

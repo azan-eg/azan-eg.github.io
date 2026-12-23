@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v190';
+var CACHE = 'prayer-v191';
 var SHELL = [
     './',
     'index.html',
@@ -21,8 +21,8 @@ var SHELL = [
     'fonts/cairo-latin.woff2',
     'fonts/amiri-arabic.woff2',
     'fonts/amiri-latin.woff2',
-    'qa.css?v=11',
-    'qa.js?v=11'
+    'qa.css?v=12',
+    'qa.js?v=12'
 ];
 
 self.addEventListener('install', function (event) {
