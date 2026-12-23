@@ -20,8 +20,8 @@
             "<span>اسألني</span></button>" +
             '<div class="qa" id="qa" hidden>' +
             '<div class="qa-back" id="qa-back"></div>' +
-            '<div class="qa-sheet" role="dialog" aria-modal="true" aria-label="اسألني أي حاجة">' +
-            '<div class="qa-head"><span class="qa-title">اسألني أي حاجة</span>' +
+            '<div class="qa-sheet" role="dialog" aria-modal="true" aria-label="اسألني في أي حاجة">' +
+            '<div class="qa-head"><span class="qa-title">اسألني في أي حاجة</span>' +
             '<button type="button" class="qa-x" id="qa-x" aria-label="إغلاق">&times;</button></div>' +
             '<div class="qa-list" id="qa-list"></div>' +
             '<form class="qa-form" id="qa-form" autocomplete="off">' +
