@@ -137,17 +137,29 @@
         return { card: card, body: body };
     }
 
+    /* «معلومة عامة» مش مصدر — دي مجرد علامة من السيرفر إن الرد من غير اقتباس. */
+    function isFakeSource(s) {
+        var t = String(s || "").replace(/\s+/g, " ").trim();
+        return !t || /^معلومة عامة$/.test(t) || /^معلومات عامة$/.test(t);
+    }
+
     function renderAnswer(card, body, r) {
         body.textContent = "";
         if (r && r.ok) {
             body.appendChild(el("p", "qa-lead", r.lead || ""));
-            body.appendChild(el("blockquote", "qa-quote", r.quote || ""));
-            var src = el("div", "qa-src");
-            src.appendChild(document.createTextNode("المصدر: "));
-            src.appendChild(el("b", null, r.ref || ""));
-            if (r.source) src.appendChild(document.createTextNode(" — " + r.source));
-            body.appendChild(src);
-            if (r.note) body.appendChild(el("p", "qa-note", r.note));
+            /* الاقتباس وسطر المصدر بيظهروا بس لما يكون فيه مصدر حقيقي. */
+            if (r.quote) body.appendChild(el("blockquote", "qa-quote", r.quote));
+            var ref = isFakeSource(r.ref) ? "" : String(r.ref).trim();
+            var source = isFakeSource(r.source) ? "" : String(r.source).trim();
+            if (ref || source) {
+                var src = el("div", "qa-src");
+                src.appendChild(document.createTextNode("المصدر: "));
+                if (ref) src.appendChild(el("b", null, ref));
+                if (ref && source) src.appendChild(document.createTextNode(" — "));
+                if (source) src.appendChild(document.createTextNode(source));
+                body.appendChild(src);
+            }
+            if (r.note && !isFakeSource(r.note)) body.appendChild(el("p", "qa-note", r.note));
             return;
         }
         card.className = "qa-a qa-no";
