@@ -163,7 +163,7 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pa-restart";
-        btn.innerHTML = '<span class="pa-restart-ico" aria-hidden="true">\u21ba</span><span>امسح العدّادات كلها</span>';
+        btn.innerHTML = '<span class="pa-restart-ico" aria-hidden="true">\u21ba</span><span>إعادة الأذكار من الأول</span>';
         btn.addEventListener("click", function () {
             write(STORE_COUNT, {});
             buildCard();
