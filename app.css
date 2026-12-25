@@ -2050,6 +2050,7 @@ html[data-accent="gold"]:not([data-mode="dark"]) {
     --chip: #f3ead2; --chip-ink: #6e5a26; --dial: #fdf8ea;
 }
 html[data-accent="rose"]:not([data-mode="dark"]) {
+    --page-bg: #fdf6f8; --surface: #ffffff; --ink: #2a1620; --ink-2: #6e4c5a; --hairline: #f0dce4; --shadow: rgba(42, 22, 32, 0.08);
     --brand-1: #d6457f; --brand-2: #d6457f; --brand-3: #ff7eb0;
     --on-brand: #ffffff; --on-brand-soft: rgba(255, 255, 255, 0.18); --on-brand-line: rgba(255, 255, 255, 0.34);
     --accent: #ff8fba; --accent-ink: #21101a; --brand-ink: #d6457f;
@@ -2057,6 +2058,7 @@ html[data-accent="rose"]:not([data-mode="dark"]) {
     --chip: #f8eaef; --chip-ink: #7d4a5e; --dial: #fdf4f7;
 }
 html[data-accent="navy"]:not([data-mode="dark"]) {
+    --page-bg: #f5f7fb; --surface: #ffffff; --ink: #16202f; --ink-2: #55637a; --hairline: #dde5f1; --shadow: rgba(22, 32, 47, 0.08);
     --brand-1: #1b2740; --brand-2: #2c4165; --brand-3: #3f5a89;
     --on-brand: #ffffff; --on-brand-soft: rgba(255, 255, 255, 0.16); --on-brand-line: rgba(255, 255, 255, 0.3);
     --accent: #e7cf99; --accent-ink: #16202f; --brand-ink: #2c4165;
@@ -2246,3 +2248,39 @@ html[data-mode="dark"] .qh-card svg { color: var(--accent); }
 }
 .about-line a { color: var(--brand-ink); }
 
+
+
+/* ---------- Design tokens (م٢): أسماء موحدة فوق نظام الألوان الحالي ---------- */
+/* المكونات الجديدة تستخدم الأسماء دي، والقديم يفضل شغال بأسمائه — نفس القيم بالظبط. */
+html {
+    --bg: var(--page-bg);
+    --sf: var(--surface);
+    --sf-2: var(--panel);
+    --line: var(--hairline);
+    --p1: var(--brand-1);
+    --p2: var(--brand-2);
+    --p3: var(--brand-3);
+    --on-p: var(--on-brand);
+    --soft-t: var(--soft);
+    --ink-2t: var(--ink-2);
+    --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-pill: 999px;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 28px;
+    --f-11: 11px; --f-13: 13px; --f-15: 15px; --f-17: 17px; --f-20: 20px; --f-26: 26px; --f-34: 34px;
+    --e-1: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --e-2: 0 6px 18px rgba(0, 0, 0, 0.1);
+    --dur: 180ms;
+}
+
+/* الوضع التلقائي: نقطة صغيرة على زرار المظهر تقول إنه ماشي على النظام */
+html[data-mode-opt="auto"] .look-btn::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 4px;
+    top: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.75;
+}
+.look-btn { position: relative; }

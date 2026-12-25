@@ -70,11 +70,13 @@ html[data-accent="gold"]:not([data-mode="dark"]) {
     --chip: #f3ead2; --chip-ink: #6e5a26;
 }
 html[data-accent="rose"]:not([data-mode="dark"]) {
+    --page-bg: #fdf6f8; --surface: #ffffff; --ink: #2a1620; --ink-2: #6e4c5a; --hairline: #f0dce4;
     --accent: #ff8fba; --accent-ink: #21101a; --brand-ink: #d6457f;
     --panel: #fff8fa; --panel-line: #f3d9e3; --soft: #fbe3ec; --soft-2: #fdf1f5;
     --chip: #f8eaef; --chip-ink: #7d4a5e;
 }
 html[data-accent="navy"]:not([data-mode="dark"]) {
+    --page-bg: #f5f7fb; --surface: #ffffff; --ink: #16202f; --ink-2: #55637a; --hairline: #dde5f1;
     --accent: #e7cf99; --accent-ink: #16202f; --brand-ink: #2c4165;
     --panel: #f8fafd; --panel-line: #dbe3f0; --soft: #dfe7f4; --soft-2: #eff3fa;
     --chip: #edf0f6; --chip-ink: #4b5c78;

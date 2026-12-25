@@ -44,17 +44,20 @@
             var L = { gold: ['light', 'gold'], navy: ['dark', 'navy'], rose: ['dark', 'rose'] }[t] || ['dark', 'green'];
             M = M || L[0]; A = A || L[1];
         }
-        if (M !== 'light') M = 'dark';
+        if (M !== 'light' && M !== 'auto') M = 'dark';
         if (A !== 'gold' && A !== 'rose' && A !== 'navy') A = 'green';
-        document.documentElement.setAttribute('data-mode', M);
+        var R = M;
+        if (M === 'auto') R = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mode', R);
+        document.documentElement.setAttribute('data-mode-opt', M);
         document.documentElement.setAttribute('data-accent', A);
         var m = document.getElementById('theme-color');
-        if (m) m.setAttribute('content', M === 'dark' ? { green: '#0b1512', gold: '#070604', navy: '#0f1724', rose: '#0a0608' }[A] : (A === 'gold' ? '#fbf7ec' : '#f4efec'));
+        if (m) m.setAttribute('content', R === 'dark' ? { green: '#0b1512', gold: '#070604', navy: '#0f1724', rose: '#0a0608' }[A] : ({ green: '#f4efec', gold: '#fbf7ec', navy: '#f5f7fb', rose: '#fdf6f8' }[A]));
     } catch (e) {}
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=109" />
+<link rel="stylesheet" href="app.css?v=110" />
 <link rel="stylesheet" href="qa.css?v=14" />
 <link rel="stylesheet" href="post-prayer.css?v=7" />
 <link rel="stylesheet" href="hadiths.css?v=2" />
@@ -825,7 +828,7 @@
 <script defer src="data.js?v=5"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=152"></script>
+<script defer src="app.js?v=153"></script>
 <script defer src="qa.js?v=14"></script>
 <script defer src="adhkar-post.js?v=6"></script>
 <script defer src="post-prayer.js?v=8"></script>

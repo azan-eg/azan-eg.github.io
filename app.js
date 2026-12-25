@@ -1881,17 +1881,22 @@ window.__APPV = 150;
     /* ---------- themes ---------- */
 
     var DARK_BAR = { green: '#0b1512', gold: '#070604', navy: '#0f1724', rose: '#0a0608' };
-    var MODES = [['light', 'فاتح'], ['dark', 'داكن']];
+    var LIGHT_BAR = { green: '#f4efec', gold: '#fbf7ec', navy: '#f5f7fb', rose: '#fdf6f8' };
+    var MODES = [['light', 'فاتح'], ['dark', 'داكن'], ['auto', 'تلقائي']];
+    var sysDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    function resolvedMode(m) { return m === 'auto' ? (sysDark && sysDark.matches ? 'dark' : 'light') : m; }
     var ACCENTS = [['green', 'أخضر'], ['gold', 'ذهبي'], ['navy', 'كحلي'], ['rose', 'وردي']];
-    var look = { mode: document.documentElement.getAttribute('data-mode') || 'dark', accent: document.documentElement.getAttribute('data-accent') || 'green' };
+    var look = { mode: document.documentElement.getAttribute('data-mode-opt') || document.documentElement.getAttribute('data-mode') || 'dark', accent: document.documentElement.getAttribute('data-accent') || 'green' };
     var lookPaint = null;
     function nameOf(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return ''; }
     function applyLook(save) {
         var root = document.documentElement;
-        root.setAttribute('data-mode', look.mode);
+        var m = resolvedMode(look.mode);
+        root.setAttribute('data-mode', m);
+        root.setAttribute('data-mode-opt', look.mode);
         root.setAttribute('data-accent', look.accent);
         var meta = $('theme-color');
-        if (meta) meta.setAttribute('content', look.mode === 'dark' ? DARK_BAR[look.accent] : (look.accent === 'gold' ? '#fbf7ec' : '#f4efec'));
+        if (meta) meta.setAttribute('content', m === 'dark' ? DARK_BAR[look.accent] : (LIGHT_BAR[look.accent] || LIGHT_BAR.green));
         var a = $('look-mode-nm'), b = $('look-accent-nm');
         if (a) a.textContent = nameOf(MODES, look.mode);
         if (b) b.textContent = nameOf(ACCENTS, look.accent);
@@ -1915,11 +1920,23 @@ window.__APPV = 150;
         function paint() {
             var as = aBox.children, i;
             for (i = 0; i < as.length; i++) as[i].setAttribute('aria-checked', as[i].getAttribute('data-k') === look.accent ? 'true' : 'false');
-            btn.setAttribute('aria-pressed', look.mode === 'dark' ? 'true' : 'false');
-            btn.setAttribute('aria-label', look.mode === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن');
+            btn.setAttribute('aria-pressed', resolvedMode(look.mode) === 'dark' ? 'true' : 'false');
+            btn.setAttribute('aria-label', 'الوضع: ' + nameOf(MODES, look.mode) + ' — دوس لتغيير الوضع');
+            btn.setAttribute('title', nameOf(MODES, look.mode));
         }
         paint(); lookPaint = paint;
-        btn.addEventListener('click', function () { look.mode = look.mode === 'dark' ? 'light' : 'dark'; applyLook(true); });
+        var CYCLE = ['light', 'dark', 'auto'];
+        btn.addEventListener('click', function () {
+            var i = CYCLE.indexOf(look.mode);
+            look.mode = CYCLE[(i + 1) % CYCLE.length];
+            applyLook(true);
+        });
+        /* الوضع التلقائي بيتابع تغيير النظام وهو شغال */
+        if (sysDark) {
+            var onSys = function () { if (look.mode === 'auto') applyLook(false); };
+            if (sysDark.addEventListener) sysDark.addEventListener('change', onSys);
+            else if (sysDark.addListener) sysDark.addListener(onSys);
+        }
     })();
 
     /* ---------- adhan audio ---------- */
