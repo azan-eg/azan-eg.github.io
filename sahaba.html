@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حكايات الصحابة | آذان</title>
+<meta name="description" content="حكايات من حياة صحابة النبي صلى الله عليه وسلم: أبو بكر وعمر وعثمان وعلي وبلال ومصعب وحمزة وسلمان وخالد وأبو عبيدة، كل حكاية بمصادرها.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="آذان">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="حكايات الصحابة | آذان">
+<meta property="og:description" content="عشر حكايات من حياة صحابة النبي صلى الله عليه وسلم، كل حكاية بمصادرها.">
+<meta name="theme-color" content="#0b1512">
+<link rel="icon" href="icons/favicon-32-v3.png" sizes="32x32" type="image/png">
+<link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function () {
+    var M = '', A = '';
+    try {
+        M = String(localStorage.getItem('mode.v1') || '').replace(/"/g, '');
+        A = String(localStorage.getItem('accent.v1') || '').replace(/"/g, '');
+    } catch (e) {}
+    try {
+        var q = new URLSearchParams(location.search);
+        M = q.get('mode') || M; A = q.get('accent') || A;
+    } catch (e) {}
+    if (M === 'auto') M = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    if (M !== 'light') M = 'dark';
+    if (A !== 'gold' && A !== 'rose' && A !== 'navy') A = 'green';
+    document.documentElement.setAttribute('data-mode', M);
+    document.documentElement.setAttribute('data-accent', A);
+    var d = { green: '#08120f', gold: '#050403', navy: '#0f1724', rose: '#0a0608' };
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', M === 'dark' ? (d[A] || '#08120f') : (A === 'gold' ? '#fbf7ec' : (A === 'navy' ? '#f5f7fb' : (A === 'rose' ? '#fdf6f8' : '#f4efec'))));
+})();
+</script>
+<link rel="stylesheet" href="content.css?v=2">
+<style>
+    .lib-lead { margin: 0 0 18px; color: var(--ink-2); font-size: 15px; }
+    .lib-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .lib-card { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--panel-line); border-radius: 16px; background: var(--panel); color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    .lib-card:active { background: var(--soft); }
+    .lib-thumb { flex: none; width: 76px; height: 56px; object-fit: cover; border-radius: 10px; background: var(--soft); }
+    .lib-txt { flex: 1; min-width: 0; }
+    .lib-t { display: block; font-size: 15.5px; font-weight: 700; }
+    .lib-s { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+    .lib-go { flex: none; width: 18px; height: 18px; color: var(--ink-2); transform: scaleX(-1); }
+    .lib-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="back" href="library.html" aria-label="رجوع للمكتبة">&#8249;</a>
+    <h1>حكايات الصحابة</h1>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="lib-lead">حكايات من حياة صحابة النبي صلى الله عليه وسلم، كل حكاية بمصادرها.</p>
+  <div class="lib-grid">
+    <a class="lib-card" href="sahaba-01-abu-bakr.html">
+      <img class="lib-thumb" src="stories/sahaba-01-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">أبو بكر الصديق</span><span class="lib-s">أول من صدَّق، ورفيق الغار، وأول خليفة.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+    <a class="lib-card" href="sahaba-02-omar.html">
+      <img class="lib-thumb" src="stories/sahaba-02-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">عمر بن الخطاب</span><span class="lib-s">كان الحق على لسانه، وعدلٌ ملأ الأرض.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+    <a class="lib-card" href="sahaba-03-othman.html">
+      <img class="lib-thumb" src="stories/sahaba-03-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">عثمان بن عفان</span><span class="lib-s">تستحي منه الملائكة، وجمع الناس على مصحف واحد.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+    <a class="lib-card" href="sahaba-04-ali.html">
+      <img class="lib-thumb" src="stories/sahaba-04-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">علي بن أبي طالب</span><span class="lib-s">الراية في المعارك، وباب العلم.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+    <a class="lib-card" href="sahaba-05-bilal.html">
+      <img class="lib-thumb" src="stories/sahaba-05-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">بلال بن رباح</span><span class="lib-s">أول صوت أذان، وسبيله من العبودية إلى الحرية.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+    <a class="lib-card" href="sahaba-10-musab.html">
+      <img class="lib-thumb" src="stories/sahaba-10-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">مصعب بن عمير</span><span class="lib-s">أول سفير في الإسلام، ومعلّم المدينة.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+    <a class="lib-card" href="sahaba-07-hamza.html">
+      <img class="lib-thumb" src="stories/sahaba-07-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">حمزة بن عبد المطلب</span><span class="lib-s">أسد الله، وعمّ النبي صلى الله عليه وسلم.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+    <a class="lib-card" href="sahaba-08-salman.html">
+      <img class="lib-thumb" src="stories/sahaba-08-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">سلمان الفارسي</span><span class="lib-s">الطريق الطويل من فارس إلى الإسلام.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+    <a class="lib-card" href="sahaba-06-khalid.html">
+      <img class="lib-thumb" src="stories/sahaba-06-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">خالد بن الوليد</span><span class="lib-s">سيف من سيوف الله في المعارك.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+    <a class="lib-card" href="sahaba-09-abu-ubayda.html">
+      <img class="lib-thumb" src="stories/sahaba-09-t.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+      <span class="lib-txt"><span class="lib-t">أبو عبيدة بن الجراح</span><span class="lib-s">أمين هذه الأمة.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+  </div>
+</main>
+
+<footer>
+  <div>كل صفحة فيها مصادرها، والمحتوى الشرعي زي ما هو من مصادره.</div>
+</footer>
+
+</body>
+</html>
