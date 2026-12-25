@@ -58,7 +58,7 @@ def head_common(title, desc, canon):
 # --- home: canonical, structured data, links ---
 home = idx
 if 'rel="canonical"' not in home:
-    ld = {"@context": "https://schema.org", "@type": "WebSite", "name": "تذكير الصلاة", "url": ROOT + "/", "inLanguage": "ar"}
+    ld = {"@context": "https://schema.org", "@type": "WebSite", "name": "آذان", "url": ROOT + "/", "inLanguage": "ar"}
     home = home.replace('<link rel="manifest"', '<link rel="canonical" href="%s/" />\n<script type="application/ld+json">%s</script>\n<link rel="manifest"' % (ROOT, json.dumps(ld, ensure_ascii=False)), 1)
 home = re.sub(r'<style>\n\.seo\{.*?</nav>', '', home, flags=re.S)
 home = home.replace("</main>", seo_home() + "\n</main>", 1)
@@ -79,7 +79,7 @@ def city_page(g, c):
     p = p.replace('<meta property="og:url" content="https://azan-eg.github.io/"', '<meta property="og:url" content="%s"' % canon)
     p = p.replace('<link rel="canonical" href="%s/" />' % ROOT, '<link rel="canonical" href="%s" />' % canon)
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "تذكير الصلاة", "item": ROOT + "/"},
+        {"@type": "ListItem", "position": 1, "name": "آذان", "item": ROOT + "/"},
         {"@type": "ListItem", "position": 2, "name": "محافظة " + g, "item": url(DIR, gslug(g))},
         {"@type": "ListItem", "position": 3, "name": c, "item": canon}]}
     p = re.sub(r'<script type="application/ld\+json">.*?</script>', lambda m: '<script type="application/ld+json">%s</script>' % json.dumps(crumbs, ensure_ascii=False), p, 1, flags=re.S)
@@ -100,7 +100,7 @@ for g, cs in groups:
     d = "مواقيت الصلاة في مدن ومراكز محافظة %s: اختر مدينتك لعرض مواعيد الفجر والظهر والعصر والمغرب والعشاء." % g
     canon = url(DIR, gslug(g))
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "تذكير الصلاة", "item": ROOT + "/"},
+        {"@type": "ListItem", "position": 1, "name": "آذان", "item": ROOT + "/"},
         {"@type": "ListItem", "position": 2, "name": "محافظة " + g, "item": canon}]}
     page = """<!doctype html>
 <html lang="ar" dir="rtl">
@@ -116,7 +116,7 @@ for g, cs in groups:
 <meta property="og:title" content="%s" />
 <meta property="og:description" content="%s" />
 <meta property="og:url" content="%s" />
-<meta property="og:image" content="https://azan-eg.github.io/icons/og-share-v5.jpg" />
+<meta property="og:image" content="https://azan-eg.github.io/icons/og-share-v6.jpg" />
 <meta name="theme-color" content="#0b1512" />
 <link rel="icon" href="icons/favicon-32-v3.png" sizes="32x32" type="image/png" />
 <script type="application/ld+json">%s</script>
@@ -153,8 +153,43 @@ import subprocess
 today = datetime.date.today().isoformat()
 try: inst = subprocess.check_output(["git", "log", "-1", "--format=%cs", "--", "install.html"]).decode().strip() or today
 except Exception: inst = today
-sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-    "<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (u, inst if u.endswith("install.html") else today) for u, _ in urls) + "</urlset>\n"
+def git_lastmod(path):
+    try:
+        d = subprocess.check_output(["git", "log", "-1", "--format=%cs", "--", path]).decode().strip()
+        return d or today
+    except Exception:
+        return today
+
+# صفحات ثابتة + صفحات الحكايات: لازم تفضل في كل توليد
+STATIC_PAGES = [
+    ("library.html", "0.8", "monthly"),
+    ("sahaba.html", "0.8", "monthly"),
+    ("seerah.html", "0.7", "monthly"),
+    ("books.html", "0.7", "monthly"),
+    ("fiqh.html", "0.7", "monthly"),
+    ("privacy.html", "0.3", "yearly"),
+]
+STORY_PAGES = [
+    "sahaba-01-abu-bakr.html", "sahaba-02-omar.html", "sahaba-03-othman.html", "sahaba-04-ali.html",
+    "sahaba-05-bilal.html", "sahaba-06-khalid.html", "sahaba-07-hamza.html", "sahaba-08-salman.html",
+    "sahaba-09-abu-ubayda.html", "sahaba-10-musab.html", "sahaba-11-jafar.html", "sahaba-12-saad.html",
+    "sahaba-13-abu-dharr.html", "sahaba-14-muadh.html", "sahaba-15-zayd.html", "sahaba-16-khadija.html",
+]
+fixed = []
+for f, prio, freq in STATIC_PAGES:
+    if os.path.exists(f):
+        fixed.append((ROOT + "/" + f, today, prio, freq, git_lastmod(f)))
+for f in STORY_PAGES:
+    if os.path.exists(f):
+        fixed.append((ROOT + "/" + f, today, "0.6", "yearly", git_lastmod(f)))
+rows = []
+for u, prio in urls:
+    rows.append("<url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>" % (
+        u, inst if u.endswith("install.html") else today, prio))
+for u, lm, prio, freq, real in fixed:
+    rows.append("<url><loc>%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%s</priority></url>" % (
+        u, real or lm, freq, prio))
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n"
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
 open("robots.txt", "w").write("User-agent: *\nAllow: /\nDisallow: /stats.html\n\nSitemap: %s/sitemap.xml\n" % ROOT)
-print(len(urls), "urls")
+print(len(rows), "urls")
