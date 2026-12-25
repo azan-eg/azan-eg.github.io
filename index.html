@@ -24,9 +24,7 @@
 <link rel="canonical" href="https://azan-eg.github.io/" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "آذان", "url": "https://azan-eg.github.io/", "inLanguage": "ar"}</script>
 <script>/* show only the active tab from the first paint */(function(){var h=String(location.hash||'').replace('#','');var M=['hadiths','qibla','alerts','install','stories','jannah','share','about','zoom'];document.documentElement.setAttribute('data-view',['home','adhkar','quran','cal','ach','more'].indexOf(h)>-1?h:(M.indexOf(h)>-1?'more':'home'))})();</script>
-<style>html[data-view="home"] [data-view]:not([data-view="home"]){display:none!important}html[data-view="adhkar"] [data-view]:not([data-view="adhkar"]){display:none!important}html[data-view="quran"] [data-view]:not([data-view="quran"]){display:none!important}html[data-view="cal"] [data-view]:not([data-view="cal"]){display:none!important}html[data-view="ach"] [data-view]:not([data-view="ach"]){display:none!important}html[data-view="more"] [data-view]:not([data-view="more"]){display:none!important}    .install-pill{display:inline-flex;align-items:center;gap:6px;margin-inline-end:auto;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:inherit;font-size:12.5px;font-weight:600;text-decoration:none}
-    .install-pill:active{background:rgba(255,255,255,.26)}
-    .in-app .install-pill{display:none!important}
+<style>html[data-view="home"] [data-view]:not([data-view="home"]){display:none!important}html[data-view="adhkar"] [data-view]:not([data-view="adhkar"]){display:none!important}html[data-view="quran"] [data-view]:not([data-view="quran"]){display:none!important}html[data-view="cal"] [data-view]:not([data-view="cal"]){display:none!important}html[data-view="ach"] [data-view]:not([data-view="ach"]){display:none!important}html[data-view="more"] [data-view]:not([data-view="more"]){display:none!important}.install-pill{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.16);color:#fff;font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.install-pill svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.95}.install-pill:active{background:rgba(255,255,255,.28)}.install-pill[hidden]{display:none!important}.install-pill .ip-short{display:none}.in-app .install-pill{display:none!important}.hero-top .look-btn,.hero-top .look-dots{flex:0 0 auto}@media (max-width:359px){.hero .hero-top{gap:8px}.install-pill{padding:0 9px;gap:5px}.install-pill .ip-long{display:none}.install-pill .ip-short{display:inline}}
     .qh-ico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:12px;border:1px solid var(--panel-line);background:var(--panel);color:var(--brand-ink);cursor:pointer}
     .qh-ico:active{background:var(--soft-2)}
     .qs-sheet{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--page-bg);padding-bottom:env(safe-area-inset-bottom,0)}
@@ -85,7 +83,8 @@
 
   <header class="hero">
     <div class="hero-top">
-      <a class="install-pill" href="install.html" data-view="home"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v9.5"/><path d="M8.6 11.2 12 14.6l3.4-3.4"/><path d="M5 18.5h14"/></svg><span>تثبيت التطبيق</span></a>
+      <a class="install-pill" id="install-pill" href="install.html" data-view="home" aria-label="تثبيت التطبيق"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.6v10.6"/><path d="M7.7 10.4 12 14.7l4.3-4.3"/><path d="M4.6 19.2h14.8"/></svg><span class="ip-long">ثبّت التطبيق</span><span class="ip-short">تثبيت</span></a>
+      
       <div class="look-dots" id="look-accents" role="radiogroup" aria-label="اللون" data-view="home"></div>
       <button type="button" class="look-btn" id="look-btn" data-view="home" aria-pressed="false" aria-label="الوضع"><svg class="ic-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/></svg><svg class="ic-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.7A8.7 8.7 0 0 1 9.3 3.6a8.7 8.7 0 1 0 11.1 11.1Z"/></svg></button>
     </div>
@@ -866,7 +865,7 @@
 <script defer src="data.js?v=5"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=159"></script>
+<script defer src="app.js?v=160"></script>
 <script defer src="qa.js?v=14"></script>
 <script defer src="adhkar-post.js?v=6"></script>
 <script defer src="post-prayer.js?v=8"></script>
