@@ -56,6 +56,7 @@
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
 <link rel="stylesheet" href="app.css?v=108" />
 <link rel="stylesheet" href="qa.css?v=14" />
+<link rel="stylesheet" href="post-prayer.css?v=5" />
 </head>
 <body>
 <main class="page">
@@ -182,8 +183,19 @@
     <div class="panel">
       <p class="plog-sum" id="plog-sum"></p>
       <div class="plog-row" id="plog-row"></div>
+      <div class="pa-hint" id="pa-hint" hidden>
+        <span>متنساش أذكار ما بعد الصلاة</span>
+        <button type="button" class="pa-hint-btn" id="pa-hint-btn">افتح</button>
+      </div>
       <div class="plog-week" id="plog-week" aria-label="أيام الأسبوع من السبت للجمعة"></div>
       <p class="plog-streak" id="plog-streak"></p>
+      <details class="pa-card" id="pa-card">
+        <summary>
+          <span>أذكار بعد الصلاة</span>
+          <span class="pa-chev" aria-hidden="true">&#8249;</span>
+        </summary>
+        <div class="pa-body" id="pa-body"></div>
+      </details>
       <p class="panel-note">السجل محفوظ على جهازك بس، ومحدش غيرك بيشوفه.</p>
     </div>
   </section>
@@ -799,6 +811,8 @@
 <script defer src="app-bridge.js?v=1"></script>
 <script defer src="app.js?v=151"></script>
 <script defer src="qa.js?v=14"></script>
+<script defer src="adhkar-post.js?v=5"></script>
+<script defer src="post-prayer.js?v=5"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {

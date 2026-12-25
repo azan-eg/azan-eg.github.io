@@ -1,0 +1,284 @@
+/* أذكار بعد الصلاة — تنسيق الكارت والعدّاد. */
+
+.pa-card {
+    margin-top: 12px;
+    border: 1.5px solid var(--panel-line);
+    border-radius: 14px;
+    background: var(--surface);
+    overflow: hidden;
+}
+
+.pa-card > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brand-ink);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.pa-card > summary::-webkit-details-marker { display: none; }
+.pa-card > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.pa-chev {
+    color: var(--ink-2);
+    font-size: 15px;
+    transition: transform 0.18s ease;
+}
+
+.pa-card[open] .pa-chev { transform: rotate(-90deg); }
+
+.pa-body { padding: 0 14px 14px; }
+
+.pa-item {
+    padding: 10px 0;
+    border-top: 1px solid var(--hairline);
+}
+
+.pa-item:first-child { border-top: 0; padding-top: 2px; }
+
+.pa-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 2;
+    color: var(--ink);
+}
+
+.pa-meta {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--ink-2);
+}
+
+/* عدّاد التسبيح */
+.pa-counter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.pa-count-btn {
+    flex: 1 1 30%;
+    min-height: 44px;
+    padding: 8px 6px;
+    border: 1.5px solid var(--panel-line);
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pa-count-btn:active { transform: scale(0.97); }
+
+.pa-count-btn b {
+    display: block;
+    font-size: 15px;
+    color: var(--brand-ink);
+}
+
+.pa-count-btn.on {
+    border-color: var(--accent);
+    background: var(--soft-2);
+}
+
+.pa-reset {
+    margin-top: 8px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--panel-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* سطر التذكير بعد تعليم الصلاة */
+.pa-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--brand-ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pa-hint[hidden] { display: none; }
+
+.pa-hint-btn {
+    flex: none;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.pa-hint-btn:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+    .pa-chev,
+    .pa-count-btn { transition: none; }
+    .pa-count-btn:active,
+    .pa-hint-btn:active { transform: none; }
+}
+
+/* السور: كل سورة في بلوك لوحدها باسمها */
+.pa-surahs { margin-top: 4px; }
+
+.pa-sura {
+    padding: 10px 0;
+    border-top: 1px solid var(--hairline);
+}
+
+.pa-sura:first-child { border-top: 0; padding-top: 0; }
+
+.pa-sura-name {
+    margin: 0 0 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--brand-ink);
+}
+
+.pa-sura-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 2.1;
+    color: var(--ink);
+}
+
+/* الزرار العائم «اسألني» يختفي لما كارت الأذكار يكون مفتوح */
+.qa-fab { transition: opacity 0.18s ease, transform 0.15s ease; }
+
+html.pa-card-open .qa-fab {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .qa-fab { transition: none; }
+}
+
+/* عنوان مجموعة (بعد الفجر والمغرب) */
+.pa-group {
+    margin: 16px 0 0;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: var(--soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--brand-ink);
+}
+
+.pa-item-group { border-top: 0; padding-top: 6px; }
+
+/* علامة «تم» لما العدّاد يوصل الهدف */
+.pa-done {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 1px 8px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-style: normal;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--brand-ink);
+}
+
+/* البسملة سطر لوحدها فوق آيات كل سورة */
+.pa-basmala {
+    margin: 0 0 2px;
+    font-size: 15px;
+    line-height: 2.1;
+    color: var(--ink);
+}
+
+/* عدّاد بزر واحد (الذكر اللي يتقال عشر مرات) */
+.pa-counter-single .pa-count-btn { flex: 1 1 100%; }
+
+/* الذكر نفسه هو العدّاد: الضغط على النص بيعدّ */
+.pa-tap {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    line-height: 2;
+    text-align: right;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pa-tap:active { background: var(--soft); }
+
+.pa-tap.on {
+    border-color: var(--accent);
+    background: var(--soft);
+}
+
+.pa-tap-text { display: block; }
+
+.pa-tap-num {
+    display: block;
+    margin-top: 6px;
+    text-align: right;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+}
+
+.pa-tap.on .pa-tap-num { color: var(--brand-ink); }
+
+/* بلوك السورة زرار كمان، بس من غير إطار */
+.pa-sura.pa-tap {
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    border-radius: 0;
+    background: transparent;
+    padding: 10px 0;
+}
+
+.pa-sura.pa-tap:first-child { border-top: 0; padding-top: 0; }
+
+.pa-sura.pa-tap:active,
+.pa-sura.pa-tap.on { background: transparent; border-color: var(--hairline); border-top-color: var(--hairline); }
+
+.pa-sura-name,
+.pa-basmala,
+.pa-sura-text { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+    .pa-tap { transition: none; }
+}
