@@ -1359,6 +1359,22 @@ window.__APPV = 150;
         });
     })();
 
+    /* شريط التثبيت: يختفي بعد التثبيت أو تحميل التطبيق */
+    function installHide() {
+        var p = $('install-pill');
+        if (!p) return;
+        var done = false;
+        try { done = localStorage.getItem('installed.v1') === '1'; } catch (e) { /* ignore */ }
+        if (done || isStandalone()) p.hidden = true;
+    }
+    function installMark() {
+        try { localStorage.setItem('installed.v1', '1'); } catch (e) { /* ignore */ }
+        var p = $('install-pill');
+        if (p) p.hidden = true;
+    }
+    window.addEventListener('appinstalled', installMark);
+    installHide();
+
     function isStandalone() {
         return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
     }
