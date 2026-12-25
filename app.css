@@ -1813,11 +1813,26 @@ html.cps-open, html.cps-open body { overflow: hidden; }
 
 .pushbar { margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1.5px solid var(--accent); border-radius: 16px; background: var(--soft); }
 .pushbar[hidden] { display: none; }
-.pushbar-t { font-size: 14px; font-weight: 700; color: var(--brand-ink); line-height: 1.5; }
-.pushbar-btn { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; flex: none; }
+.pushbar-t { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; color: var(--brand-ink); line-height: 1.5; }
+.pushbar-act { display: flex; align-items: center; gap: 8px; flex: none; }
+.pushbar-btn { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 14px; font-weight: 700; padding: 8px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; flex: none; text-decoration: none; white-space: nowrap; }
+.pushbar-btn[hidden] { display: none; }
+.pushbar-btn-2 { background: transparent; color: var(--brand-ink); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .pushbar-btn:active { filter: brightness(.92); }
 
 .pushbar-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); font-size: 20px; line-height: 1; cursor: pointer; }
+.pushbar-hint { display: none; margin: 2px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--ink-2); opacity: .8; }
+.pushbar-hint .qdots { font-style: normal; font-weight: 800; color: var(--ink-2); }
+.pushbar-hint.lit { color: var(--accent); opacity: 1; font-weight: 700; }
+.pushbar-hint.lit .qdots { color: var(--accent); }
+/* جوّه متصفح تطبيق (فيسبوك/واتساب…): الكلام في سطر لوحده والأزرار تحته */
+.pushbar[data-mode="copy"] { display: block; position: relative; padding: 4px 12px; }
+.pushbar[data-mode="copy"] .pushbar-t { display: block; padding-inline-end: 32px; font-size: 13px; line-height: 1.35; }
+.pushbar[data-mode="copy"] .pushbar-x { position: absolute; inset-inline-end: 4px; top: 1px; }
+.pushbar[data-mode="copy"] .pushbar-act { display: block; margin-top: 4px; }
+.pushbar[data-mode="copy"] .pushbar-btn { display: flex; width: 100%; min-height: 40px; padding: 6px 14px; font-size: 14px; border-radius: 999px; }
+.pushbar[data-mode="copy"] .pushbar-btn[hidden] { display: none; }
+.pushbar[data-mode="copy"] .pushbar-hint { display: block; margin-top: 2px; }
 
 
 /* header card: ~18% smaller */
