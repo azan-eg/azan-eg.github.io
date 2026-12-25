@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المكتبة | آذان</title>
+<meta name="description" content="مكتبة آذان: المصحف والتفسير، الأذكار، الأحاديث، السيرة النبوية، وكتب موثوقة وفقه العبادات — كل المحتوى المقروء في مكان واحد.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="آذان">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="المكتبة | آذان">
+<meta property="og:description" content="كل المحتوى المقروء في آذان: المصحف والتفسير، الأذكار، الأحاديث، السيرة، الكتب، والفقه.">
+<meta name="theme-color" content="#0b1512">
+<link rel="icon" href="icons/favicon-32-v3.png" sizes="32x32" type="image/png">
+<link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* نفس مظهر التطبيق: الوضع واللون من إعدادات المستخدم */
+(function () {
+    var M = '', A = '';
+    try {
+        M = String(localStorage.getItem('mode.v1') || '').replace(/"/g, '');
+        A = String(localStorage.getItem('accent.v1') || '').replace(/"/g, '');
+    } catch (e) {}
+    try {
+        var q = new URLSearchParams(location.search);
+        M = q.get('mode') || M; A = q.get('accent') || A;
+    } catch (e) {}
+    if (M === 'auto') M = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    if (M !== 'light') M = 'dark';
+    if (A !== 'gold' && A !== 'rose' && A !== 'navy') A = 'green';
+    document.documentElement.setAttribute('data-mode', M);
+    document.documentElement.setAttribute('data-accent', A);
+    var d = { green: '#08120f', gold: '#050403', navy: '#0f1724', rose: '#0a0608' };
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', M === 'dark' ? (d[A] || '#08120f') : (A === 'gold' ? '#fbf7ec' : (A === 'navy' ? '#f5f7fb' : (A === 'rose' ? '#fdf6f8' : '#f4efec'))));
+})();
+</script>
+<link rel="stylesheet" href="content.css?v=2">
+<style>
+    .lib-wrap { padding: 4px 14px 28px; }
+    .lib-lead { margin: 0 0 18px; color: var(--ink-2); font-size: 15px; }
+    .lib-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 430px) { .lib-grid { grid-template-columns: 1fr 1fr; } }
+    .lib-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--panel-line);
+        border-radius: 16px;
+        background: var(--panel);
+        color: var(--ink);
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .lib-card:active { background: var(--soft); }
+    .lib-ico { flex: none; width: 22px; height: 22px; color: var(--brand-ink); }
+    .lib-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .lib-txt { flex: 1; min-width: 0; }
+    .lib-t { display: block; font-size: 15.5px; font-weight: 700; }
+    .lib-s { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+    .lib-go { flex: none; width: 18px; height: 18px; color: var(--ink-2); transform: scaleX(-1); }
+    .lib-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="back" href="./" aria-label="رجوع للتطبيق">&#8249;</a>
+    <h1>المكتبة</h1>
+  </div>
+</header>
+
+<main class="wrap lib-wrap">
+  <p class="lib-lead">كل المحتوى المقروء في آذان، في مكان واحد.</p>
+  <div class="lib-grid">
+
+    <a class="lib-card" href="index.html#quran">
+      <span class="lib-ico"><svg viewBox="0 0 24 24"><path d="M12 6.5c-1.8-1.3-4.2-1.8-7-1.5v12c2.8-.3 5.2.2 7 1.5 1.8-1.3 4.2-1.8 7-1.5V5c-2.8-.3-5.2.2-7 1.5Z"/><path d="M12 6.5v12"/></svg></span>
+      <span class="lib-txt"><span class="lib-t">القرآن والتفسير</span><span class="lib-s">المصحف كامل مع التفسير والتلاوة.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+
+    <a class="lib-card" href="index.html#adhkar">
+      <span class="lib-ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></span>
+      <span class="lib-txt"><span class="lib-t">الأذكار</span><span class="lib-s">الصباح والمساء والنوم وأذكار بعد الصلاة.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+
+    <a class="lib-card" href="index.html#hadiths">
+      <span class="lib-ico"><svg viewBox="0 0 24 24"><path d="M4.5 6.2h15M4.5 12h15M4.5 17.8h9"/></svg></span>
+      <span class="lib-txt"><span class="lib-t">الأحاديث</span><span class="lib-s">خمسون حديثًا بالشرح والمعنى.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+
+    <a class="lib-card" href="seerah.html">
+      <span class="lib-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v5.2l3.2 1.9"/></svg></span>
+      <span class="lib-txt"><span class="lib-t">السيرة النبوية</span><span class="lib-s">من المولد للوفاة، وكل فصل بمصدره.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+
+    <a class="lib-card" href="books.html">
+      <span class="lib-ico"><svg viewBox="0 0 24 24"><path d="M6 4.5h11a2 2 0 0 1 2 2v13H8a2 2 0 0 1-2-2z"/><path d="M6 17.5h13"/></svg></span>
+      <span class="lib-txt"><span class="lib-t">كتب موثوقة</span><span class="lib-s">كتب يعتمد عليها في العلم والتزكية.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+
+    <a class="lib-card" href="fiqh.html">
+      <span class="lib-ico"><svg viewBox="0 0 24 24"><path d="M12 3.6l7 3v5.2c0 4.2-2.9 7.3-7 8.6-4.1-1.3-7-4.4-7-8.6V6.6z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg></span>
+      <span class="lib-txt"><span class="lib-t">فقه العبادات</span><span class="lib-s">الطهارة والصلاة والزكاة والصيام والحج.</span></span>
+      <span class="lib-go"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span>
+    </a>
+
+  </div>
+</main>
+
+<footer>
+  <div>كل صفحة فيها مصادرها، والمحتوى الشرعي زي ما هو من مصادره.</div>
+</footer>
+
+</body>
+</html>

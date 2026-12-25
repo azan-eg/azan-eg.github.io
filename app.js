@@ -3840,8 +3840,10 @@ function setSrc(n, done) { audio.src = url(n); try { audio.playbackRate = st.sp;
             });
         }
         var h0 = String(location.hash || '').replace('#', '');
-        showView(VIEW_IDS.indexOf(h0) > -1 ? h0 : 'home', true);
-        showMore('');
+        var MORE_IDS = ['hadiths', 'qibla', 'alerts', 'install', 'stories', 'jannah', 'share', 'about', 'zoom'];
+        if (VIEW_IDS.indexOf(h0) > -1) { showView(h0, true); showMore(''); }
+        else if (MORE_IDS.indexOf(h0) > -1) { showView('more', true); showMore(h0); }
+        else { showView('home', true); showMore(''); }
     } catch (e) { /* tabs failed */ }
 
     try { var qs = $('qshort'); if (qs) qs.addEventListener('click', function () { goTo('qibla'); }); } catch (e) { /* qibla shortcut */ }

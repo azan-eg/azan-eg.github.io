@@ -28,11 +28,15 @@ MISSING=()
 ok() { printf '  ok   %s\n' "$1"; }
 bad() { printf '  FAIL %s\n' "$1"; MISSING+=("$1"); }
 
-echo "== ١. لينكات المزيد =="
+echo "== ١. لينكات المكتبة =="
+if grep -q 'href="library.html"' index.html; then ok "index.html → library.html"; else bad "index.html مفيهوش لينك المكتبة"; fi
+if [ -f library.html ]; then ok "library.html موجود في الريبو"; else bad "library.html مش موجود في الريبو"; fi
 for f in seerah.html fiqh.html books.html; do
-    if grep -q "href=\"$f\"" index.html; then ok "index.html → $f"; else bad "index.html مفيهوش لينك $f"; fi
+    if grep -q "href=\"$f\"" library.html 2>/dev/null; then ok "library.html → $f"; else bad "library.html مفيهوش لينك $f"; fi
     if [ -f "$f" ]; then ok "$f موجود في الريبو"; else bad "$f مش موجود في الريبو"; fi
 done
+if grep -q 'id="hadiths"' index.html; then ok "قسم الأحاديث موجود في index.html"; else bad "قسم الأحاديث مش موجود"; fi
+if grep -q 'data-open="stories"' index.html; then ok "قصص القرآن لسه في «المزيد»"; else bad "قصص القرآن اختفى من «المزيد»"; fi
 
 echo "== ٢. نسخة الـqa والكاش =="
 QJS=$(grep -o 'qa\.js?v=[0-9]\+' index.html | head -1 | grep -o '[0-9]\+$')
