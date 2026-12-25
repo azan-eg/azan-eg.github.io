@@ -1,0 +1,85 @@
+name: Link card brand (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply link-card brand
+        run: |
+          python3 - <<'PY'
+          import glob, io, sys
+
+          OLD = 'تذكير الصلاة'
+          NEW = 'آذان'
+          changed = []
+
+          def rw(path, fn):
+              s = io.open(path, encoding='utf-8').read()
+              t = fn(s)
+              if t != s:
+                  io.open(path, 'w', encoding='utf-8').write(t)
+                  changed.append(path)
+
+          def main_index(s):
+              s = s.replace('<meta property="og:site_name" content="%s" />' % OLD,
+                            '<meta property="og:site_name" content="%s" />' % NEW)
+              s = s.replace('<meta property="og:title" content="%s | مواعيد صلاتك بالدقيقة" />' % OLD,
+                            '<meta property="og:title" content="%s | مواعيد صلاتك بالدقيقة" />' % NEW)
+              s = s.replace('<meta property="og:image:alt" content="%s | مواعيد صلاتك بالدقيقة" />' % OLD,
+                            '<meta property="og:image:alt" content="%s | مواعيد صلاتك بالدقيقة" />' % NEW)
+              s = s.replace('<meta name="twitter:title" content="%s | مواعيد صلاتك بالدقيقة" />' % OLD,
+                            '<meta name="twitter:title" content="%s | مواعيد صلاتك بالدقيقة" />' % NEW)
+              s = s.replace('"@type": "WebSite", "name": "%s"' % OLD,
+                            '"@type": "WebSite", "name": "%s"' % NEW)
+              s = s.replace('icons/og-share-v5.jpg', 'icons/og-share-v6.jpg')
+              return s
+
+          def side_page(s):
+              s = s.replace('<meta property="og:site_name" content="%s">' % OLD,
+                            '<meta property="og:site_name" content="%s">' % NEW)
+              s = s.replace('<meta property="og:title" content="ثبّت %s">' % OLD,
+                            '<meta property="og:title" content="ثبّت %s">' % NEW)
+              s = s.replace('icons/og-share-v5.jpg', 'icons/og-share-v6.jpg')
+              return s
+
+          def city_page(s):
+              s = s.replace('<meta property="og:site_name" content="%s" />' % OLD,
+                            '<meta property="og:site_name" content="%s" />' % NEW)
+              s = s.replace('<meta property="og:image:alt" content="%s |' % OLD,
+                            '<meta property="og:image:alt" content="%s |' % NEW)
+              s = s.replace('"@type": "ListItem", "position": 1, "name": "%s"' % OLD,
+                            '"@type": "ListItem", "position": 1, "name": "%s"' % NEW)
+              s = s.replace('icons/og-share-v5.jpg', 'icons/og-share-v6.jpg')
+              return s
+
+          def sw(s):
+              s = s.replace("var CACHE = 'prayer-v198';", "var CACHE = 'prayer-v199';")
+              s = s.replace("'app.css?v=98'", "'app.css?v=108'")
+              return s
+
+          rw('index.html', main_index)
+          for p in ['books.html', 'fiqh.html', 'seerah.html', 'install.html', 'app/index.html']:
+              rw(p, side_page)
+          rw('sw.js', sw)
+          for p in glob.glob('مواقيت-الصلاة/**/index.html', recursive=True):
+              rw(p, city_page)
+
+          print('changed files:', len(changed))
+          for p in changed[:5]:
+              print(' ', p)
+          if not changed:
+              sys.exit(0)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name 'brand-bot'
+          git config user.email 'brand-bot@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet && echo "nothing to commit" && exit 0
+          git commit -m "Link card: show آذان in share cards"
+          git pull --rebase -q || true
+          git push
