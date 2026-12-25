@@ -50,7 +50,7 @@ body {
     max-width: 760px;
     margin: 0 auto;
     background: var(--surface);
-    padding: 14px 16px 32px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 32px;
     min-height: 100vh;
     padding-bottom: calc(32px + env(safe-area-inset-bottom));
     transition: background 0.25s ease;
@@ -2234,5 +2234,15 @@ html[data-mode="dark"] .qh-card svg { color: var(--accent); }
 .ls-chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .about-card { display: grid; gap: 10px; }
 .about-line { margin: 0; font-size: 14px; color: var(--ink-2); direction: rtl; }
-.about-line a { color: inherit; }
+
+/* لينك سياسة الخصوصية جوه «عن التطبيق» — هدف لمس 44 بكسل */
+.about-line a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.about-line a { color: var(--brand-ink); }
 
