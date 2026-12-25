@@ -2118,6 +2118,14 @@ window.__APPV = 150;
         if (window.AndroidApp) return; /* التطبيق عنده أذانه الخاص */
         var on = read('push.v1', null) === null ? true : read('push.v1', true) === true;
         var armed = false, busy = false, subOk = false, full = false;
+        /* توحيد سطر الشعار في الصفحات القديمة */
+        (function unifyCredit() {
+            var els = document.querySelectorAll('.credit');
+            for (var i = 0; i < els.length; i++) {
+                var t = (els[i].textContent || '').replace(/\s+/g, ' ').trim();
+                if (/^made by ahmed gamal$/i.test(t)) els[i].textContent = 'Made By Ahmed Mohamed';
+            }
+        })();
         /* ترقية الكارت القديم في صفحات المدن اللي لسه على الـHTML القديم */
         (function upgradePushCard() {
             var qb0 = $('push-quick');
