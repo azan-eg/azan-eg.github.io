@@ -686,7 +686,7 @@ window.HADITHS = [
     var h = HADITHS[cur];
     viewEl.innerHTML =
       '<article class="hd-card">' +
-        '<div class="hd-top"><button type="button" class="hd-back">‹ أحاديث</button>' +
+        '<div class="hd-top"><button type="button" class="hd-back">‹ الأحاديث</button>' +
           '<span class="hd-count">' + ar(h.n) + ' / ' + ar(HADITHS.length) + '</span></div>' +
         '<h3 class="hd-title">' + h.title + '</h3>' +
         '<p class="hd-matn">' + h.matn + '</p>' +
