@@ -2119,6 +2119,7 @@ window.__APPV = 150;
         var on = read('push.v1', null) === null ? true : read('push.v1', true) === true;
         var armed = false, busy = false, subOk = false, full = false;
         var qb = $('push-quick'), qbtn = $('push-quick-btn');
+        var qo = $('push-quick-open'), qh = $('push-quick-hint'), qOpenTried = false;
         var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
         var dsm = read('push.dismiss.v1', 0);
@@ -2129,6 +2130,12 @@ window.__APPV = 150;
         var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
         row.hidden = false;
 
+        /* على أندرويد: نفتح الصفحة في Chrome نفسه بدل ما نقول للمستخدم انسخ والصق */
+        function chromeUrl() {
+            var u = location.origin + location.pathname + location.search;
+            if (!/android/i.test(navigator.userAgent)) return u;
+            return 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+        }
         function quick() {
             tg.setAttribute('aria-checked', subOk ? 'true' : 'false'); tg.classList.toggle('on', subOk);
             iosGuide();
@@ -2141,11 +2148,17 @@ window.__APPV = 150;
             var lostDis = Date.now() - Number(read('push.lostdismiss.v1', 0)) < 3 * 864e5;
             if (lost) show = !lostDis;
             qb.hidden = !show;
-            qbtn.setAttribute('data-mode', copyMode ? 'copy' : needInstall ? 'install' : 'ask');
+            var qmode = copyMode ? 'copy' : needInstall ? 'install' : 'ask';
+            qbtn.setAttribute('data-mode', qmode);
+            qb.setAttribute('data-mode', qmode);
+            if (qo) { qo.hidden = !copyMode; if (copyMode) qo.setAttribute('href', chromeUrl()); }
+            if (qbtn) qbtn.hidden = copyMode; /* جوّه متصفح التطبيق: زرار واحد بس: افتح في Chrome */
+            if (qh) qh.classList.remove('lit');
             if (!qb.hidden) {
                 if (lost) { $('push-quick-t').textContent = 'الإشعار مش شغال، فعّله'; qbtn.setAttribute('data-mode', Notification.permission === 'denied' ? 'help' : 'ask'); qbtn.textContent = Notification.permission === 'denied' ? 'إزاي' : 'فعّل'; return; }
-                $('push-quick-t').textContent = copyMode ? 'افتح الموقع في Chrome علشان تفعّل إشعار الأذان' : needInstall ? 'ضيف الموقع للشاشة الرئيسية الأول علشان إشعار الأذان يوصلك' : 'فعّل إشعار الأذان عشان يوصلك';
+                $('push-quick-t').textContent = copyMode ? 'إشعار الأذان محتاج متصفح Chrome' : needInstall ? 'ضيف الموقع للشاشة الرئيسية الأول علشان إشعار الأذان يوصلك' : 'فعّل إشعار الأذان عشان يوصلك';
                 qbtn.textContent = copyMode ? 'انسخ الرابط' : needInstall ? 'إزاي' : 'فعّل';
+                qbtn.classList.toggle('pushbar-btn-2', copyMode);
             }
         }
         /* إرشاد الآيفون: يظهر أول ما يفتح الموقع، ويختفي نهائيًا لما الإشعار يتفعّل على الجهاز ده */
@@ -2302,12 +2315,21 @@ window.__APPV = 150;
         });
         var qx = $('push-quick-x');
         if (qx) qx.addEventListener('click', function () { dismissed = true; store('push.dismiss.v1', Date.now()); store('push.lostdismiss.v1', Date.now()); quick(); });
+        function litHint() { if (qh) qh.classList.add('lit'); }
+        if (qo) qo.addEventListener('click', function () {
+            /* لو Chrome مفتحش (المتصفح الداخلي رفض اللينك) نبيّن سطر التنبيه أوضح */
+            qOpenTried = true;
+            setTimeout(function () { if (document.visibilityState === 'visible') litHint(); }, 1400);
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (qOpenTried && document.visibilityState === 'visible') litHint();
+        });
         if (qbtn) qbtn.addEventListener('click', function () {
             var m = qbtn.getAttribute('data-mode');
             if (m === 'help') { say('الإشعارات مقفولة للموقع. دوس 🔒 جنب العنوان ← الأذونات ← الإشعارات ← سماح. ولو لسه: إعدادات الموبايل ← التطبيقات ← Chrome ← الإشعارات.'); return; }
             if (m === 'copy') {
-                var u = location.origin + location.pathname;
-                var done = function () { qbtn.textContent = 'اتنسخ، الصقه في Chrome'; };
+                var u = location.origin + location.pathname + location.search;
+                var done = function () { qbtn.textContent = 'اتنسخ ✓'; };
                 try { navigator.clipboard.writeText(u).then(done, function () { window.prompt('انسخ الرابط وافتحه في Chrome', u); }); }
                 catch (e) { window.prompt('انسخ الرابط وافتحه في Chrome', u); }
                 return;
