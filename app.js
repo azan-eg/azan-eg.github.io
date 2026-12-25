@@ -2118,6 +2118,28 @@ window.__APPV = 150;
         if (window.AndroidApp) return; /* التطبيق عنده أذانه الخاص */
         var on = read('push.v1', null) === null ? true : read('push.v1', true) === true;
         var armed = false, busy = false, subOk = false, full = false;
+        /* ترقية الكارت القديم في صفحات المدن اللي لسه على الـHTML القديم */
+        (function upgradePushCard() {
+            var qb0 = $('push-quick');
+            if (!qb0 || qb0.querySelector('.pushbar-act')) return;
+            var btn0 = $('push-quick-btn');
+            if (!btn0) return;
+            var act = document.createElement('span');
+            act.className = 'pushbar-act';
+            var open0 = document.createElement('a');
+            open0.className = 'pushbar-btn';
+            open0.id = 'push-quick-open';
+            open0.hidden = true;
+            open0.textContent = 'افتح في Chrome';
+            btn0.parentNode.insertBefore(act, btn0);
+            act.appendChild(open0);
+            act.appendChild(btn0);
+            var hint0 = document.createElement('p');
+            hint0.className = 'pushbar-hint';
+            hint0.id = 'push-quick-hint';
+            hint0.innerHTML = 'لو مفتحش، من <i class="qdots">&#8942;</i> فوق اختار «فتح في المتصفح»';
+            qb0.appendChild(hint0);
+        })();
         var qb = $('push-quick'), qbtn = $('push-quick-btn');
         var qo = $('push-quick-open'), qh = $('push-quick-hint'), qOpenTried = false;
         var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
