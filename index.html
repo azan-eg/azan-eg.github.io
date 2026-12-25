@@ -60,7 +60,7 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=110" />
+<link rel="stylesheet" href="app.css?v=111" />
 <link rel="stylesheet" href="qa.css?v=14" />
 <link rel="stylesheet" href="post-prayer.css?v=7" />
 <link rel="stylesheet" href="hadiths.css?v=2" />
@@ -119,8 +119,12 @@
   <section class="block" data-view="home" id="prayers" hidden>
     <div class="pushbar" id="push-quick" hidden>
       <span class="pushbar-t" id="push-quick-t">فعّل إشعار الأذان عشان يوصلك</span>
-      <button type="button" class="pushbar-btn" id="push-quick-btn">فعّل</button>
+      <span class="pushbar-act">
+        <a class="pushbar-btn" id="push-quick-open" hidden>افتح في Chrome</a>
+        <button type="button" class="pushbar-btn" id="push-quick-btn">فعّل</button>
+      </span>
       <button type="button" class="pushbar-x" id="push-quick-x" aria-label="مش دلوقتي">&times;</button>
+      <p class="pushbar-hint" id="push-quick-hint">لو مفتحش، من <i class="qdots">&#8942;</i> فوق اختار «فتح في المتصفح»</p>
     </div>
     <div class="next">
       <span class="next-label" id="next-label"></span>
@@ -836,7 +840,7 @@
 <script defer src="data.js?v=5"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=1"></script>
-<script defer src="app.js?v=155"></script>
+<script defer src="app.js?v=156"></script>
 <script defer src="qa.js?v=14"></script>
 <script defer src="adhkar-post.js?v=6"></script>
 <script defer src="post-prayer.js?v=8"></script>
