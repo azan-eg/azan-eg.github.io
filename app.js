@@ -4769,6 +4769,118 @@ function setSrc(n, done) { audio.src = url(n); try { audio.playbackRate = st.sp;
                 }).catch(function () { openMushaf(false); });
             });
             $('mushaf-index').addEventListener('click', function () { openMushaf(true); });
+
+            /* ---------- بحث في آيات القرآن ---------- */
+            var qsIdx = null, qsTimer = null;
+            function qsNorm(t) {
+                return String(t || '')
+                    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+                    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+                    .replace(/\u0649/g, '\u064A')
+                    .replace(/\u0624/g, '\u0648')
+                    .replace(/\u0626/g, '\u064A')
+                    .replace(/\u0621/g, '')
+                    .replace(/\u0629/g, '\u0647')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+            function qsBuild() {
+                return loadQuran().then(function (Q) {
+                    if (!qsIdx) {
+                        var idx = [], s, a, ayas;
+                        for (s = 1; s <= Q.n.length; s++) {
+                            ayas = Q.a[s - 1];
+                            for (a = 1; a <= ayas.length; a++) idx.push({ s: s, a: a, t: qsNorm(ayas[a - 1]) });
+                        }
+                        qsIdx = idx;
+                    }
+                    return Q;
+                });
+            }
+            function qsJuz(Q, s, a) {
+                var j = 1, i;
+                for (i = 0; i < Q.j.length; i++) {
+                    if (Q.j[i][0] < s || (Q.j[i][0] === s && Q.j[i][1] <= a)) j = i + 1;
+                }
+                return j;
+            }
+            function qsFind(q) {
+                var words = qsNorm(q).split(' ').filter(Boolean), out = [], i, w, t, ok;
+                if (!words.length) return out;
+                for (i = 0; i < qsIdx.length; i++) {
+                    t = qsIdx[i].t; ok = true;
+                    for (w = 0; w < words.length; w++) { if (t.indexOf(words[w]) < 0) { ok = false; break; } }
+                    if (ok) { out.push(qsIdx[i]); if (out.length >= 50) break; }
+                }
+                return out;
+            }
+            function qsGo(Q, s, a) {
+                $('qs-sheet').hidden = true;
+                mf.page = pageOfAya(Q, s, a);
+                openMushaf(false);
+                setTimeout(function () {
+                    var el = document.querySelector('#mf-page .mf-aya[data-s="' + s + '"][data-a="' + a + '"]');
+                    if (el) {
+                        try { el.scrollIntoView({ block: 'center' }); } catch (e) { el.scrollIntoView(); }
+                        el.classList.add('qs-hit');
+                        setTimeout(function () { el.classList.remove('qs-hit'); }, 2600);
+                    }
+                }, 320);
+            }
+            function qsRender() {
+                var q = $('qs-q').value, list = $('qs-list'), hint = $('qs-hint');
+                list.innerHTML = '';
+                if (!qsNorm(q)) {
+                    hint.hidden = false;
+                    hint.textContent = 'اكتب الآية اللي بتدور عليها، من غير تشكيل. مثال: «إن مع العسر يسرا».';
+                    return;
+                }
+                var Q0 = null;
+                qsBuild().then(function (Q) {
+                    Q0 = Q;
+                    var res = qsFind(q);
+                    if (!res.length) {
+                        hint.hidden = false;
+                        hint.textContent = 'مفيش آية فيها الكلمات دي. جرّب كلمات أقل، أو اكتبها من غير تشكيل.';
+                        return;
+                    }
+                    hint.hidden = true;
+                    res.forEach(function (it) {
+                        var b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'qs-row';
+                        var meta = document.createElement('span');
+                        meta.className = 'qs-meta';
+                        meta.textContent = 'سورة ' + Q.n[it.s - 1] + ' · آية ' + arNum(it.a) + ' · الجزء ' + arNum(qsJuz(Q, it.s, it.a)) + ' · صفحة ' + arNum(pageOfAya(Q, it.s, it.a));
+                        var txt = document.createElement('span');
+                        txt.className = 'qs-txt';
+                        txt.textContent = Q.a[it.s - 1][it.a - 1];
+                        b.appendChild(meta);
+                        b.appendChild(txt);
+                        b.addEventListener('click', function () { qsGo(Q, it.s, it.a); });
+                        list.appendChild(b);
+                    });
+                    if (res.length >= 50) {
+                        var more = document.createElement('p');
+                        more.className = 'qs-hint';
+                        more.textContent = 'النتايج كتير — بنعرض أول ٥٠. جرّب كلمات أكتر علشان تضيّق البحث.';
+                        list.appendChild(more);
+                    }
+                });
+            }
+            if ($('qs-open')) {
+                $('qs-open').addEventListener('click', function () {
+                    $('qs-sheet').hidden = false;
+                    $('qs-q').value = '';
+                    qsRender();
+                    setTimeout(function () { try { $('qs-q').focus(); } catch (e) {} }, 120);
+                });
+                $('qs-close').addEventListener('click', function () { $('qs-sheet').hidden = true; });
+                $('qs-q').addEventListener('input', function () {
+                    clearTimeout(qsTimer);
+                    qsTimer = setTimeout(qsRender, 160);
+                });
+            }
             function openJuz(sura) {
                 loadQuran().then(function (Q) {
                     mf.page = pageOfAya(Q, sura, 1);
