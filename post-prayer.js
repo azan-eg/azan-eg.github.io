@@ -155,10 +155,7 @@
             parts.forEach(function (x) { x.paint(0); });
         });
 
-        var holder = document.createElement("div");
-        holder.appendChild(box);
-        holder.appendChild(reset);
-        return holder;
+        return { box: box, reset: reset };
     }
 
     function buildCard() {
@@ -220,13 +217,17 @@
 
                 wrap.appendChild(sbox);
             } else if (item.counter && item.counter.length) {
+                var cc = buildCounter(item);
+                wrap.appendChild(cc.box);
+
+                if (noteEl) wrap.appendChild(noteEl);
+
                 var p0 = document.createElement("p");
                 p0.className = "pa-text";
                 p0.textContent = label + item.text;
                 wrap.appendChild(p0);
 
-                if (noteEl) wrap.appendChild(noteEl);
-                wrap.appendChild(buildCounter(item));
+                wrap.appendChild(cc.reset);
                 body.appendChild(wrap);
                 return;
             } else {
@@ -244,6 +245,21 @@
 
             body.appendChild(wrap);
         });
+
+        /* إعادة السلسلة كلها من الأول */
+        var restart = document.createElement("button");
+        restart.type = "button";
+        restart.className = "pa-restart";
+        restart.innerHTML = '<span class="pa-restart-ico" aria-hidden="true">\u21ba</span><span>أذكار بعد الصلاة من الأول</span>';
+        restart.addEventListener("click", function () {
+            write(STORE_COUNT, {});
+            buildCard();
+            var card = $("pa-card");
+            if (card) {
+                try { card.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) { card.scrollIntoView(); }
+            }
+        });
+        body.appendChild(restart);
     }
 
     /* ---------- سطر التذكير بعد تعليم الصلاة ---------- */

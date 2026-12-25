@@ -692,7 +692,7 @@ window.HADITHS = [
         '<p class="hd-matn">' + h.matn + '</p>' +
         '<p class="hd-src">' + h.src + '<span class="hd-grade">' + h.grade + '</span></p>' +
         '<div class="hd-sec"><h4 class="hd-h">الشرح</h4><p class="hd-p">' + h.sharh + '</p></div>' +
-        '<details class="hd-sec hd-det"><summary class="hd-h">فوائد</summary>' +
+        '<details class="hd-sec hd-det"><summary class="hd-h"><span>الفوائد</span><span class="hd-fc">' + ar(h.fawaid.length) + '</span></summary>' +
           '<ul class="hd-ul">' + h.fawaid.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' +
         '</details>' +
         '<p class="hd-ref">' + h.ref + '</p>' +
