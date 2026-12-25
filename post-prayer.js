@@ -158,11 +158,31 @@
         return { box: box, reset: reset };
     }
 
+    /* زرار خفيف: يمسح كل العدّادات ويرجّع من الأول */
+    function restartAll() {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pa-restart";
+        btn.innerHTML = '<span class="pa-restart-ico" aria-hidden="true">\u21ba</span><span>امسح العدّادات كلها</span>';
+        btn.addEventListener("click", function () {
+            write(STORE_COUNT, {});
+            buildCard();
+            var card = $("pa-card");
+            if (card) {
+                try { card.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) { card.scrollIntoView(); }
+            }
+        });
+        return btn;
+    }
+
     function buildCard() {
         var body = $("pa-body");
         var data = window.POST_ADHKAR;
         if (!body || !data || !data.length) return;
         body.innerHTML = "";
+
+        /* إعادة السلسلة كلها من الأول — فوق قبل قايمة الأذكار */
+        body.appendChild(restartAll());
 
         var num = 0;
 
@@ -246,20 +266,6 @@
             body.appendChild(wrap);
         });
 
-        /* إعادة السلسلة كلها من الأول */
-        var restart = document.createElement("button");
-        restart.type = "button";
-        restart.className = "pa-restart";
-        restart.innerHTML = '<span class="pa-restart-ico" aria-hidden="true">\u21ba</span><span>أذكار بعد الصلاة من الأول</span>';
-        restart.addEventListener("click", function () {
-            write(STORE_COUNT, {});
-            buildCard();
-            var card = $("pa-card");
-            if (card) {
-                try { card.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) { card.scrollIntoView(); }
-            }
-        });
-        body.appendChild(restart);
     }
 
     /* ---------- سطر التذكير بعد تعليم الصلاة ---------- */
