@@ -353,6 +353,8 @@ window.__APPV = 150;
         today: null,
         tomorrow: null,
         alertOn: (function () { var v = read('alert.v1', null); return v === null ? true : v === true; })(),
+        fastOn: read('fast.v1', false) === true,
+        fastFired: read('fastFired.v1', '') || '',
         sound: 'idle',
         notifPerm: (typeof Notification !== 'undefined' && Notification.permission) || 'unsupported',
         fired: null,
@@ -1244,10 +1246,30 @@ window.__APPV = 150;
         if (!isTest) notify(name, when);
     }
 
+    function checkFast(now) {
+        if (!state.fastOn || !state.today) return;
+        var hp = state.today.hp;
+        var maghrib = state.today.timings && state.today.timings.Maghrib;
+        if (!hp || !maghrib) return;
+        if (now.getTime() < at(now, maghrib).getTime()) return;
+        var tomorrow = new Date(now.getTime() + 864e5);
+        var wd = tomorrow.getDay();
+        var hd = hp.d + 1; if (hd > 30) hd = 1;
+        var white = (hd === 13 || hd === 14 || hd === 15);
+        if (wd !== 1 && wd !== 4 && !white) return;
+        var key = 'fast-' + stampOf(tomorrow);
+        if (state.fastFired === key) return;
+        state.fastFired = key;
+        store('fastFired.v1', key);
+        var why = white ? ('بكرة يوم بيض (' + arNum(hd) + ' هجري)') : ('بكرة ' + WEEKDAYS[wd]);
+        notifyRaw('تذكير صيام', why + ' — لو ناوي تصوم، النية بالليل.', 'fast');
+    }
+
     function checkAlert(now) {
         var prev = prevTick;
         var current = now.getTime();
         prevTick = current;
+        checkFast(now);
         if (!state.alertOn || !state.today) return;
 
         var dayKey = stampOf(now);
@@ -2043,6 +2065,17 @@ window.__APPV = 150;
     $('alert-sound').addEventListener('click', function () {
         unlockEverything(true);
     });
+    if ($('fast-toggle')) {
+        $('fast-toggle').setAttribute('aria-checked', state.fastOn ? 'true' : 'false');
+        $('fast-toggle').classList.toggle('on', state.fastOn);
+        $('fast-toggle').addEventListener('click', function () {
+            state.fastOn = !state.fastOn;
+            store('fast.v1', state.fastOn);
+            this.setAttribute('aria-checked', state.fastOn ? 'true' : 'false');
+            this.classList.toggle('on', state.fastOn);
+            if (state.fastOn) askNotifications(true);
+        });
+    }
     $('alert-test').addEventListener('click', function () {
         var np = nextPrayer(new Date());
         fire(np ? np.name : 'الصلاة الجاية', np ? np.at : new Date(), true);
@@ -4684,6 +4717,14 @@ function setSrc(n, done) { audio.src = url(n); try { audio.playbackRate = st.sp;
                 }).catch(function () { openMushaf(false); });
             });
             $('mushaf-index').addEventListener('click', function () { openMushaf(true); });
+            function openJuz(sura) {
+                loadQuran().then(function (Q) {
+                    mf.page = pageOfAya(Q, sura, 1);
+                    openMushaf(false);
+                }).catch(function () { openMushaf(false); });
+            }
+            if ($('qh-juz30')) $('qh-juz30').addEventListener('click', function () { openJuz(78); });
+            if ($('qh-juz29')) $('qh-juz29').addEventListener('click', function () { openJuz(67); });
             if ($('qh-read') && $('qb-sheet')) {
             $('qh-read').addEventListener('click', function () { mf.page = 1; openMushaf(false); });
             $('qh-tafsir').addEventListener('click', function () { openMushaf(false); });
