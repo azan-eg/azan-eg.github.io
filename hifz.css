@@ -1,0 +1,71 @@
+/* حفظني — كارت في تاب القرآن + شيت الحفظ. مفيش أي تعديل على باقي الموقع. */
+.hfz-card{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:right;
+  margin:12px 0 0;padding:12px 14px;min-height:64px;cursor:pointer;font:inherit;
+  background:var(--panel);border:1.5px solid var(--panel-line);border-radius:16px;color:var(--ink);
+}
+.hfz-card:active{transform:scale(.99)}
+.hfz-card .hfz-ico{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--soft);color:var(--brand-ink)}
+.hfz-card .hfz-ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hfz-card .hfz-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hfz-card .hfz-t{font-size:14.5px;font-weight:800;color:var(--ink)}
+.hfz-card .hfz-l{font-size:12.5px;font-weight:600;color:var(--ink-2);line-height:1.5}
+.hfz-card .hfz-a{flex:none;font-size:12.5px;font-weight:800;color:var(--brand-ink);background:var(--soft-2);border:1px solid var(--panel-line);border-radius:999px;padding:8px 12px}
+
+/* الشيت */
+.hfz{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end}
+.hfz[hidden]{display:none!important}
+.hfz-back{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.hfz-sheet{position:relative;width:100%;max-width:760px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--page-bg);color:var(--ink);border-radius:18px 18px 0 0;overflow:hidden}
+.hfz-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--hairline);background:var(--surface)}
+.hfz-ht{flex:1;font-size:16px;font-weight:800}
+.hfz-x{width:40px;height:40px;flex:none;border:0;background:none;color:var(--ink-2);font-size:26px;line-height:1;cursor:pointer;border-radius:12px}
+.hfz-x:active{background:var(--soft-2)}
+.hfz-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(20px + env(safe-area-inset-bottom))}
+.hfz-body>*{max-width:560px;margin-left:auto;margin-right:auto}
+
+.hfz-box{background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:14px;margin-bottom:12px}
+.hfz-lab{font-size:12.5px;font-weight:700;color:var(--ink-2);margin:0 0 8px}
+.hfz-now{display:flex;align-items:center;gap:10px}
+.hfz-now b{font-size:15px;font-weight:800;flex:1}
+.hfz-link{border:1px solid var(--panel-line);background:var(--soft-2);color:var(--brand-ink);font:inherit;font-size:12.5px;font-weight:800;border-radius:999px;padding:8px 14px;min-height:38px;cursor:pointer}
+.hfz-chips{display:flex;gap:8px;flex-wrap:wrap}
+.hfz-chip{min-height:40px;min-width:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--panel-line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.hfz-chip.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.hfz-seg{display:flex;gap:8px;margin-top:10px}
+.hfz-go{width:100%;min-height:50px;margin-top:4px;border:0;border-radius:14px;background:var(--brand-ink);color:#fff;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer}
+.hfz-go:disabled{opacity:.5}
+.hfz-ghost{width:100%;min-height:46px;margin-top:8px;border:1.5px solid var(--panel-line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+
+/* الدرس */
+.hfz-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hfz-meta span{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.hfz-ayah{background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:18px 16px;text-align:center;font-size:21px;line-height:2;font-weight:600}
+.hfz-bsm{display:block;font-size:16px;color:var(--ink-2);margin-bottom:10px}
+.hfz-ayah .hfz-num{display:inline-block;margin-inline-start:6px;font-size:14px;color:var(--brand-ink);font-weight:800}
+.hfz-rep{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--ink-2)}
+.hfz-stage{min-height:56vh;display:flex;flex-direction:column;justify-content:center}
+.hfz-bar{height:8px;border-radius:999px;background:var(--hairline);overflow:hidden;margin:12px 0 14px}
+.hfz-bar i{display:block;height:100%;background:var(--brand-ink);width:0;transition:width .3s}
+
+/* الاختبار */
+.hfz-q{font-size:15px;font-weight:800;margin:0 0 12px}
+.hfz-opt{width:100%;display:block;text-align:right;margin-bottom:9px;padding:14px;min-height:52px;border-radius:14px;border:1.5px solid var(--panel-line);background:var(--panel);color:var(--ink);font:inherit;font-size:15px;line-height:1.9;cursor:pointer}
+.hfz-opt.ok{border-color:var(--brand-ink);background:var(--soft)}
+.hfz-opt.bad{border-color:#c0392b;background:rgba(192,57,43,.1)}
+.hfz-fb{margin:6px 0 12px;font-size:13.5px;font-weight:800;color:var(--brand-ink)}
+.hfz-fb.bad{color:#c0392b}
+
+/* الخلاصة */
+.hfz-done{text-align:center;padding:24px 10px;min-height:62vh;display:flex;flex-direction:column;justify-content:center}
+.hfz-done .hfz-score{font-size:34px;font-weight:800;color:var(--brand-ink);margin:6px 0 4px}
+.hfz-done p{font-size:14px;color:var(--ink-2);line-height:1.8;margin:0 0 18px}
+
+/* اختيار السورة والآية */
+.hfz-list{display:flex;flex-direction:column;gap:6px}
+.hfz-sura{display:flex;align-items:center;gap:10px;padding:12px;min-height:48px;border-radius:12px;border:1px solid var(--hairline);background:var(--surface);font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer;text-align:right}
+.hfz-sura span{flex:none;font-size:12.5px;color:var(--ink-2);font-weight:700}
+.hfz-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.hfz-n{min-height:46px;border-radius:12px;border:1px solid var(--hairline);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.hfz-n.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.hfz-back2{margin-bottom:10px;border:0;background:none;color:var(--brand-ink);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;padding:6px 0}
