@@ -16,7 +16,9 @@
 
   var KEY = 'hifz.v1';
   var BASE = 'https://everyayah.com/data/';
-  var REC = 'Husary_128kbps';
+  var REC = 'Husary_Muallim_128kbps';   /* الحصري المعلم */
+  var REC_FB = 'Husary_128kbps';        /* لو ملف المعلم مش موجود */
+  var fbFiles = {};
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
@@ -51,6 +53,7 @@
         }
       }
     } catch (e) { /* ignore */ }
+    S.rec = REC;
     clampCur();
     return S;
   }
@@ -93,7 +96,8 @@
   var au = new Audio(); au.preload = 'auto';
   var pre = new Audio(); pre.preload = 'auto';
   var playToken = 0, playing = false;
-  function url(s, a) { return BASE + REC + '/' + pad3(s) + pad3(a) + '.mp3'; }
+  function dirOf(s, a) { return fbFiles[s + ':' + a] ? REC_FB : REC; }
+  function url(s, a) { return BASE + dirOf(s, a) + '/' + pad3(s) + pad3(a) + '.mp3'; }
   function stopAudio() {
     playToken++;
     playing = false;
@@ -325,6 +329,7 @@
     if (nx) preload(nx.s, nx.a);
     au.onerror = function () {
       if (my !== playToken) return;
+      if (!fbFiles[it.s + ':' + it.a]) { fbFiles[it.s + ':' + it.a] = true; playAyah(); return; }
       playing = false; paintPlay();
     };
     au.onended = function () {
