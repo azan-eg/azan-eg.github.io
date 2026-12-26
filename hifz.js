@@ -318,10 +318,15 @@
     try {
       au.playbackRate = st.slow ? 0.75 : 1;
       au.src = url(it.s, it.a);
-      var p = au.play(); if (p && p.catch) p.catch(function () {});
+      var p = au.play();
+      if (p && p.catch) p.catch(function () { if (my === playToken) { playing = false; paintPlay(); } });
     } catch (e) { /* ignore */ }
     var nx = ctx.i + 1 < ctx.list.length ? ctx.list[ctx.i + 1] : null;
     if (nx) preload(nx.s, nx.a);
+    au.onerror = function () {
+      if (my !== playToken) return;
+      playing = false; paintPlay();
+    };
     au.onended = function () {
       if (my !== playToken) return;
       ctx.rep++;
