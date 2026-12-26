@@ -452,10 +452,10 @@
     "EG": 20
    },
    "rf": {
-    "azan-eg.github.io": 30
+    "azan-eg.github.io": 20
    },
    "dt": {
-    "mobile": 30
+    "mobile": 20
    }
   },
   "2026-12-19": {
@@ -482,10 +482,10 @@
     "EG": 10
    },
    "rf": {
-    "azan-eg.github.io": 20
+    "lm.facebook.com": 10
    },
    "dt": {
-    "mobile": 20
+    "mobile": 10
    }
   },
   "2026-12-21": {
@@ -534,9 +534,11 @@
     "US": 10
    },
    "rf": {
+    "azan-eg.github.io": 10,
     "": 10
    },
    "dt": {
+    "mobile": 10,
     "desktop": 10
    }
   },
@@ -570,20 +572,19 @@
     "EG": 50
    },
    "rf": {
-    "m.facebook.com": 10,
-    "": 10,
     "azan-eg.github.io": 30,
-    "lm.facebook.com": 10
+    "": 20
    },
    "dt": {
-    "mobile": 60
+    "mobile": 50
    }
   },
   "2026-12-26": {
-   "v": 0,
-   "pv": 20,
+   "v": 10,
+   "pv": 30,
    "c": {
-    "EG": 20
+    "EG": 20,
+    "US": 10
    },
    "a": {
     "v": 0,
@@ -606,7 +607,7 @@
   }
  },
  "start": "2026-11-28",
- "updated": "2026-12-26T08:47:49Z",
+ "updated": "2026-12-26T09:41:19Z",
  "downloads": {
   "2026-11-28": {
    "azan-v2.1": 31,
@@ -1028,7 +1029,7 @@
    "azan-v1.0": 5
   },
   "2026-12-26": {
-   "azan-v2.2": 118,
+   "azan-v2.2": 119,
    "azan-v2.1": 32,
    "azan-v2.0": 7,
    "azan-v1.9": 7,
