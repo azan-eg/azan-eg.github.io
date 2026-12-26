@@ -26,7 +26,7 @@ def links(items):
     return "<ul>" + "".join('<li><a href="%s">%s</a></li>' % (E(h), E(t)) for h, t in items) + "</ul>"
 def rel(*parts): return "/" + "/".join(urllib.parse.quote(p) for p in parts) + "/"
 TIMES = json.load(open("scripts/seo_times.json", encoding="utf-8"))
-MONTHS = {"2026-12": "ديسمبر 2026", "2027-01": "يناير 2027"}
+MONTHS = {"2026-12": "ديسمبر 2026", "2027-01": "يناير 2027", "2027-02": "فبراير 2027"}
 STYLE += """<style>.seo details{margin:10px 0;border:1px solid rgba(128,128,128,.28);border-radius:12px;padding:0 12px}.seo summary{cursor:pointer;padding:10px 0;font-size:14px;color:var(--ink-2,#b9c7c1)}.seo table{width:100%;border-collapse:collapse;font-size:13px;text-align:center;margin:6px 0 12px}.seo th,.seo td{white-space:nowrap;padding:5px 1px;font-size:12px;border-bottom:1px solid rgba(128,128,128,.2)}.seo p{margin:6px 0}</style>"""
 def t12(x):
     h, m = int(x[:2]), x[3:]
@@ -60,7 +60,7 @@ home = idx
 if 'rel="canonical"' not in home:
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": "آذان", "url": ROOT + "/", "inLanguage": "ar"}
     home = home.replace('<link rel="manifest"', '<link rel="canonical" href="%s/" />\n<script type="application/ld+json">%s</script>\n<link rel="manifest"' % (ROOT, json.dumps(ld, ensure_ascii=False)), 1)
-home = re.sub(r'<style>\n\.seo\{.*?</nav>', '', home, flags=re.S)
+home = re.sub(r'<style>\n\.seo\{.*?</nav>\n*', '', home, flags=re.S)
 home = home.replace("</main>", seo_home() + "\n</main>", 1)
 open("index.html", "w", encoding="utf-8").write(home)
 tpl = home
@@ -72,12 +72,12 @@ def city_page(g, c):
     canon = url(DIR, slug(c))
     p = re.sub(r"<title>.*?</title>", "<title>%s</title>" % E(title), p, 1)
     p = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + E(desc, True), p, 1)
-    p = p.replace('<meta property="og:title" content="تذكير الصلاة | مواعيد صلاتك بالدقيقة"', '<meta property="og:title" content="%s"' % E(title, True))
-    p = p.replace('<meta property="og:description" content="مواقيت الصلاة لمدينتك في مصر والسعودية والأردن والإمارات والجزائر وسوريا. أذان في وقته، قبلة، أذكار وتسبيح، من غير تسجيل."', '<meta property="og:description" content="%s"' % E(desc, True))
-    p = p.replace('<meta name="twitter:title" content="تذكير الصلاة | مواعيد صلاتك بالدقيقة"', '<meta name="twitter:title" content="%s"' % E(title, True))
-    p = p.replace('<meta name="twitter:description" content="مواقيت الصلاة لمدينتك في مصر والسعودية والأردن والإمارات والجزائر وسوريا. أذان في وقته، قبلة، أذكار وتسبيح، من غير تسجيل."', '<meta name="twitter:description" content="%s"' % E(desc, True))
-    p = p.replace('<meta property="og:url" content="https://azan-eg.github.io/"', '<meta property="og:url" content="%s"' % canon)
-    p = p.replace('<link rel="canonical" href="%s/" />' % ROOT, '<link rel="canonical" href="%s" />' % canon)
+    p = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + E(title, True), p, 1)
+    p = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + E(desc, True), p, 1)
+    p = re.sub(r'(<meta name="twitter:title" content=")[^"]*', lambda m: m.group(1) + E(title, True), p, 1)
+    p = re.sub(r'(<meta name="twitter:description" content=")[^"]*', lambda m: m.group(1) + E(desc, True), p, 1)
+    p = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + canon, p, 1)
+    p = re.sub(r'(<link rel="canonical" href=")[^"]*', lambda m: m.group(1) + canon, p, 1)
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "آذان", "item": ROOT + "/"},
         {"@type": "ListItem", "position": 2, "name": "محافظة " + g, "item": url(DIR, gslug(g))},
