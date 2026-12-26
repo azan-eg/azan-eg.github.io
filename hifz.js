@@ -44,7 +44,7 @@
         var o = JSON.parse(raw);
         if (o && typeof o === 'object') {
           if (o.cur && o.cur.s >= 1 && o.cur.s <= 114) S.cur = { s: o.cur.s | 0, a: Math.max(1, o.cur.a | 0) };
-          if (o.daily >= 1 && o.daily <= 20) S.daily = o.daily | 0;
+          if (o.daily >= 1 && o.daily <= 30) S.daily = o.daily | 0;
           if (o.rep === 3 || o.rep === 5 || o.rep === 7) S.rep = o.rep;
           S.slow = !!o.slow;
           if (o.items && typeof o.items === 'object') S.items = o.items;
@@ -131,7 +131,7 @@
     var s = state();
     var doneToday = s.log[today()] && s.log[today()].done;
     line.textContent = 'واقف عند ' + suraName(s.cur.s) + ' — آية ' + ar(s.cur.a) +
-      ' · ' + ar(s.daily) + ' آيات في اليوم' + (doneToday ? ' · خلصت النهارده' : '');
+      ' · ' + ar(s.daily) + (s.daily <= 10 ? ' آيات' : ' آية') + ' في اليوم' + (doneToday ? ' · خلصت النهارده' : '');
   }
 
   /* ---------- الشيت ---------- */
@@ -215,7 +215,7 @@
       '<div class="hfz-box">' +
         '<p class="hfz-lab">كام آية في اليوم؟</p>' +
         '<div class="hfz-chips" id="hfz-daily">' +
-          [1, 2, 3, 5].map(function (n) { return '<button type="button" class="hfz-chip' + (s.daily === n ? ' on' : '') + '" data-n="' + n + '">' + ar(n) + '</button>'; }).join('') +
+          [3, 5, 10, 15, 20, 30].map(function (n) { return '<button type="button" class="hfz-chip' + (s.daily === n ? ' on' : '') + '" data-n="' + n + '">' + ar(n) + '</button>'; }).join('') +
         '</div>' +
         '<p class="hfz-lab" style="margin-top:14px">كل آية تتكرر كام مرة؟</p>' +
         '<div class="hfz-chips" id="hfz-rep">' +
@@ -364,6 +364,11 @@
         var v = cand[c];
         if (v >= 1 && v <= n && opts.indexOf(v) < 0) opts.push(v);
       }
+      if (opts.length < 3) {
+        for (var w = 1; w <= n && opts.length < 3; w++) {
+          if (w !== it.a && opts.indexOf(w) < 0) opts.push(w);
+        }
+      }
       if (opts.length < 3) continue;
       opts = shuffle(opts);
       qs.push({ s: it.s, a: it.a, correct: correct, opts: opts, pick: 0, answered: false });
@@ -454,8 +459,9 @@
     var msg = lines[(new Date().getDate()) % lines.length];
     body.innerHTML =
       '<div class="hfz-done">' +
-        '<p class="hfz-lab">نتيجة الاختبار</p>' +
-        '<p class="hfz-score">' + ar(score) + ' من ' + ar(total || 5) + '</p>' +
+        (total ? '<p class="hfz-lab">نتيجة الاختبار</p>' +
+        '<p class="hfz-score">' + ar(score) + ' من ' + ar(total) + '</p>' :
+        '<p class="hfz-lab">خلصت آيات النهارده</p>') +
         '<p>' + esc(msg) + '</p>' +
         '<p class="hfz-lab">بكرة تكمل من ' + esc(suraName(st.cur.s)) + ' — آية ' + ar(st.cur.a) + '</p>' +
         '<button type="button" class="hfz-go" id="hfz-fin">تم</button>' +
