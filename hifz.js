@@ -25,6 +25,8 @@
   function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
   function pad3(n) { return ('00' + n).slice(-3); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var IVL = [1, 3, 7, 14, 30];
+  function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function tomorrow() { var d = new Date(); d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
   /* ---------- التخزين ---------- */
@@ -57,9 +59,117 @@
     clampCur();
     return S;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+  /* ---------- التخزين: IndexedDB أساسي + localStorage نسخة ---------- */
+  var DB_NAME = 'azan-hifz', DB_VER = 2, db = null, idbOk = false;
+  var persisted = { meta: '', items: {}, days: {} };
+
+  function openDB() {
+    if (!('indexedDB' in window)) return Promise.resolve(null);
+    return new Promise(function (res) {
+      var rq;
+      try { rq = indexedDB.open(DB_NAME, DB_VER); } catch (e) { return res(null); }
+      rq.onupgradeneeded = function () {
+        var d = rq.result;
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
+        if (!d.objectStoreNames.contains('ayahs')) d.createObjectStore('ayahs');
+        if (!d.objectStoreNames.contains('days')) d.createObjectStore('days');
+      };
+      rq.onsuccess = function () {
+        db = rq.result;
+        idbOk = db.objectStoreNames.contains('meta') && db.objectStoreNames.contains('ayahs') && db.objectStoreNames.contains('days');
+        res(db);
+      };
+      rq.onerror = function () { res(null); };
+    });
+  }
+  function idbGet(store, key) {
+    return new Promise(function (res) {
+      try { var t = db.transaction(store, 'readonly').objectStore(store).get(key);
+        t.onsuccess = function () { res(t.result === undefined ? null : t.result); };
+        t.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function idbPairs(store) {
+    return new Promise(function (res) {
+      var out = [];
+      try {
+        var t = db.transaction(store, 'readonly').objectStore(store).openCursor();
+        t.onsuccess = function () { var c = t.result; if (!c) return res(out); out.push([c.key, c.value]); c.continue(); };
+        t.onerror = function () { res(out); };
+      } catch (e) { res(out); }
+    });
+  }
+  function idbPut(store, key, val) {
+    return new Promise(function (res) {
+      try { var tx = db.transaction(store, 'readwrite'); tx.objectStore(store).put(val, key);
+        tx.oncomplete = function () { res(true); }; tx.onerror = function () { res(false); }; tx.onabort = function () { res(false); };
+      } catch (e) { res(false); }
+    });
+  }
+  function metaJSON() {
+    return JSON.stringify({ v: S.v, cur: S.cur, daily: S.daily, rep: S.rep, slow: S.slow, rec: S.rec, savedAt: S.savedAt || 0 });
+  }
+  function idbSync() {
+    if (!idbOk || !db) return;
+    if (!S.savedAt) S.savedAt = Date.now();
+    var m = metaJSON(), items = [], days = [];
+    Object.keys(S.items).forEach(function (k) { if (persisted.items[k] !== JSON.stringify(S.items[k])) items.push(k); });
+    Object.keys(S.log).forEach(function (k) { if (persisted.days[k] !== JSON.stringify(S.log[k])) days.push(k); });
+    var needMeta = m !== persisted.meta;
+    if (!needMeta && !items.length && !days.length) return;
+    try {
+      var tx = db.transaction(['meta', 'ayahs', 'days'], 'readwrite');
+      if (needMeta) { tx.objectStore('meta').put(JSON.parse(m), 'state'); persisted.meta = m; }
+      (items || []).forEach(function (k) { tx.objectStore('ayahs').put(S.items[k], k); persisted.items[k] = JSON.stringify(S.items[k]); });
+      days.forEach(function (k) { tx.objectStore('days').put(S.log[k], k); persisted.days[k] = JSON.stringify(S.log[k]); });
+      tx.oncomplete = function () { console.log('DBG tx ok', (items || []).length, days.length, needMeta); };
+      tx.onerror = function () { console.log('DBG tx err', String(tx.error && tx.error.name)); };
+      tx.onabort = function () { console.log('DBG tx abort', String(tx.error && tx.error.name)); };
+    } catch (e) { console.log('DBG tx throw', String(e).slice(0, 90)); }
+  }
+  function snapshot() {
+    persisted.meta = metaJSON();
+    persisted.items = {}; persisted.days = {};
+    Object.keys(S.items).forEach(function (k) { persisted.items[k] = JSON.stringify(S.items[k]); });
+    Object.keys(S.log).forEach(function (k) { persisted.days[k] = JSON.stringify(S.log[k]); });
+  }
+  function hydrate() {
+    return openDB().then(function () {
+      if (!idbOk) return;
+      return Promise.all([idbGet('meta', 'state'), idbPairs('ayahs'), idbPairs('days')]).then(function (r) {
+        var meta = r[0], ayahs = r[1] || [], days = r[2] || [];
+        var idbAt = (meta && meta.savedAt) || 0, lsAt = S.savedAt || 0;
+        var idbHas = ayahs.length > 0 || days.length > 0;
+        var lsHas = Object.keys(S.items).length > 0;
+        if (idbHas && (!lsHas || idbAt >= lsAt)) {
+          S.v = meta.v || 1;
+          if (meta.cur) S.cur = meta.cur;
+          if (meta.daily) S.daily = meta.daily;
+          if (meta.rep) S.rep = meta.rep;
+          S.slow = !!meta.slow;
+          S.items = {}; S.log = {};
+          ayahs.forEach(function (p) { S.items[p[0]] = p[1]; });
+          days.forEach(function (p) { S.log[p[0]] = p[1]; });
+          S.savedAt = idbAt;
+          clampCur();
+          try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+        }
+        if (idbHas) { snapshot(); } else { persisted = { meta: '', items: {}, days: {} }; }
+        idbSync();
+        if (card) paintCard();
+        if (root && !root.hidden) render();
+      });
+    });
+  }
+  function save() {
+    S.savedAt = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    idbSync();
+  }
   function countOf(s) { return Q.a[s - 1].length; }
   function clampCur() {
+    if (!Q || !Q.a || !Q.a.length) return;
     var s = S.cur.s, a = S.cur.a;
     if (s < 1) s = 1;
     if (s > 114) s = 114;
@@ -189,6 +299,7 @@
     if (screen === 'lesson') return renderLesson();
     if (screen === 'test') return renderTest();
     if (screen === 'done') return renderDone();
+    if (screen === 'reviewdone') return renderReviewDone();
   }
 
   function portion() {
@@ -202,10 +313,24 @@
     return out;
   }
 
+  function dueList() {
+    var st = state(), t = today(), out = [], skip = {};
+    portion().forEach(function (it) { skip[it.s + ':' + it.a] = 1; });
+    Object.keys(st.items).forEach(function (k) {
+      var it = st.items[k];
+      if (!it || !it.due || it.due > t || skip[k]) return;
+      var p = k.split(':');
+      out.push({ s: +p[0], a: +p[1], due: it.due, box: it.box || 1 });
+    });
+    out.sort(function (x, y) { return x.due < y.due ? -1 : x.due > y.due ? 1 : (x.s - y.s) || (x.a - y.a); });
+    return out.slice(0, 20);
+  }
+
   function renderHome() {
     var s = state();
     setTitle('حفظني');
     var doneToday = s.log[today()] && s.log[today()].done;
+    var due = dueList();
     body.innerHTML =
       '<div class="hfz-box">' +
         '<p class="hfz-lab">هتحفظ من</p>' +
@@ -213,8 +338,12 @@
         '<button type="button" class="hfz-link" id="hfz-change">غيّر</button></div>' +
       '</div>' +
       '<div class="hfz-box">' +
+        '<div class="hfz-now"><b>مراجعة النهارده — ' + (due.length ? ar(due.length) + (due.length <= 10 ? ' آيات' : ' آية') : 'مفيش') + '</b>' +
+        (due.length ? '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button>' : '') + '</div>' +
+      '</div>' +
+      '<div class="hfz-box">' +
         '<p class="hfz-lab">كام آية في اليوم؟</p>' +
-        '<div class="hfz-chips" id="hfz-daily">' +
+        '<div class="hfz-chips hfz-six" id="hfz-daily">' +
           [3, 5, 10, 15, 20, 30].map(function (n) { return '<button type="button" class="hfz-chip' + (s.daily === n ? ' on' : '') + '" data-n="' + n + '">' + ar(n) + '</button>'; }).join('') +
         '</div>' +
         '<p class="hfz-lab" style="margin-top:14px">كل آية تتكرر كام مرة؟</p>' +
@@ -228,7 +357,13 @@
         '</div>' +
       '</div>' +
       '<button type="button" class="hfz-go" id="hfz-start">' + (doneToday ? 'راجع درس النهارده' : 'ابدأ درس النهارده') + '</button>' +
-      '<button type="button" class="hfz-ghost" id="hfz-close2">بعدين</button>';
+      '<button type="button" class="hfz-ghost" id="hfz-close2">بعدين</button>' +
+      '<div class="hfz-mini">' +
+        '<button type="button" class="hfz-mini-b" id="hfz-bak">نسخة احتياطية</button>' +
+        '<button type="button" class="hfz-mini-b" id="hfz-res">استعادة</button>' +
+        '<input type="file" id="hfz-file" accept="application/json,.json" hidden />' +
+      '</div>' +
+      '<p class="hfz-note" id="hfz-note" hidden></p>';
 
     body.querySelector('#hfz-change').addEventListener('click', function () { screen = 'picker'; render(); });
     body.querySelector('#hfz-close2').addEventListener('click', close);
@@ -244,6 +379,29 @@
       var b = e.target.closest('[data-v]'); if (!b) return;
       s.slow = b.dataset.v === '1'; save(); render();
     });
+    body.querySelector('#hfz-bak').addEventListener('click', function () {
+      backupFile();
+      var n = document.getElementById('hfz-note');
+      if (n) { n.textContent = 'اتعملت نسخة احتياطية على جهازك.'; n.hidden = false; }
+    });
+    body.querySelector('#hfz-res').addEventListener('click', function () {
+      var f = document.getElementById('hfz-file'); if (f) f.click();
+    });
+    body.querySelector('#hfz-file').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var ok = false;
+        try { ok = applyBackup(JSON.parse(String(rd.result))); } catch (err) { ok = false; }
+        var n = document.getElementById('hfz-note');
+        if (ok) { screen = 'home'; render(); var n2 = document.getElementById('hfz-note'); if (n2) { n2.textContent = 'اترجعت النسخة الاحتياطية.'; n2.hidden = false; } }
+        else if (n) { n.textContent = 'الملف ده مش نسخة احتياطية صالحة.'; n.hidden = false; }
+      };
+      rd.readAsText(f);
+    });
+    var rv = body.querySelector('#hfz-rev');
+    if (rv) rv.addEventListener('click', function () { startReview(due); });
     body.querySelector('#hfz-start').addEventListener('click', function () {
       ctx.list = portion(); ctx.i = 0; ctx.rep = 0;
       screen = 'lesson'; render();
@@ -349,10 +507,10 @@
     }
   }
 
-  function buildQuestions() {
+  function buildQuestions(count) {
     var st = state(), list = ctx.list, qs = [];
     var pool = list.slice();
-    for (var k = 0; k < 5; k++) {
+    for (var k = 0; k < (count || 5); k++) {
       var it = pool[k % pool.length];
       var n = countOf(it.s);
       if (it.a + 1 > n) { it = pool[(k + 1) % pool.length]; n = countOf(it.s); }
@@ -375,6 +533,22 @@
     }
     return qs;
   }
+  function buildReviewQuestions(count) {
+    var list = ctx.revList || [], qs = [];
+    for (var k = 0; k < list.length && qs.length < count; k++) {
+      var it = list[k], n = countOf(it.s), correct = it.a, opts = [correct];
+      var cand = [correct + 1, correct - 1, correct + 2, correct - 2, correct + 3];
+      for (var c = 0; c < cand.length && opts.length < 3; c++) {
+        var v = cand[c];
+        if (v >= 1 && v <= n && opts.indexOf(v) < 0) opts.push(v);
+      }
+      for (var w = 1; w <= n && opts.length < 3; w++) if (opts.indexOf(w) < 0) opts.push(w);
+      if (opts.length < 3) continue;
+      qs.push({ s: it.s, a: it.a, correct: correct, opts: shuffle(opts), answered: false });
+    }
+    return qs;
+  }
+
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
@@ -382,18 +556,34 @@
 
   function startTest() {
     stopAudio();
-    ctx.qs = buildQuestions();
+    ctx.mode = 'lesson';
+    ctx.qs = buildQuestions(5);
     ctx.qi = 0; ctx.score = 0;
     if (!ctx.qs.length) { finish(); return; }
     screen = 'test'; render();
   }
 
+  function startReview(due) {
+    stopAudio();
+    if (!due || !due.length) return;
+    ctx.mode = 'review';
+    ctx.revList = due;
+    ctx.list = due;
+    ctx.qs = buildReviewQuestions(Math.min(due.length, 10));
+    ctx.qi = 0; ctx.score = 0;
+    if (!ctx.qs.length) return;
+    screen = 'test'; render();
+  }
+
   function renderTest() {
-    setTitle('اختبار سريع');
+    setTitle(ctx.mode === 'review' ? 'مراجعة' : 'اختبار سريع');
     var q = ctx.qs[ctx.qi];
     if (!q) return finish();
+    var prompt = ctx.mode === 'review'
+      ? 'إيه الآية اللي تكمّل «' + esc(shorten(ayahText(q.s, q.a, false), 22)) + '»؟'
+      : 'إيه الآية اللي بعد «' + esc(shorten(ayahText(q.s, q.a, false))) + '»؟';
     var out = '<div class="hfz-stage"><div class="hfz-meta"><span>سؤال ' + ar(ctx.qi + 1) + ' من ' + ar(ctx.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
-      '<p class="hfz-q">إيه الآية اللي بعد «' + esc(shorten(ayahText(q.s, q.a, false))) + '»؟</p>';
+      '<p class="hfz-q">' + prompt + '</p>';
     for (var i = 0; i < q.opts.length; i++) {
       var a = q.opts[i];
       out += '<button type="button" class="hfz-opt" data-a="' + a + '">' + esc(ayahText(q.s, a, false)) + '</button>';
@@ -407,6 +597,7 @@
         q.answered = true;
         var pick = +b.dataset.a;
         var ok = pick === q.correct;
+        q.ok = ok;
         if (ok) { ctx.score++; b.classList.add('ok'); fb.className = 'hfz-fb'; fb.textContent = 'صح'; }
         else {
           b.classList.add('bad');
@@ -421,10 +612,47 @@
     });
     nx.addEventListener('click', function () {
       ctx.qi++;
-      if (ctx.qi < ctx.qs.length) render(); else finish();
+      if (ctx.qi < ctx.qs.length) render();
+      else if (ctx.mode === 'review') finishReview();
+      else finish();
     });
   }
-  function shorten(t) { return t.length > 42 ? t.slice(0, 42) + '…' : t; }
+  function shorten(t, n) { var L = n || 42; return t.length > L ? t.slice(0, L) + '…' : t; }
+
+  function finishReview() {
+    stopAudio();
+    var st = state(), day = today();
+    for (var i = 0; i < ctx.qs.length; i++) {
+      var q = ctx.qs[i], k = q.s + ':' + q.a, it = st.items[k];
+      if (!it) continue;
+      if (q.ok) {
+        var box = Math.min((it.box || 1) + 1, 5);
+        st.items[k] = { box: box, due: addDays(IVL[box - 1]), at: it.at || day };
+      } else {
+        st.items[k] = { box: 1, due: tomorrow(), at: it.at || day };
+      }
+    }
+    var prev = st.log[day] || {};
+    st.log[day] = { s: prev.s || 0, from: prev.from || 0, to: prev.to || 0, score: prev.score || 0, total: prev.total || 0, done: !!prev.done, rv: ctx.qs.length, rvScore: ctx.score || 0 };
+    save();
+    screen = 'reviewdone';
+    render();
+  }
+
+  function renderReviewDone() {
+    setTitle('خلصت المراجعة');
+    var st = state(), d = st.log[today()] || {};
+    var n = d.rv || 0, sc = d.rvScore || 0;
+    var msg = sc >= n ? 'تمام، الآيات دي ثابتة.' : 'اللي غلط فيه هيرجع لك بكرة.';
+    body.innerHTML =
+      '<div class="hfz-done">' +
+        '<p class="hfz-lab">مراجعة النهارده</p>' +
+        '<p class="hfz-score">' + ar(sc) + ' من ' + ar(n) + '</p>' +
+        '<p>' + esc(msg) + '</p>' +
+        '<button type="button" class="hfz-go" id="hfz-fin">تم</button>' +
+      '</div>';
+    body.querySelector('#hfz-fin').addEventListener('click', function () { screen = 'home'; render(); });
+  }
 
   function finish() {
     stopAudio();
@@ -445,6 +673,33 @@
     save();
     screen = 'done';
     render();
+  }
+
+  /* ---------- نسخة احتياطية ---------- */
+  function backupFile() {
+    var data = { app: 'azan', kind: 'hifz', v: 1, at: new Date().toISOString(), state: S };
+    var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'azan-hifz-' + today() + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } a.remove(); }, 1500);
+  }
+  function applyBackup(obj) {
+    if (!obj || typeof obj !== 'object') return false;
+    var st = obj.state || obj;
+    if (!st || typeof st !== 'object' || !st.items || typeof st.items !== 'object') return false;
+    S.v = 1;
+    if (st.cur && st.cur.s >= 1 && st.cur.s <= 114) S.cur = { s: st.cur.s | 0, a: Math.max(1, st.cur.a | 0) };
+    if (st.daily >= 1 && st.daily <= 30) S.daily = st.daily | 0;
+    if (st.rep === 3 || st.rep === 5 || st.rep === 7) S.rep = st.rep;
+    S.slow = !!st.slow;
+    S.items = st.items;
+    S.juz = (st.juz && typeof st.juz === 'object') ? st.juz : {};
+    S.log = (st.log && typeof st.log === 'object') ? st.log : {};
+    clampCur();
+    save();
+    return true;
   }
 
   function renderDone() {
@@ -483,6 +738,8 @@
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-view'] });
     }
     if (document.documentElement.getAttribute('data-view') === 'quran') ensureQuran().catch(function () { /* ignore */ });
+    state();
+    hydrate();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
