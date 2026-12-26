@@ -4,7 +4,30 @@
     'use strict';
     var A = window.AndroidApp || null;
     var API = 'https://adhan-push.ahmedmohamedgamal1o1.workers.dev';
+    var DEV = 'https://azan-devices.ahmedmohamedgamal1o1.workers.dev';
     var VER = 'page-76';
+
+
+    /* ---- عدّاد أجهزة التطبيق: مرة واحدة في العمر لكل جهاز، جوه التطبيق بس ----
+       مفيش أي واجهة ولا انتظار. لو النت قطع، بيسكت ويجرّب في الفتحة الجاية. */
+    (function () {
+        try {
+            if (!A) return;                                  /* موقع عادي: مفيش أي حاجة */
+            var LS = window.localStorage;
+            if (LS.getItem('dev.done.v1') === '1') return;   /* اتعدّ قبل كده */
+            var id = LS.getItem('dev.id.v1');
+            if (!id || !/^[a-z0-9]{10,40}$/.test(id)) {
+                id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+                LS.setItem('dev.id.v1', id);
+            }
+            fetch(DEV + '/dev', {
+                method: 'POST', mode: 'cors', keepalive: true,
+                headers: { 'content-type': 'text/plain' }, body: id
+            }).then(function (r) {
+                if (r && r.ok) { try { LS.setItem('dev.done.v1', '1'); } catch (e) {} }
+            }).catch(function () { /* ignore */ });
+        } catch (e) { /* عمرها ما توقف الصفحة */ }
+    })();
 
     /* ---- anonymous error reports (message + stack only, no personal data) ---- */
     var sent = 0, seen = {};
