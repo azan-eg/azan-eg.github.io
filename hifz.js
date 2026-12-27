@@ -396,9 +396,17 @@
   /* تمت مراجعة النهارده؟ (بتفضل لحد اليوم اللي بعده) */
   function revDoneToday() { var l = state().log[today()]; return !!(l && l.rv); }
   function revListToday() {
-    var l = state().log[today()];
+    var st = state(), l = st.log[today()];
     if (l && l.rvList && l.rvList.length) return l.rvList.slice();
-    return dueList();
+    var d = dueList();
+    if (d.length) return d;
+    /* مفيش قائمة محفوظة (مراجعة اتعملت على نسخة قديمة): نراجع أضعف الآيات */
+    var all = Object.keys(st.items).map(function (k) {
+      var p = k.split(':');
+      return { s: +p[0], a: +p[1], box: (st.items[k] && st.items[k].box) || 1 };
+    }).filter(function (x) { return x.s >= 1 && x.a >= 1; });
+    all.sort(function (x, y) { return (x.box - y.box) || (x.s - y.s) || (x.a - y.a); });
+    return all.slice(0, 10);
   }
   function dueList() {
     var st = state(), t = today(), out = [], skip = {};
@@ -715,6 +723,12 @@
     ctx.mode = 'review';
     ctx.revList = due;
     ctx.list = due;
+    try {   /* نحفظ قائمة اليوم من أول المراجعة عشان «راجع تاني» تشتغل حتى لو خرج في النص */
+      var stt = state(), dd = today();
+      var lg = stt.log[dd] || {};
+      lg.rvList = due.map(function (x) { return { s: x.s, a: x.a }; }).slice(0, 20);
+      stt.log[dd] = lg; save();
+    } catch (e) { /* ignore */ }
     ctx.qs = buildReviewQuestions(Math.min(due.length, 10));
     ctx.qi = 0; ctx.score = 0;
     if (!ctx.qs.length) return;
