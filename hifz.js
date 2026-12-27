@@ -368,6 +368,7 @@
     if (screen === 'reviewdone') return renderReviewDone();
     if (screen === 'juzpick') return renderJuzPick();
     if (screen === 'exam') return renderExam();
+    if (screen === 'quick') return renderQuick();
     if (screen === 'ex1') return renderEx1();
     if (screen === 'ex2') return renderEx2();
     if (screen === 'ex3') return renderEx3();
@@ -425,7 +426,9 @@
           : (!exUnlocked(exJuz)
             ? 'اختبار جزء ' + juzLabel(exJuz) + ' — مقفول'
             : 'اختبار جزء ' + juzLabel(exJuz) + (exPassedCount() ? ' — المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : ' — خمس مراحل'))) + '</b>' +
-        '<button type="button" class="hfz-link" id="hfz-exam">افتح</button></div>' +
+        '<span class="hfx-examrow">' +
+          '<button type="button" class="hfz-link" id="hfz-quick">تجربة سريعة</button>' +
+          '<button type="button" class="hfz-link" id="hfz-exam">افتح</button></span></div>' +
         (!exUnlocked(exJuz) ? '<p class="hfz-note" id="hfz-exam-note">' + exLockLine(exJuz) + '</p>'
           : (exPassed() ? '' : '<p class="hfz-note">الاختبار على نفس الجزء اللي بتحفظ فيه.</p>')) +
       '</div>' +
@@ -504,6 +507,8 @@
       rd.readAsText(f);
     });
     var xb = body.querySelector('#hfz-exam');
+    var qb = body.querySelector('#hfz-quick');
+    if (qb) qb.addEventListener('click', function () { exJuzNow(); screen = 'quick'; ctx.quick = null; render(); });
     if (xb) xb.addEventListener('click', function () {
       exJuzNow();
       if (!exUnlocked(exJuz)) {
@@ -1083,6 +1088,108 @@
       b.addEventListener('click', function () { exSetJuz(+b.dataset.j); screen = 'exam'; render(); });
     });
   }
+  /* ---------- تجربة سريعة: ٥ أسئلة من الجزء الحالي، مش بتأثر على أي تقدّم ---------- */
+  function quickPool(j) {
+    var st = Q.j[j - 1], en = (j < 30) ? Q.j[j] : null, out = [], s, a, f, t;
+    for (s = st[0]; s <= 114; s++) {
+      if (en && s > en[0]) break;
+      f = (s === st[0]) ? st[1] : 1;
+      t = (en && s === en[0]) ? en[1] - 1 : countOf(s);
+      for (a = f; a <= t; a++) out.push({ s: s, a: a });
+    }
+    return out;
+  }
+  function quickGen() {
+    var j = exJuz, an = juzAnchors(j);
+    var bsm = norm(ayahText(1, 1, false));
+    var ok = function (x) {
+      var t = norm(ayahText(x.s, x.a, false));
+      return t && t !== bsm && t.split(' ').length >= 2;
+    };
+    var pool = quickPool(j).filter(ok);
+    var cands = pool.filter(function (x) {
+      return x.a + 1 <= countOf(x.s) && inJuz(x.s, x.a + 1, an) && ok({ s: x.s, a: x.a + 1 });
+    });
+    var qs = [], used = {}, guard = 0;
+    while (qs.length < 5 && guard < 500) {
+      guard++;
+      var it = cands[Math.floor(Math.random() * cands.length)];
+      if (!it) break;
+      var key = it.s + ':' + it.a;
+      if (used[key]) continue;
+      used[key] = 1;
+      var right = { s: it.s, a: it.a + 1 };
+      var opts = [right], seen = {};
+      seen[right.s + ':' + right.a] = 1;
+      for (var t = 0; t < 80 && opts.length < 4; t++) {
+        var c = pool[Math.floor(Math.random() * pool.length)];
+        if (seen[c.s + ':' + c.a]) continue;
+        if (norm(ayahText(c.s, c.a, false)) === norm(ayahText(right.s, right.a, false))) continue;
+        seen[c.s + ':' + c.a] = 1; opts.push(c);
+      }
+      qs.push({ s: it.s, a: it.a, right: right, opts: shuffle(opts), pick: -1, done: false, ok: false });
+    }
+    return qs;
+  }
+  function renderQuick() {
+    var s = state();
+    if (!ctx.quick) ctx.quick = { qs: quickGen(), i: 0, ok: 0, done: false };
+    var q = ctx.quick, qs = q.qs;
+    setTitle('تجربة سريعة');
+    if (!qs.length) {
+      body.innerHTML = '<div class="hfz-box"><p class="hfz-note">مفيش آيات كفاية في الجزء ده للتجربة.</p></div>' +
+        '<button type="button" class="hfz-go" id="hfz-qback">رجوع</button>';
+      body.querySelector('#hfz-qback').addEventListener('click', function () { screen = 'home'; render(); });
+      return;
+    }
+    if (q.i >= qs.length) {
+      var tot = qs.length;
+      body.innerHTML = '<div class="hfz-box"><p class="hfz-lab">نتيجة التجربة</p>' +
+        '<div class="hfz-now"><b>' + ar(q.ok) + ' من ' + ar(tot) + ' صح</b></div>' +
+        '<p class="hfz-note">' + (q.ok === tot ? 'ماشاء الله، كلهم صح.' : 'غلط ' + ar(tot - q.ok) + ' من ' + ar(tot) + '.') + '</p>' +
+        '<p class="hfz-note">تجربة خفيفة — مش بتأثر على تقدّمك ولا على الشهادة.</p></div>' +
+        '<button type="button" class="hfz-go" id="hfz-qagain">جرّب تاني</button>' +
+        '<button type="button" class="hfz-ghost" id="hfz-qback">رجوع</button>';
+      body.querySelector('#hfz-qagain').addEventListener('click', function () { ctx.quick = null; render(); });
+      body.querySelector('#hfz-qback').addEventListener('click', function () { screen = 'home'; render(); });
+      return;
+    }
+    var cq = qs[q.i];
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(q.i + 1) + ' من ' + ar(qs.length) + '</span></div>' +
+      '<p class="hfx-from">من سورة ' + esc(suraName(cq.s)) + '</p>' +
+      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + esc(ayahText(cq.s, cq.a, false)) +
+      '<i class="hfz-num" style="margin-inline-start:10px">' + ar(cq.a) + '</i></div></div>' +
+      '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
+    cq.opts.forEach(function (o, k) {
+      var cls = 'hfz-opt';
+      if (cq.done) {
+        if (o.s === cq.right.s && o.a === cq.right.a) cls += ' ok';
+        else if (k === cq.pick) cls += ' bad';
+      }
+      out += '<button type="button" class="' + cls + '" data-k="' + k + '"' + (cq.done ? ' disabled' : '') + '>' + esc(ayahText(o.s, o.a, false)) + '</button>';
+    });
+    if (cq.done) out += exVerdict(cq.ok);
+    out += '<button type="button" class="hfz-go" id="hfz-qgo">' + (cq.done ? 'اللي بعده' : 'اختار') + '</button>' +
+      '<button type="button" class="hfz-ghost" id="hfz-qexit">خروج</button>';
+    body.innerHTML = out;
+    body.querySelectorAll('.hfz-opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (cq.done) return;
+        cq.pick = +b.dataset.k;
+        var o = cq.opts[cq.pick];
+        cq.ok = (o.s === cq.right.s && o.a === cq.right.a);
+        cq.done = true;
+        if (cq.ok) q.ok++;
+        render();
+      });
+    });
+    body.querySelector('#hfz-qgo').addEventListener('click', function () {
+      if (!cq.done) return;
+      q.i++; render();
+    });
+    body.querySelector('#hfz-qexit').addEventListener('click', function () { screen = 'home'; render(); });
+  }
+
   function renderExam() {
     exJuzNow();
     if (!exUnlocked(exJuz)) {
