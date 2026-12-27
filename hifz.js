@@ -257,7 +257,7 @@
   }
   function exLockLine(j) {
     var have = juzMem(j), all = juzTotal(j);
-    return 'الاختبار بيفتح لما تخلّص حفظ الجزء · ' + ar(have) + ' من ' + ar(all) + ' آية';
+    return 'الاختبار بيفتح لما تخلّص حفظ الجزء · آيات الجزء: ' + ar(have) + ' من ' + ar(all);
   }
   function certDue() {
     var st = state();
@@ -471,10 +471,10 @@
       /* ٥ — الشهادة */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">الشهادة</p>' +
-        '<div class="hfz-now"><b>شهادة جزء ' + juzLabel(exJuz) + ' — ' + (exPassed() ? 'مفتوحة' : 'مقفولة') + '</b>' +
+        '<div class="hfz-now"><b>شهادة ' + juzPart(exJuz) + ' — ' + (exPassed() ? 'مفتوحة' : 'مقفولة') + '</b>' +
         (exPassed() ? '<button type="button" class="hfz-link" id="hfz-cert-mine">اعرضها</button>' : '') + '</div>' +
         (exPassed() ? '' : '<p class="hfz-note">بتتفتح لما تخلّص المراحل الخمسة بـ' + pct(70) + ' على الأقل.</p>') +
-        (cd && cd !== exJuz ? '<div class="hfz-now" style="margin-top:10px"><b>شهادة جزء ' + juzLabel(cd) + ' جاهزة</b>' +
+        (cd && cd !== exJuz ? '<div class="hfz-now" style="margin-top:10px"><b>شهادة ' + juzPart(cd) + ' جاهزة</b>' +
           '<button type="button" class="hfz-link" id="hfz-cert-open">اعرضها</button></div>' : '') +
       '</div>' +
       '<button type="button" class="hfz-ghost" id="hfz-close2">بعدين</button>' +
@@ -1709,11 +1709,7 @@
     for (var j = 1; j <= EXJUZ; j++) if (!exPassedFor(j)) return false;
     return true;
   }
-  function juzPart(j) {
-    if (j === 30) return 'جزء عمّ';
-    if (j === 29) return 'جزء تبارك';
-    return 'الجزء ' + juzOrd(j);
-  }
+  function juzPart(j) { return 'الجزء ' + juzOrd(j) + (j === 30 ? ' (عمّ)' : ''); }
   function certTitle(j) {
     return allJuzDone() ? 'شهادة إتمام حفظ القرآن الكريم' : 'شهادة إتمام حفظ ' + juzPart(j);
   }
