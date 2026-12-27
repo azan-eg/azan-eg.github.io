@@ -185,9 +185,25 @@
   }
 
   /* ---------- نص ---------- */
+  function bsmBare(t) {
+    return String(t || '').replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, '');
+  }
   function bsmStrip(t) {
     var b = Q.b || '';
-    if (b && t.indexOf(b) === 0) return t.slice(b.length).replace(/^[\s\u200f]+/, '');
+    if (!b) return t;
+    if (t.indexOf(b) === 0) return t.slice(b.length).replace(/^[\s\u200f]+/, '');
+    /* مقارنة بعد تجريد التشكيل: لو البسملة مخزّنة بعلامة زيادة (شدة مثلًا) */
+    var nb = bsmBare(b), i = 0, acc = '';
+    while (i < t.length && acc.length < nb.length) {
+      var bc = bsmBare(t.charAt(i));
+      if (bc) { if (nb.charAt(acc.length) !== bc) break; acc += bc; }
+      i++;
+    }
+    if (acc === nb) {
+      /* نشيل أي حركة فاضلة على آخر حرف من البسملة */
+      while (i < t.length && !bsmBare(t.charAt(i))) i++;
+      return t.slice(i).replace(/^[\s\u200f]+/, '');
+    }
     return t;
   }
   function ayahText(s, a, withBsm) {
