@@ -458,7 +458,7 @@
         '<p class="hfz-lab">الاختبار</p>' +
         '<div class="hfz-examhead"><b>اختبار ' + juzPart(exJuz) + '</b>' +
         '<i class="hfz-state' + (exPassed() ? ' ok' : (exUnlocked(exJuz) ? '' : ' lock')) + '">' +
-          (exPassed() ? 'خلص' : (!exUnlocked(exJuz) ? 'مقفول' : (exPassedCount() ? 'المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : 'خمس مراحل'))) + '</i></div>' +
+          (exPassed() ? 'خلص' : (!exUnlocked(exJuz) ? 'مقفول' : (exPassedCount() >= EXN ? 'المراحل خلصت' : (exPassedCount() ? 'المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : 'خمس مراحل')))) + '</i></div>' +
         '<div class="hfx-examrow">' +
           '<button type="button" class="hfz-link" id="hfz-quick">تجربة سريعة</button>' +
           '<button type="button" class="hfz-link" id="hfz-exam">افتح</button></div>' +
@@ -487,8 +487,9 @@
       '<div class="hfz-box">' +
         '<p class="hfz-lab">الشهادة</p>' +
         '<div class="hfz-now"><b>شهادة ' + juzPart(exJuz) + ' — ' + (exPassed() ? 'مفتوحة' : 'مقفولة') + '</b>' +
-        (exPassed() ? '<button type="button" class="hfz-link" id="hfz-cert-mine">اعرضها</button>' : '') + '</div>' +
+        (exPassed() ? '<button type="button" class="hfz-link" id="hfz-cert-mine">افتح</button>' : '') + '</div>' +
         '<p class="hfz-note">' + certHintText() + '</p>' +
+        (exPassed() ? '' : '<p class="hfz-note hfz-sum">' + certSumText() + '</p>') +
         (cd && cd !== exJuz ? '<div class="hfz-now" style="margin-top:10px"><b>شهادة ' + juzPart(cd) + ' جاهزة</b>' +
           '<button type="button" class="hfz-link" id="hfz-cert-open">اعرضها</button></div>' : '') +
       '</div>' +
@@ -1001,27 +1002,45 @@
     return e;
   }
   function exState() { return exStateFor(exJuz); }
+  /* المرحلة بتتعدى بمجرد إتمامها (أي درجة)، والشهادة بتتفتح لما مجموع الخمس مراحل يبقى ٧٠٪ */
+  function exDoneAt(e, i) { var o = e && e.st && e.st[i]; return !!(o && (o.pass || (o.best | 0) >= EXPASS)); }
+  function exSumFor(j) {
+    var e = exStore()[j];
+    if (!e || !e.st) return 0;
+    var t = 0;
+    for (var i = 1; i <= EXN; i++) t += (e.st[i] && e.st[i].best) | 0;
+    return t;
+  }
+  function exSum() { return exSumFor(exJuz); }
   function exPassedFor(j) {
-    var all = exStore(), e = all[j];
-    if (!e || !e.st) return false;            /* قراءة بس — مفيش إنشاء entries لكل الأجزاء */
-    for (var i = 1; i <= EXN; i++) { var o = e.st[i]; if (!o || !o.pass) return false; }
-    return true;
+    var e = exStore()[j];
+    if (!e || !e.st) return false;
+    for (var i = 1; i <= EXN; i++) { if (!exDoneAt(e, i)) return false; }
+    return exSumFor(j) >= EXPASS * EXN;
   }
   function exPassed(j) { return exPassedFor(j || exJuz); }
-  function exOpen(i) { var e = exState(); if (i === 1) return true; return !!e.st[i - 1].pass; }
-  function exNext() { var e = exState(); for (var i = 1; i <= EXN; i++) if (!e.st[i].pass) return i; return 0; }
-  function exPassedCount() { var e = exState(), n = 0; for (var i = 1; i <= EXN; i++) if (e.st[i].pass) n++; return n; }
-  /* صياغة كارت الشهادة: كم مرحلة فاضلة */
+  function exOpen(i) { if (i === 1) return true; return exDoneAt(exState(), i - 1); }
+  function exNext() { var e = exState(); for (var i = 1; i <= EXN; i++) if (!exDoneAt(e, i)) return i; return 0; }
+  function exPassedCount() {
+    var e = exState(), n = 0;
+    for (var i = 1; i <= EXN; i++) if (exDoneAt(e, i)) n++;
+    return n;
+  }
+  /* صياغة كارت الشهادة */
   function certHintText() {
-    if (exPassed()) return 'شهادتك جاهزة — اكتب اسمك واطبعها.';
+    if (exPassed()) return 'شهادتك جاهزة — ألف مبروك، افتح';
     var left = EXN - exPassedCount();
-    if (left <= 1) return 'فاضل مرحلة واحدة على شهادتك — عدّي ' + pct(70) + ' وهتلاقيها هنا باسمك.';
-    return 'فاضل ' + ar(left) + ' مراحل على شهادتك — عدّي ' + pct(70) + ' في كل واحدة وهتلاقيها هنا باسمك.';
+    if (left <= 0) return 'خلّصت الخمس مراحل — عيد أي مرحلة ترفع مجموعك';
+    if (left === 1) return 'فاضل مرحلة واحدة على شهادتك — خلّصها بـ' + pct(70) + ' في المجموع وهتلاقيها هنا باسمك';
+    return 'فاضل ' + ar(left) + ' مراحل على شهادتك — خلّصهم بـ' + pct(70) + ' في المجموع وهتلاقيها هنا باسمك';
+  }
+  function certSumText() {
+    return 'مجموعك ' + pct(Math.round(exSum() / EXN)) + ' — محتاج ' + pct(70);
   }
   function exSave(i, score) {
     var e = exState(), o = e.st[i];
     if (score > o.best) o.best = score;
-    if (score >= EXPASS) { o.pass = true; o.at = today(); }
+    o.pass = true; o.at = today();   /* الإتمام بيفتح اللي بعده، والدرجة بترفع المجموع */
     save();
   }
   function exTitle(i) {
@@ -1579,16 +1598,18 @@
       '<p class="hfx-sub">خلصت ' + ar(done) + ' من ' + ar(EXN) + ' مراحل</p></div>';
     for (var i = 1; i <= EXN; i++) {
       var o = e.st[i], open = exOpen(i);
-      var stat = o.pass ? 'خلصت' + (o.best ? ' · ' + pct(o.best) : '') : (open ? (o.best ? 'حاولت · ' + pct(o.best) : 'مفتوحة') : 'مقفولة');
-      out += '<button type="button" class="hfx-row' + (o.pass ? ' ok' : '') + (open ? '' : ' lock') + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '>' +
+      var dn = exDoneAt(e, i);
+      var stat = dn ? 'خلصت' + (o.best ? ' · ' + pct(o.best) : '') : (open ? (o.best ? 'حاولت · ' + pct(o.best) : 'مفتوحة') : 'مقفولة');
+      out += '<button type="button" class="hfx-row' + (dn ? ' ok' : '') + (open ? '' : ' lock') + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '>' +
         '<span class="hfx-num">' + ar(i) + '</span>' +
         '<span class="hfx-tx"><b>' + exTitle(i) + '</b><span>' + exHint(i) + '</span></span>' +
         '<span class="hfx-st">' + stat + '</span></button>';
     }
     if (exPassed()) {
-      out += '<button type="button" class="hfz-go" id="hfx-cert">اختبار الجزء خلص — اعرض الشهادة</button>';
+      out += '<button type="button" class="hfz-go" id="hfx-cert">افتح الشهادة</button>';
     } else {
-      out += '<p class="hfz-note">الشهادة بتتفتح لما تخلّص المراحل الخمسة بـ' + pct(70) + ' على الأقل.</p>';
+      out += '<p class="hfz-note">الشهادة بتتفتح لما مجموع المراحل الخمسة يبقى ' + pct(70) + ' على الأقل.</p>' +
+        '<p class="hfz-note hfz-sum">' + certSumText() + '</p>';
     }
     out += '<button type="button" class="hfz-ghost" id="hfx-back">رجوع</button>';
     body.innerHTML = out;
@@ -1858,21 +1879,23 @@
   }
   function renderExRes() {
     var r = ctx.exRes || { i: 1, score: 0, ok: 0, total: 0, bad: [] };
-    var pass = r.score >= EXPASS;
-    var g = exGrade(r.score);
-    setTitle(g.name);
-    var msg = pass
-      ? (r.i < EXN ? 'المرحلة اللي بعدها اتفتحت.' : 'عدّيت الخمس مراحل — الشهادة اتفتحت.')
-      : 'راجع الآيات دي تاني.';
+    var g = exGrade(r.score), hi = r.score >= EXPASS;
+    setTitle(hi ? g.name : 'خلصت المرحلة');
+    var open = exPassedFor(exJuz);
+    var msg = (r.i < EXN) ? 'المرحلة اللي بعدها اتفتحت.'
+      : (open ? 'خلّصت الخمس مراحل — الشهادة اتفتحت.' : 'خلّصت الخمس مراحل.');
     var out = '<div class="hfz-done">' +
       '<p class="hfz-lab">' + exTitle(r.i) + '</p>' +
       '<p class="hfz-score">' + pct(r.score) + '</p>' +
-      (pass ? '<p class="hfx-verdict ' + g.cls + '">' + g.name + '</p>' : '') +
+      (hi ? '<p class="hfx-verdict ' + g.cls + '">' + g.name + '</p>'
+        : '<p class="hfz-note">الدرجة بترفع مجموعك — وتقدر تعيد المرحلة في أي وقت.</p>') +
       '<p>' + esc(msg) + '</p>' +
-      (pass ? '' : '<p class="hfx-gate">لازم ' + pct(70) + ' على الأقل لإتمام المرحلة والحصول على الشهادة.</p>' + exBadHtml(r.bad));
-    if (pass && r.i < EXN) out += '<button type="button" class="hfz-go" id="hfx-next">المرحلة ' + ar(r.i + 1) + ' — ' + exTitle(r.i + 1) + '</button>';
-    if (pass && r.i === EXN) out += '<button type="button" class="hfz-go" id="hfx-cert">اعرض الشهادة</button>';
-    if (!pass) out += '<button type="button" class="hfz-go" id="hfx-retry">أعد المرحلة</button>';
+      (open ? '' : '<p class="hfz-note hfz-sum">' + certSumText() + '</p>') +
+      (r.i === EXN && !open && hi ? '<p class="hfx-gate">تقدر تعيد أي مرحلة ترفع مجموعك.</p>' : '') +
+      exBadHtml(r.bad);
+    if (r.i < EXN) out += '<button type="button" class="hfz-go" id="hfx-next">المرحلة ' + ar(r.i + 1) + ' — ' + exTitle(r.i + 1) + '</button>';
+    if (r.i === EXN && open) out += '<button type="button" class="hfz-go" id="hfx-cert">افتح الشهادة</button>';
+    out += '<button type="button" class="hfz-ghost" id="hfx-retry">أعد المرحلة</button>';
     out += '<button type="button" class="hfz-ghost" id="hfx-hub">رجوع للاختبار</button></div>';
     body.innerHTML = out;
     var n = body.querySelector('#hfx-next');
@@ -2511,6 +2534,11 @@
     norm: norm, cnt: countOf, name: suraName, juzOf: juzOf, words: exWords,
     isBsm: isBsmPart, pool: exPool, juzTot: juzTotal,
     dup: function (s, a) { return !!exDupTexts()[norm(ayahText(s, a, false))]; },
-    juzNow: function () { return exJuzNow(); }
+    juzNow: function () { return exJuzNow(); },
+    save: function (i, sc) { exSave(i, sc); return exSumFor(exJuz); },
+    sum: function () { return exSumFor(exJuz); },
+    done: function () { return exPassedCount(); },
+    cert: function () { return exPassedFor(exJuz); },
+    res: function (i, sc) { ctx.exRes = { i: i, score: sc, ok: 0, total: 0, bad: [] }; screen = 'exres'; render(); return true; }
   };
 })();
