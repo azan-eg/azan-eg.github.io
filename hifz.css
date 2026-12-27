@@ -227,8 +227,11 @@ html[data-mode="dark"] .hfz-empty{color:var(--accent)}
 
 /* آيات الجزء */
 .hfz-posbtns{display:inline-flex;gap:6px;align-items:center;flex:none}
-.hfz-aysum{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 10px;font-size:13.5px}
-.hfz-aysum b{font-weight:800}
+.hfz-aysum{display:flex;flex-direction:column;gap:5px;margin:6px 2px 12px}
+.hfz-aysum1{margin:0;font-size:15px;font-weight:800;line-height:1.9}
+.hfz-aysum2{margin:0;font-size:13px;font-weight:700;color:var(--ink-2);line-height:1.9}
+.hfz-aysum .hfz-cnt{font-size:18px;font-weight:900}
+.hfz-aysum2 .hfz-cnt{font-size:15px}
 .hfz-aydue{font-size:12px;font-weight:800;color:#8a6a1e;background:var(--soft-2);padding:3px 9px;border-radius:999px}
 .hfz-aylist{display:flex;flex-direction:column;gap:6px}
 .hfz-ayrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;min-height:46px;border-radius:12px;border:1px solid var(--panel-line);background:var(--panel);color:var(--ink);font:inherit;text-align:right;cursor:pointer}
@@ -260,3 +263,10 @@ html[data-mode="dark"] .hfz-aydue{color:var(--accent)}
 .hfz-ayrow.due .hfz-ayst{color:#8a6a1e}
 html[data-mode="dark"] .hfz-ayrow.due .hfz-ayst{color:var(--accent)}
 html[data-mode="dark"] .hfz-surev{color:var(--accent)}
+
+@media (max-width:340px){
+  .hfz-aysum1{font-size:14px}
+  .hfz-aysum .hfz-cnt{font-size:17px}
+  .hfz-aysum2{font-size:12.5px}
+  .hfz-aysum2 .hfz-cnt{font-size:14.5px}
+}

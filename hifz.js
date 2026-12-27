@@ -1314,8 +1314,10 @@
     }
     setTitle('آيات الجزء');
     body.innerHTML = '<button type="button" class="hfz-back2" id="hfz-jaback">رجوع</button>' +
-      '<div class="hfz-aysum"><b>اتحفظ <span class="hfz-cnt">' + ar(haveAll) + '</span> من <span class="hfz-cnt">' + ar(all.length) + '</span> آية</b>' +
-      '<span class="hfz-aydue">' + ar(fullSuras) + ' سور كاملة من ' + ar(bySura.length) + '</span></div>' +
+      '<div class="hfz-aysum">' +
+        '<p class="hfz-aysum1">حفظت <span class="hfz-cnt">' + ar(haveAll) + '</span> آية من <span class="hfz-cnt">' + ar(all.length) + '</span></p>' +
+        '<p class="hfz-aysum2">سور كاملة: <span class="hfz-cnt">' + ar(fullSuras) + '</span> من <span class="hfz-cnt">' + ar(bySura.length) + '</span></p>' +
+      '</div>' +
       (haveAll ? '<button type="button" class="hfz-go hfz-revjuz" id="hfz-revjuz">راجع آيات الجزء المحفوظة</button>' : '') +
       html.join('');
     body.querySelector('#hfz-jaback').addEventListener('click', function () { screen = 'home'; render(); });
