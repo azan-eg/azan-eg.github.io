@@ -35,11 +35,11 @@
 .hfz-chip{min-height:40px;min-width:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--panel-line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .hfz-chip.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
 .hfz-seg{display:flex;gap:8px;margin-top:10px}
-.hfz-go{width:100%;min-height:50px;margin-top:4px;border:0;border-radius:14px;background:var(--brand-ink);color:#fff;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer}
+.hfz-go{width:100%;min-height:50px;margin-top:4px;border:0;border-radius:14px;background:linear-gradient(150deg,var(--brand-1),var(--brand-2));color:var(--on-brand);font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px -10px rgba(0,0,0,.45)}
 .hfz-go:disabled{opacity:.5}
+/* الوضع الغامق: الزر الأساسي بلون الأكسنت الواضح ونصه غامق */
+html[data-mode="dark"] .hfz-go{background:var(--accent);color:var(--accent-ink)}
 /* لمعة ذهبية رقيقة بتعدي على زر «ابدأ درس النهارده» */
-/* في الوضع الغامق الزر ذهبي فاتح — النص يبقى غامق عشان يتقرا */
-html[data-mode="dark"] .hfz-go{color:#2a1f06}
 .hfx-examrow{display:flex;align-items:center;gap:6px}
 .hfx-examrow .hfz-link{font-size:12px}
 .hfx-examrow #hfz-quick{background:transparent;border-color:var(--panel-line);color:var(--ink-2);font-weight:700}
@@ -84,8 +84,8 @@ html[data-mode="dark"] .hfz-go.hfz-shine::after{background:linear-gradient(100de
 .hfz-n.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
 .hfz-back2{margin-bottom:10px;border:0;background:none;color:var(--brand-ink);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;padding:6px 0}
 
-.hfz-mini{display:flex;gap:6px;justify-content:center;margin-top:10px}
-.hfz-mini-b{background:none;border:0;color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:700;padding:10px 12px;min-height:44px;cursor:pointer;border-radius:10px}
+.hfz-mini{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.hfz-mini-b{background:var(--surface);border:1px solid var(--panel-line);color:var(--brand-ink);font:inherit;font-size:12.5px;font-weight:800;padding:10px 16px;min-height:44px;cursor:pointer;border-radius:12px}
 .hfz-mini-b:active{background:var(--soft-2)}
 .hfz-note{margin:8px 0 0;text-align:center;font-size:12.5px;font-weight:700;color:var(--brand-ink)}
 

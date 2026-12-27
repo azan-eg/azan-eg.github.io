@@ -369,6 +369,7 @@
     if (screen === 'juzpick') return renderJuzPick();
     if (screen === 'exam') return renderExam();
     if (screen === 'quick') return renderQuick();
+    if (screen === 'restore') return renderRestore();
     if (screen === 'ex1') return renderEx1();
     if (screen === 'ex2') return renderEx2();
     if (screen === 'ex3') return renderEx3();
@@ -465,9 +466,9 @@
       '</div>' +
       '<button type="button" class="hfz-ghost" id="hfz-close2">بعدين</button>' +
       '<div class="hfz-mini">' +
-        '<button type="button" class="hfz-mini-b" id="hfz-bak">نسخة احتياطية</button>' +
-        '<button type="button" class="hfz-mini-b" id="hfz-res">استعادة</button>' +
-        '<input type="file" id="hfz-file" accept="application/json,.json" hidden />' +
+        '<button type="button" class="hfz-mini-b" id="hfz-bak">تصدير نسخة</button>' +
+        '<button type="button" class="hfz-mini-b" id="hfz-res">استعادة نسخة</button>' +
+        '<input type="file" id="hfz-file" accept=".json,application/json,text/plain,application/octet-stream" hidden />' +
       '</div>' +
       '<p class="hfz-note" id="hfz-note" hidden></p>';
 
@@ -486,9 +487,16 @@
       s.slow = b.dataset.v === '1'; save(); render();
     });
     body.querySelector('#hfz-bak').addEventListener('click', function () {
-      backupFile();
-      var n = document.getElementById('hfz-note');
-      if (n) { n.textContent = 'اتعملت نسخة احتياطية على جهازك.'; n.hidden = false; }
+      Promise.resolve(backupFile()).then(function (how) {
+        var n = document.getElementById('hfz-note');
+        if (!n) return;
+        n.textContent = how === 'fail'
+          ? 'المتصفح ده مش بيدعم تنزيل الملف. جرّب من متصفح تاني.'
+          : (how === 'share'
+            ? 'اختار «حفظ في الملفات» عشان تحتفظ بالنسخة.'
+            : 'الملف نزل باسم ' + backupName() + ' — لو المتصفح فتحه في تاب جديد، اضغط مشاركة ثم حفظ في الملفات.');
+        n.hidden = false;
+      });
     });
     body.querySelector('#hfz-res').addEventListener('click', function () {
       var f = document.getElementById('hfz-file'); if (f) f.click();
@@ -498,11 +506,17 @@
       if (!f) return;
       var rd = new FileReader();
       rd.onload = function () {
-        var ok = false;
-        try { ok = applyBackup(JSON.parse(String(rd.result))); } catch (err) { ok = false; }
+        var obj = null, ok = false;
+        try { obj = JSON.parse(String(rd.result)); } catch (err) { obj = null; }
+        var c = backupCheck(obj);
+        try { e.target.value = ''; } catch (err2) { /* ignore */ }
         var n = document.getElementById('hfz-note');
-        if (ok) { screen = 'home'; render(); var n2 = document.getElementById('hfz-note'); if (n2) { n2.textContent = 'اترجعت النسخة الاحتياطية.'; n2.hidden = false; } }
-        else if (n) { n.textContent = 'الملف ده مش نسخة احتياطية صالحة.'; n.hidden = false; }
+        if (!c) {
+          if (n) { n.textContent = 'الملف ده مش نسخة احتياطية من حفظني — اختار ملف hifzi-backup-….json.'; n.hidden = false; }
+          return;
+        }
+        ctx.pending = c;
+        screen = 'restore'; render();
       };
       rd.readAsText(f);
     });
@@ -1883,19 +1897,72 @@
   }
 
   /* ---------- نسخة احتياطية ---------- */
-  function backupFile() {
+  function backupName() { return 'hifzi-backup-' + today() + '.json'; }
+  function backupBlob() {
     var data = { app: 'azan', kind: 'hifz', v: 1, at: new Date().toISOString(), state: S };
-    var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'azan-hifz-' + today() + '.json';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } a.remove(); }, 1500);
+    return new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  }
+  function isIOS() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/iPad|iPhone|iPod/.test(ua)) return true;
+      if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+  /* التصدير: مشاركة الملف (آيفون) وإلا تنزيل حقيقي بـ a[download] */
+  function backupFile() {
+    var blob = backupBlob(), name = backupName(), f = null;
+    try { f = (typeof File === 'function') ? new File([blob], name, { type: 'application/json' }) : null; } catch (e) { f = null; }
+    var canShareFile = !!(f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] }));
+    if (canShareFile && isIOS()) {
+      return navigator.share({ files: [f], title: 'نسخة حفظني', text: 'نسخة احتياطية من تقدّم حفظني' })
+        .then(function () { return 'share'; })
+        .catch(function () { return download(blob, name); });
+    }
+    return download(blob, name);
+  }
+  function download(blob, name) {
+    var url = null, a = null;
+    try {
+      url = URL.createObjectURL(blob);
+      a = document.createElement('a');
+      a.download = name;              /* الاسم والامتداد قبل الـ href */
+      a.href = url;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } if (a && a.parentNode) a.remove(); }, 6000);
+      return 'download';
+    } catch (e) {
+      try { if (url) URL.revokeObjectURL(url); } catch (e2) { /* ignore */ }
+      return 'fail';
+    }
+  }
+  function backupCheck(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    var st = obj.state || obj;
+    if (!st || typeof st !== 'object') return null;
+    if (!st.items || typeof st.items !== 'object') return null;
+    /* لازم يبان إنه ملف حفظني: علامة التطبيق أو بنية الحالة */
+    var marked = (obj.app === 'azan' && obj.kind === 'hifz') || st.v === 1 || (st.cur && st.cur.s);
+    if (!marked) return null;
+    var n = 0, k;
+    for (k in st.items) if (st.items[k]) n++;
+    return {
+      raw: obj,
+      ayat: n,
+      juz: (st.exj >= 1 && st.exj <= 30) ? (st.exj | 0) : null,
+      certs: (st.certs && typeof st.certs === 'object') ? Object.keys(st.certs).length : 0,
+      name: (typeof st.name === 'string' && st.name) ? st.name : '',
+      at: (typeof obj.at === 'string') ? obj.at : ''
+    };
   }
   function applyBackup(obj) {
-    if (!obj || typeof obj !== 'object') return false;
-    var st = obj.state || obj;
-    if (!st || typeof st !== 'object' || !st.items || typeof st.items !== 'object') return false;
+    var c = backupCheck(obj);
+    if (!c) return false;
+    var st = c.raw.state || c.raw;
     S.v = 1;
     if (st.cur && st.cur.s >= 1 && st.cur.s <= 114) S.cur = { s: st.cur.s | 0, a: Math.max(1, st.cur.a | 0) };
     if (st.daily >= 1 && st.daily <= 30) S.daily = st.daily | 0;
@@ -1905,12 +1972,39 @@
     S.juz = (st.juz && typeof st.juz === 'object') ? st.juz : {};
     S.log = (st.log && typeof st.log === 'object') ? st.log : {};
     S.exam = (st.exam && typeof st.exam === 'object') ? st.exam : {};
+    S.certs = (st.certs && typeof st.certs === 'object') ? st.certs : {};
+    if (typeof st.name === 'string') S.name = st.name.slice(0, 40);
     if (st.exj >= 1 && st.exj <= 30) S.exj = st.exj | 0;
+    S.exjSet = !!st.exjSet;
     clampCur();
+    exPoolC = null;
     save();
     return true;
   }
-
+  /* شاشة تأكيد قبل الاستبدال */
+  function renderRestore() {
+    var c = ctx.pending;
+    setTitle('استعادة نسخة');
+    if (!c) { screen = 'home'; return render(); }
+    var lines = ar(c.ayat) + (c.ayat >= 3 && c.ayat <= 10 ? ' آيات محفوظة' : ' آية محفوظة');
+    if (c.juz) lines += ' · جزء ' + juzLabel(c.juz);
+    if (c.certs) lines += ' · ' + ar(c.certs) + (c.certs >= 3 && c.certs <= 10 ? ' شهادات' : ' شهادة');
+    body.innerHTML = '<div class="hfz-box"><p class="hfz-lab">النسخة اللي اخترتها</p>' +
+      '<div class="hfz-now"><b>' + lines + '</b></div>' +
+      '<p class="hfz-note">الاستعادة هتستبدل التقدّم الحالي على الجهاز.</p></div>' +
+      '<button type="button" class="hfz-go" id="hfz-res-yes">استبدل التقدّم</button>' +
+      '<button type="button" class="hfz-ghost" id="hfz-res-no">إلغاء</button>';
+    body.querySelector('#hfz-res-yes').addEventListener('click', function () {
+      var ok = applyBackup(ctx.pending.raw);
+      ctx.pending = null;
+      screen = 'home'; render();
+      var n = document.getElementById('hfz-note');
+      if (n) { n.textContent = ok ? 'اترجعت النسخة الاحتياطية.' : 'حصلت مشكلة والنسخة ماترجعتش.'; n.hidden = false; }
+    });
+    body.querySelector('#hfz-res-no').addEventListener('click', function () {
+      ctx.pending = null; screen = 'home'; render();
+    });
+  }
 
   function renderCert(j) {
     setTitle('شهادة الجزء');

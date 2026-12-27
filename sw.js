@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v240';
+var CACHE = 'prayer-v241';
 var SHELL = [
     './',
     'index.html',
@@ -29,8 +29,8 @@ var SHELL = [
  'adhkar-post.js?v=6',
  'post-prayer.js?v=8',
  'cert-design.jpg',
- 'hifz.css?v=20',
- 'hifz.js?v=20'
+ 'hifz.css?v=21',
+ 'hifz.js?v=21'
 ];
 
 self.addEventListener('install', function (event) {
