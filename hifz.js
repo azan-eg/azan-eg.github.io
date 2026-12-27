@@ -1078,7 +1078,8 @@
     var ex = ctx.ex, q = ex.qs[ex.i2];
     setTitle(exTitle(1));
     if (!q) return exFinish(1);
-    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span></div>' +
+      '<p class="hfx-from">من سورة ' + esc(suraName(q.s)) + '</p>' +
       '<div class="hfz-box"><p class="hfz-lab">كمّل الآية</p><p class="hfx-head">' + esc(q.head) + ' …</p></div>' +
       '<p class="hfz-lab">اكتب باقي الآية هنا</p>' +
       '<input id="hfx-in" class="hfz-inp hfx-write" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب هنا" value="' + esc(q.typed) + '"' + (q.done ? ' disabled' : '') + ' />' +
@@ -1117,7 +1118,8 @@
     var ex = ctx.ex, q = ex.qs[ex.i2];
     setTitle(exTitle(2));
     if (!q) return exFinish(2);
-    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span></div>' +
+      '<p class="hfx-from">من سورة ' + esc(suraName(q.s)) + '</p>' +
       '<p class="hfx-sub">رتّب الآيات بالترتيب الصح</p><div class="hfx-order">';
     q.order.forEach(function (it, pos) {
       out += '<div class="hfx-item' + (q.done ? (it.i === pos ? ' ok' : ' bad') : '') + '">' +
@@ -1155,7 +1157,8 @@
     var ex = ctx.ex, q = ex.qs[ex.i2];
     setTitle(exTitle(3));
     if (!q) return exFinish(3);
-    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span></div>' +
+      '<p class="hfx-from">من سورة ' + esc(suraName(q.s)) + '</p>' +
       '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + esc(ayahText(q.s, q.a, false)) + '<i class="hfz-num" style="margin-inline-start:10px">' + ar(q.a) + '</i></div></div>' +
       '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
     q.opts.forEach(function (o, k) {

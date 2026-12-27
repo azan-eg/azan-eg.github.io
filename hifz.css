@@ -113,6 +113,7 @@
 .hfx-y.on{background:var(--brand-ink);border-color:transparent;color:#fff}
 .hfx-n.on{background:#c0392b;border-color:transparent;color:#fff}
 .hfx-sura{margin:14px 0 6px;text-align:center;font-size:13.5px;font-weight:800;color:var(--brand-ink)}
+.hfx-from{margin:0 0 10px;text-align:center;font-size:14.5px;font-weight:800;color:var(--brand-ink);letter-spacing:0}
 .hfx-bsm{margin:0 0 8px;text-align:center;font-size:15px;color:var(--ink-2)}
 .hfx-fix{display:block;margin:4px 0 0;font-size:11.5px;font-weight:800;color:#c0392b;font-style:normal}
 /* عدّادات أوضح + خانة كتابة واضحة */
