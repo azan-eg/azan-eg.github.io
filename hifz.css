@@ -55,8 +55,10 @@ html[data-mode="dark"] .hfz-go.hfz-shine::after{background:linear-gradient(100de
 /* الدرس */
 .hfz-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .hfz-meta span{font-size:12.5px;font-weight:700;color:var(--ink-2)}
-.hfz-ayah{background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:18px 16px;text-align:center;font-size:21px;line-height:2;font-weight:600}
-.hfz-bsm{display:block;font-size:16px;color:var(--ink-2);margin-bottom:10px}
+.hfz-ayah{background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:18px 18px;
+  font-family:"Amiri","Cairo",serif;font-size:26px;line-height:2.25;font-weight:400;
+  text-align:justify;text-justify:inter-word;text-align-last:center}
+.hfz-bsm{display:block;font-family:"Amiri","Cairo",serif;font-weight:400;font-size:19px;line-height:2;color:var(--ink-2);margin-bottom:10px;text-align:center}
 .hfz-rep{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--ink-2)}
 .hfz-stage{min-height:56vh;display:flex;flex-direction:column;justify-content:center}
 .hfz-bar{height:8px;border-radius:999px;background:var(--hairline);overflow:hidden;margin:12px 0 14px}
@@ -273,3 +275,6 @@ html[data-mode="dark"] .hfz-surev{color:var(--accent)}
 
 .hfz-replay{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--soft-2);color:var(--brand-ink);font-size:12.5px;font-weight:700;text-align:center}
 html[data-mode="dark"] .hfz-replay{color:var(--accent)}
+
+/* مجموع الشهادة */
+.hfz-note.hfz-sum { font-weight: 700; opacity: 1; }
