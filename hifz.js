@@ -257,7 +257,9 @@
   }
   function exLockLine(j) {
     var have = juzMem(j), all = juzTotal(j);
-    return 'الاختبار بيفتح لما تخلّص حفظ الجزء · آيات الجزء: ' + ar(have) + ' من ' + ar(all);
+    /* الأرقام في span أعرض وأكبر عشان «٥» ما تتلخبطش مع الكلام حواليها */
+    return 'الاختبار بيفتح لما تخلّص حفظ الجزء · حفظت <b class="hfz-cnt">' + ar(have) +
+      '</b> آية من <b class="hfz-cnt">' + ar(all) + '</b>';
   }
   function certDue() {
     var st = state();
@@ -441,14 +443,12 @@
       /* ٢ — الاختبار */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">الاختبار</p>' +
-        '<div class="hfz-now"><b>' + (exPassed()
-          ? 'اختبار ' + juzPart(exJuz) + ' خلص'
-          : (!exUnlocked(exJuz)
-            ? 'اختبار ' + juzPart(exJuz) + ' — مقفول'
-            : 'اختبار ' + juzPart(exJuz) + (exPassedCount() ? ' — المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : ' — خمس مراحل'))) + '</b>' +
-        '<span class="hfx-examrow">' +
+        '<div class="hfz-examhead"><b>اختبار ' + juzPart(exJuz) + '</b>' +
+        '<i class="hfz-state' + (exPassed() ? ' ok' : (exUnlocked(exJuz) ? '' : ' lock')) + '">' +
+          (exPassed() ? 'خلص' : (!exUnlocked(exJuz) ? 'مقفول' : (exPassedCount() ? 'المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : 'خمس مراحل'))) + '</i></div>' +
+        '<div class="hfx-examrow">' +
           '<button type="button" class="hfz-link" id="hfz-quick">تجربة سريعة</button>' +
-          '<button type="button" class="hfz-link" id="hfz-exam">افتح</button></span></div>' +
+          '<button type="button" class="hfz-link" id="hfz-exam">افتح</button></div>' +
         (!exUnlocked(exJuz) ? '<p class="hfz-note" id="hfz-exam-note">' + exLockLine(exJuz) + '</p>'
           : (exPassed() ? '' : '<p class="hfz-note">الاختبار على نفس الجزء اللي بتحفظ فيه.</p>')) +
       '</div>' +
