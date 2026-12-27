@@ -278,3 +278,10 @@ html[data-mode="dark"] .hfz-replay{color:var(--accent)}
 
 /* مجموع الشهادة */
 .hfz-note.hfz-sum { font-weight: 700; opacity: 1; }
+
+/* رقم الآية بشكل المصحف ﴿٤﴾ في نفس سطر الآية */
+.hfz-endwrap{white-space:nowrap}
+.hfz-end{font-family:"Amiri","AzaNum",serif;font-size:.78em;line-height:1;color:var(--brand-ink);white-space:nowrap;margin-inline-start:4px;vertical-align:baseline}
+/* الدرس كامل */
+.hfz-fullrow{margin:0 0 14px}
+.hfz-fullmeta{margin:6px 2px 0;font-size:12.5px;font-weight:700;color:var(--ink-2);text-align:center}
