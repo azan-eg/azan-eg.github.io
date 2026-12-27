@@ -486,11 +486,13 @@
       /* ٥ — الشهادة */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">الشهادة</p>' +
-        '<div class="hfz-now"><b>شهادة ' + juzPart(exJuz) + ' — ' + (exPassed() ? 'مفتوحة' : 'مقفولة') + '</b>' +
-        (exPassed() ? '<button type="button" class="hfz-link" id="hfz-cert-mine">افتح</button>' : '') + '</div>' +
-        '<p class="hfz-note">' + certHintHtml() + '</p>' +
-        (cd && cd !== exJuz ? '<div class="hfz-now" style="margin-top:10px"><b>شهادة ' + juzPart(cd) + ' جاهزة</b>' +
-          '<button type="button" class="hfz-link" id="hfz-cert-open">اعرضها</button></div>' : '') +
+        (exPassed()
+          ? '<p class="hfz-certready">شهادة ' + juzPart(exJuz) + ' — شهادتك جاهزة ألف مبروك</p>' +
+            '<button type="button" class="hfz-go" id="hfz-cert-mine">افتح</button>'
+          : '<div class="hfz-now"><b>شهادة ' + juzPart(exJuz) + ' — مقفولة</b></div>' +
+            '<p class="hfz-note">' + certHintHtml() + '</p>') +
+        (cd && cd !== exJuz ? '<p class="hfz-certready" style="margin-top:12px">شهادة ' + juzPart(cd) + ' — شهادتك جاهزة ألف مبروك</p>' +
+          '<button type="button" class="hfz-go" id="hfz-cert-open">افتح</button>' : '') +
       '</div>' +
       '<button type="button" class="hfz-ghost" id="hfz-close2">بعدين</button>' +
       (SHOW_BACKUP ? '<div class="hfz-mini">' +
