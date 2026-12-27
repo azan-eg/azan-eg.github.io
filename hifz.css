@@ -129,7 +129,7 @@ html[data-mode="dark"] .hfz-opt.bad::after{background:#e2685a;color:#2a0d09}
 .hfx-pt.bad{border-color:#c0392b;background:rgba(192,57,43,.08)}
 .hfx-pt .hfx-txt{font-size:17px}
 .hfx-mk{display:flex;gap:6px;margin-top:8px}
-.hfx-mk button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--panel-line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.hfx-mk button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--panel-line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .hfx-y.on{background:var(--brand-ink);border-color:transparent;color:#fff}
 .hfx-n.on{background:#c0392b;border-color:transparent;color:#fff}
 .hfx-sura{margin:14px 0 6px;text-align:center;font-size:13.5px;font-weight:800;color:var(--brand-ink)}
@@ -246,3 +246,17 @@ html[data-mode="dark"] .hfz-ayrow.due .hfz-ayst{color:#e2685a}
 html[data-mode="dark"] .hfz-ayrow.due{border-color:rgba(226,104,90,.4);background:rgba(226,104,90,.08)}
 html[data-mode="dark"] .hfz-aydue{color:var(--accent)}
 .hfz-ayrow.new .hfz-ayst{color:var(--brand-ink);opacity:.55;font-weight:700}
+
+/* مجموعات السور في شاشة آيات الجزء */
+.hfz-sugroup{margin-bottom:16px}
+.hfz-suhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.hfz-suhead b{font-size:15px;font-weight:800}
+.hfz-surev{font:inherit;font-size:12px;font-weight:800;color:var(--brand-ink);background:var(--soft-2);border:1px solid var(--panel-line);border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer}
+.hfz-susub{margin:0 0 6px;font-size:12.5px;color:var(--ink-2)}
+.hfz-subar{height:5px;border-radius:999px;background:var(--soft-2);overflow:hidden;margin-bottom:8px}
+.hfz-subar i{display:block;height:100%;background:var(--brand-1)}
+.hfz-revjuz{margin:4px 0 14px}
+.hfz-ayrow.ok .hfz-ayst{color:#1e7a3f}
+.hfz-ayrow.due .hfz-ayst{color:#8a6a1e}
+html[data-mode="dark"] .hfz-ayrow.due .hfz-ayst{color:var(--accent)}
+html[data-mode="dark"] .hfz-surev{color:var(--accent)}
