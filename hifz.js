@@ -471,7 +471,12 @@
           '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
           '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div>' +
         '</div>'
-          : (!hasAnyItems() ? '<p class="hfz-empty">لسه محفظتش — ابدأ درس النهارده</p>' : ''))) +
+          : (ctx.revMsg ? '<div class="hfz-box">' +
+            '<p class="hfz-lab">مراجعة النهارده</p>' +
+            '<p class="hfz-note" style="margin:0 0 10px">' + esc(ctx.revMsg) + ' نراجع آيات مستحقة؟</p>' +
+            '<button type="button" class="hfz-link" id="hfz-rev-due">راجع المستحق</button>' +
+          '</div>'
+            : (!hasAnyItems() ? '<p class="hfz-empty">لسه محفظتش — ابدأ درس النهارده</p>' : '')))) +
       /* ٤ — إعدادات الدرس */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">كام آية في اليوم؟</p>' +
@@ -510,7 +515,16 @@
     if (ayb) ayb.addEventListener('click', function () { screen = 'juzayat'; render(); });
     body.querySelector('#hfz-close2').addEventListener('click', close);
     var rga = body.querySelector('#hfz-rev-again');
-    if (rga) rga.addEventListener('click', function () { startReview(revListToday()); });
+    if (rga) rga.addEventListener('click', function () {
+      rga.disabled = true; rga.textContent = 'بنجهّز…';    /* رد فعل فوري */
+      setTimeout(function () { startReview(revListToday()); }, 30);
+    });
+    var rd = body.querySelector('#hfz-rev-due');
+    if (rd) rd.addEventListener('click', function () {
+      var dl = dueList();
+      if (!dl.length) { ctx.revMsg = 'مفيش آيات مستحقة النهارده.'; render(); return; }
+      startReview(dl);
+    });
     body.querySelector('#hfz-daily').addEventListener('click', function (e) {
       var b = e.target.closest('[data-n]'); if (!b) return;
       s.daily = +b.dataset.n; save(); render();
@@ -726,6 +740,40 @@
     return qs;
   }
 
+  /* اختيارات بأقل قيود (للمراجعة على آيات قصيرة): آية كاملة واحدة على الأقل، مفيش تكرار نص */
+  function numOptsLoose(correct, sura, count, ban) {
+    var n = countOf(sura), seen = {}, out = [], ctext = norm(ayahText(sura, correct, false));
+    seen[correct] = 1;
+    (ban || []).forEach(function (x) { seen[x] = 1; });
+    var cand = shuffle((function () { var a = []; for (var v = 1; v <= n; v++) if (!seen[v]) a.push(v); return a; })());
+    for (var i = 0; i < cand.length && out.length < count - 1; i++) {
+      var t = norm(ayahText(sura, cand[i], false));
+      if (!t || t === ctext) continue;
+      var dup = false;
+      for (var j = 0; j < out.length; j++) if (norm(ayahText(sura, out[j], false)) === t) { dup = true; break; }
+      if (dup) continue;
+      out.push(cand[i]);
+    }
+    if (out.length < count - 1) return null;
+    return shuffle([correct].concat(out));
+  }
+  /* مراجعة بمعايير مخففة: «إيه الآية اللي بعدها» على نفس الآيات */
+  function buildReviewLoose(list, count) {
+    var qs = [], used = {}, want = count || 5;
+    for (var k = 0; k < list.length && qs.length < want; k++) {
+      var it = list[k], key = it.s + ':' + it.a;
+      if (used[key]) continue;
+      var stem = it.a > 1 ? it.a - 1 : 1, correct = stem + 1;
+      if (correct > countOf(it.s)) continue;
+      if (isBsmPart(it.s, stem) || isBsmPart(it.s, correct)) continue;
+      var opts = numOptsLoose(correct, it.s, 3, [stem]);
+      if (!opts) continue;
+      used[key] = 1;
+      qs.push({ s: it.s, a: it.a, stem: stem, correct: correct, opts: opts, answered: false });
+    }
+    return qs;
+  }
+
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
@@ -752,13 +800,24 @@
       lg.rvList = due.map(function (x) { return { s: x.s, a: x.a }; }).slice(0, 20);
       stt.log[dd] = lg; save();
     } catch (e) { /* ignore */ }
-    ctx.qs = buildReviewQuestions(Math.min(due.length, 10));
+    var want = Math.min(due.length, 10);
+    ctx.qs = buildReviewQuestions(want);
+    if (ctx.qs.length < want) {                 /* نكمّل بالمعايير المخففة بدل ما نسكت */
+      var extra = buildReviewLoose(due, want), have = {}, i;
+      for (i = 0; i < ctx.qs.length; i++) have[ctx.qs[i].s + ':' + ctx.qs[i].stem] = 1;
+      for (i = 0; i < extra.length && ctx.qs.length < want; i++) {
+        var k2 = extra[i].s + ':' + extra[i].stem;
+        if (have[k2]) continue;
+        have[k2] = 1; ctx.qs.push(extra[i]);
+      }
+    }
     ctx.qi = 0; ctx.score = 0;
-    if (!ctx.qs.length) {   /* مش نسكت: نقول للمستخدم إيه اللي حصل */
-      var n = document.getElementById('hfz-note');
-      if (n) { n.textContent = 'مفيش آيات جاهزة للمراجعة دلوقتي. جرّب تفتح درس الأول.'; n.hidden = false; }
+    if (!ctx.qs.length) {
+      ctx.revMsg = 'مفيش أسئلة على الآيات دي دلوقتي.';
+      screen = 'home'; render();
       return;
     }
+    ctx.revMsg = '';
     screen = 'test'; render();
   }
 
