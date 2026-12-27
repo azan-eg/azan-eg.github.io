@@ -383,6 +383,7 @@
     if (screen === 'ex4') return renderEx4();
     if (screen === 'ex5') return renderEx5();
     if (screen === 'exres') return renderExRes();
+    if (screen === 'full') return renderFull();
     if (screen === 'cert') return renderCert(ctx.certJ || 30);
   }
 
@@ -642,19 +643,51 @@
       '<div class="hfz-meta"><span>آية ' + ar(ctx.i + 1) + ' من ' + ar(total) + '</span><span>' + esc(suraName(it.s)) + ' — ' + ar(it.a) + '</span></div>' +
       (hasBsm(it.s, it.a) ? '<p class="hfz-bsm-line">' + esc(Q.b) + '</p>' : '') +
       '<div class="hfz-ayah">' +
-        esc(ayahText(it.s, it.a, false)) + '<span class="hfz-num">' + ar(it.a) + '</span></div>' +
+        ayahHtml(it.s, it.a) + '</div>' +
       '<p class="hfz-rep" id="hfz-rep-t">تكرار ' + ar(Math.min(ctx.rep + 1, rep)) + ' من ' + ar(rep) + '</p>' +
       '<div class="hfz-bar"><i id="hfz-bar"></i></div>' +
       '<button type="button" class="hfz-go" id="hfz-play">سمّعني</button>' +
-      '<button type="button" class="hfz-ghost" id="hfz-next">الآية اللي بعدها</button></div>';
+      '<button type="button" class="hfz-ghost" id="hfz-next">الآية اللي بعدها</button>' +
+      '<button type="button" class="hfz-ghost" id="hfz-full">اعرض الدرس كامل</button></div>';
     paintBar();
+    var fbtn = body.querySelector('#hfz-full');
+    if (fbtn) fbtn.addEventListener('click', function () {
+      stopAudio();
+      try { screen = 'full'; render(); } catch (e) { screen = 'lesson'; render(); }
+    });
     body.querySelector('#hfz-play').addEventListener('click', function () {
       if (playing) { stopAudio(); return; }
       if (ctx.rep >= state().rep) ctx.rep = 0;
       playAyah();
     });
     body.querySelector('#hfz-next').addEventListener('click', function () { stopAudio(); advance(); });
-    playAyah();
+    if (ctx.noPlay) { ctx.noPlay = false; paintPlay(); } else playAyah();
+  }
+  /* آية بشكل المصحف: النص + الرقم المزخرف ﴿٤﴾ في نفس السطر (الكلمة الأخيرة والرقم مبيتفصلوش) */
+  function ayahHtml(s, a) {
+    var t = ayahText(s, a, false);
+    var i = t.lastIndexOf(' ');
+    var head = i > 0 ? t.slice(0, i + 1) : '';
+    var tail = i > 0 ? t.slice(i + 1) : t;
+    return esc(head) + '<span class="hfz-endwrap">' + esc(tail) + ' <span class="hfz-end">﴿' + ar(a) + '﴾</span></span>';
+  }
+  /* الدرس كامل — قراءة بس بنفس شكل الآية */
+  function renderFull() {
+    setTitle('درس النهارده كامل');
+    var list = (ctx.list && ctx.list.length) ? ctx.list : portion();
+    var out = '<button type="button" class="hfz-back2" id="hfz-fullback">رجوع للدرس</button>';
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      out += '<div class="hfz-fullrow">' +
+        (hasBsm(it.s, it.a) ? '<p class="hfz-bsm-line">' + esc(Q.b) + '</p>' : '') +
+        '<div class="hfz-ayah">' + ayahHtml(it.s, it.a) + '</div>' +
+        '<p class="hfz-fullmeta">' + esc(suraName(it.s)) + ' — ' + ar(it.a) + '</p></div>';
+    }
+    body.innerHTML = out;
+    body.querySelector('#hfz-fullback').addEventListener('click', function () {
+      ctx.noPlay = true;
+      screen = 'lesson'; render();
+    });
   }
   function paintPlay() {
     var b = document.getElementById('hfz-play');
@@ -831,8 +864,7 @@
     if (!q) return finish();
     var stem = q.stem || q.a;
     var out = '<div class="hfz-stage"><div class="hfz-meta"><span>سؤال ' + ar(ctx.qi + 1) + ' من ' + ar(ctx.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
-      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + esc(ayahText(q.s, stem, false)) +
-      '<i class="hfz-num" style="margin-inline-start:10px">' + ar(stem) + '</i></div></div>' +
+      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + ayahHtml(q.s, stem) + '</div></div>' +
       '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
     for (var i = 0; i < q.opts.length; i++) {
       var a = q.opts[i];
@@ -1546,8 +1578,7 @@
     var cq = qs[q.i];
     var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(q.i + 1) + ' من ' + ar(qs.length) + '</span></div>' +
       '<p class="hfx-from">من سورة ' + esc(suraName(cq.s)) + '</p>' +
-      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + esc(ayahText(cq.s, cq.a, false)) +
-      '<i class="hfz-num" style="margin-inline-start:10px">' + ar(cq.a) + '</i></div></div>' +
+      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + ayahHtml(cq.s, cq.a) + '</div></div>' +
       '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
     cq.opts.forEach(function (o, k) {
       var cls = 'hfz-opt';
@@ -1724,7 +1755,7 @@
     if (!q) return exFinish(3);
     var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span></div>' +
       '<p class="hfx-from">من سورة ' + esc(suraName(q.s)) + '</p>' +
-      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + esc(ayahText(q.s, q.a, false)) + '<i class="hfz-num" style="margin-inline-start:10px">' + ar(q.a) + '</i></div></div>' +
+      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + ayahHtml(q.s, q.a) + '</div></div>' +
       '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
     q.opts.forEach(function (o, k) {
       var cls = 'hfz-opt';
@@ -1759,7 +1790,7 @@
     setTitle(exTitle(4));
     if (!q) return exFinish(4);
     var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>متشابهات ' + juzPart(exJuz) + '</span></div>' +
-      '<div class="hfz-ayah">' + esc(ayahText(q.s, q.a, false)) + '<i class="hfz-num" style="margin-inline-start:10px">' + ar(q.a) + '</i></div>' +
+      '<div class="hfz-ayah">' + ayahHtml(q.s, q.a) + '</div>' +
       '<p class="hfz-q" style="margin-top:12px">الآية دي من أنهي سورة؟</p>';
     q.opts.forEach(function (su, k) {
       var cls = 'hfz-opt';
@@ -1798,7 +1829,7 @@
       if (r.pgFirst) out += '<div class="hfx-pg">صفحة ' + ar(r.pg) + '</div>';
       if (r.head) out += '<div class="hfx-sura">سورة ' + esc(suraName(r.s)) + '</div>' + (r.a === 1 && r.s !== 9 && r.s !== 1 ? '<p class="hfx-bsm">' + esc(Q.b || '') + '</p>' : '');
       out += '<div class="hfx-pt' + (r.ok === true ? ' ok' : r.ok === false ? ' bad' : '') + '">' +
-        '<span class="hfx-txt">' + esc(ayahText(r.s, r.a, false)) + '<i class="hfz-num">' + ar(r.a) + '</i></span>' +
+        '<span class="hfx-txt">' + ayahHtml(r.s, r.a) + '</span>' +
         '<span class="hfx-mk"><button type="button" class="hfx-y' + (r.ok === true ? ' on' : '') + '" data-k="' + k + '" data-v="1">صح</button>' +
         '<button type="button" class="hfx-n' + (r.ok === false ? ' on' : '') + '" data-k="' + k + '" data-v="0">غلط</button></span></div>';
     });
