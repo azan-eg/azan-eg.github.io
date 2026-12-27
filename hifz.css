@@ -44,7 +44,6 @@
 .hfz-meta span{font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .hfz-ayah{background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:18px 16px;text-align:center;font-size:21px;line-height:2;font-weight:600}
 .hfz-bsm{display:block;font-size:16px;color:var(--ink-2);margin-bottom:10px}
-.hfz-ayah .hfz-num{display:inline-block;margin-inline-start:6px;font-size:14px;color:var(--brand-ink);font-weight:800}
 .hfz-rep{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--ink-2)}
 .hfz-stage{min-height:56vh;display:flex;flex-direction:column;justify-content:center}
 .hfz-bar{height:8px;border-radius:999px;background:var(--hairline);overflow:hidden;margin:12px 0 14px}
@@ -76,3 +75,92 @@
 .hfz-mini-b{background:none;border:0;color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:700;padding:10px 12px;min-height:44px;cursor:pointer;border-radius:10px}
 .hfz-mini-b:active{background:var(--soft-2)}
 .hfz-note{margin:8px 0 0;text-align:center;font-size:12.5px;font-weight:700;color:var(--brand-ink)}
+
+.hfz-cert{text-align:center}
+.hfz-cert-cv{width:100%;max-width:420px;height:auto;border-radius:14px;border:1px solid var(--panel-line);display:block;margin:0 auto}
+.hfz-congrats{margin:14px 0 0;font-size:19px;font-weight:800;color:var(--brand-ink);line-height:1.5;font-family:"Cairo","SF Arabic","Segoe UI","Noto Sans Arabic",Tahoma,system-ui,-apple-system,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.hfz-dua{margin:2px 0 14px;font-size:13px;font-weight:600;color:var(--ink-2);line-height:1.7}
+.hfz-inp{width:100%;min-height:48px;margin:6px 0 12px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--panel-line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;text-align:center}
+.hfz-inp:focus{outline:none;border-color:var(--brand-ink)}
+
+/* اختبار إتمام الجزء */
+.hfx-prog{height:8px;border-radius:999px;background:var(--hairline);overflow:hidden;margin:2px 0 8px}
+.hfx-prog i{display:block;height:100%;background:var(--brand-ink);transition:width .25s}
+.hfx-sub{margin:0;font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1.7}
+.hfx-row{width:100%;display:flex;align-items:center;gap:10px;text-align:right;margin-bottom:8px;padding:12px;min-height:58px;border-radius:14px;border:1.5px solid var(--panel-line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.hfx-row.lock{opacity:.5;cursor:default}
+.hfx-row.ok{border-color:var(--brand-ink);background:var(--soft)}
+.hfx-num{flex:none;width:30px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--soft-2);color:var(--brand-ink);font-size:13.5px;font-weight:800}
+.hfx-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hfx-tx b{font-size:14.5px;font-weight:800}
+.hfx-tx span{font-size:12px;font-weight:600;color:var(--ink-2)}
+.hfx-st{flex:none;font-size:12px;font-weight:800;color:var(--ink-2)}
+.hfx-head{font-size:19px;font-weight:700;line-height:2;margin:0;text-align:center}
+.hfx-order{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.hfx-item{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;border:1.5px solid var(--panel-line);background:var(--panel)}
+.hfx-item.ok{border-color:var(--brand-ink);background:var(--soft)}
+.hfx-item.bad{border-color:#c0392b}
+.hfx-txt{flex:1;min-width:0;font-size:15.5px;line-height:1.95}
+.hfx-mv{flex:none;display:flex;flex-direction:column;gap:4px}
+.hfx-mv button{width:44px;height:36px;border-radius:10px;border:1px solid var(--panel-line);background:var(--surface);color:var(--ink-2);font-size:12px;cursor:pointer}
+.hfx-mv button:disabled{opacity:.3}
+.hfx-pt{display:block;padding:12px;margin-bottom:8px;border-radius:14px;border:1.5px solid var(--panel-line);background:var(--panel)}
+.hfx-pt.ok{border-color:var(--brand-ink);background:var(--soft)}
+.hfx-pt.bad{border-color:#c0392b;background:rgba(192,57,43,.08)}
+.hfx-pt .hfx-txt{font-size:17px}
+.hfx-mk{display:flex;gap:6px;margin-top:8px}
+.hfx-mk button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--panel-line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.hfx-y.on{background:var(--brand-ink);border-color:transparent;color:#fff}
+.hfx-n.on{background:#c0392b;border-color:transparent;color:#fff}
+.hfx-sura{margin:14px 0 6px;text-align:center;font-size:13.5px;font-weight:800;color:var(--brand-ink)}
+.hfx-bsm{margin:0 0 8px;text-align:center;font-size:15px;color:var(--ink-2)}
+.hfx-fix{display:block;margin:4px 0 0;font-size:11.5px;font-weight:800;color:#c0392b;font-style:normal}
+/* عدّادات أوضح + خانة كتابة واضحة */
+.hfz-meta .hfx-cnt{font-size:15.5px;font-weight:800;color:var(--ink)}
+.hfz-fb{font-size:14.5px}
+.hfx-write{background:var(--panel);border:2px solid var(--brand-ink);border-radius:14px;min-height:56px;font-size:17px;font-weight:600;text-align:right;padding:12px 14px}
+.hfx-write:disabled{opacity:.7;border-color:var(--panel-line)}
+.hfx-reveal{display:block;width:100%;margin:6px 0 2px;min-height:44px;border:0;background:none;color:var(--brand-ink);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+
+.hfz-cert-note{margin:-6px 0 12px;font-size:12.5px;font-weight:700;color:var(--bad,#b3261e);text-align:center}
+.hfx-rev{margin:0 0 6px;font-size:13.5px;font-weight:800;color:var(--brand-ink)}
+.hfx-sub{margin:-4px 0 10px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+
+/* أرقام الاختبار: خط أرقام عربي هندي واضح (٥ أكبر من ٠) — ملف صغير فيه ٠–٩ بس */
+@font-face{font-family:"Aref Ruqaa";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/aref-ruqaa-ar-400.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Aref Ruqaa";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/aref-ruqaa-ar-700.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Aref Ruqaa";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/aref-ruqaa-lat-700.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Rakkas";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/rakkas-ar.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Aref Ruqaa Ink";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/arefruqaa-ink-ar.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Jomhuria";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/jomhuria-ar.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Lalezar";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/lalezar-ar.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Amiri Cert";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/amiri-bold-ar.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"El Messiri";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/elmessiri-ar.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Reem Kufi";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/reemkufi-ar.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"AzaNum";font-style:normal;font-weight:400 900;font-display:swap;src:url("fonts/digits-ar.ttf") format("truetype")}
+.hfz-num,.hfx-cnt,.hfx-fix,.hfx-sub,.hfz-score,.hfx-row .hfx-num,.hfx-prog-t{font-family:"AzaNum","Cairo","SF Arabic","Noto Sans Arabic",Tahoma,sans-serif}
+.hfz-num{display:inline-block;min-width:24px;margin-inline-start:8px;padding:1px 6px;border-radius:999px;border:1.5px solid var(--brand-ink);font-size:17px;line-height:1.5;font-weight:800;color:var(--brand-ink);text-align:center;vertical-align:middle}
+.hfx-verdict{margin:2px 0 8px;font-size:16px;font-weight:800}
+.hfx-verdict.ok{color:var(--brand-ink)}
+.hfx-verdict.mid{color:#b07d1a}
+.hfx-verdict.bad{color:#c0392b}
+.hfx-bad{margin:6px 0 14px;padding:10px 12px;border:1.5px solid var(--panel-line);border-radius:12px;background:var(--panel);text-align:start}
+.hfx-bad-h{margin:0 0 6px;font-size:12.5px;font-weight:800;color:var(--ink-2)}
+.hfx-badrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;color:var(--ink);padding:2px 0}
+.hfx-badnums{font-family:"AzaNum",Cairo,sans-serif;color:#c0392b;font-weight:800}
+.hfx-nb{display:inline-block;white-space:nowrap}
+.hfx-juzrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.hfx-juzgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hfx-juzb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:1.5px solid var(--panel-line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.hfx-juzb.on{border-color:var(--brand-ink);border-width:2px}
+.hfx-juzb.done{background:var(--soft)}
+.hfx-juzn{font-family:"AzaNum",Cairo,sans-serif;font-size:19px;font-weight:800;color:var(--brand-ink)}
+.hfx-juzl{font-size:11.5px;font-weight:700;color:var(--ink-2)}
+.hfx-juzk{position:absolute;top:4px;inset-inline-end:6px;font-size:12px;color:var(--brand-ink);font-weight:800}
+.hfx-pg{margin:16px 0 6px;padding:6px 0;border-top:1.5px solid var(--panel-line);font-size:12.5px;font-weight:800;color:var(--ink-2);text-align:center}
+.hfx-verdict.g-a,.hfx-verdict.g-b,.hfx-verdict.g-c{color:var(--brand-ink)}
+.hfx-verdict.g-d{color:#b07d1a}
+.hfx-verdict.g-e{color:#c0392b}
+.hfx-gate{margin:6px 0 12px;font-size:13px;font-weight:800;color:#c0392b;line-height:1.7}
+.hfx-gate-line{margin:6px 0 0;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.pct{display:inline-block;direction:ltr;unicode-bidi:isolate}

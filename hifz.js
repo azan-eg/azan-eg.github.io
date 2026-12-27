@@ -33,7 +33,7 @@
   function def() {
     return {
       v: 1, cur: { s: 1, a: 1 }, daily: 3, rep: 3, slow: false, rec: REC,
-      items: {}, juz: {}, log: {}
+      items: {}, juz: {}, log: {}, name: '', certs: {}, exam: {}, exj: 30
     };
   }
   var S = null;
@@ -52,6 +52,10 @@
           if (o.items && typeof o.items === 'object') S.items = o.items;
           if (o.juz && typeof o.juz === 'object') S.juz = o.juz;
           if (o.log && typeof o.log === 'object') S.log = o.log;
+          if (typeof o.name === 'string') S.name = o.name.slice(0, 40);
+          if (o.certs && typeof o.certs === 'object') S.certs = o.certs;
+          if (o.exam && typeof o.exam === 'object') S.exam = o.exam;
+          if (o.exj >= 1 && o.exj <= 30) S.exj = o.exj | 0;
         }
       }
     } catch (e) { /* ignore */ }
@@ -108,7 +112,7 @@
     });
   }
   function metaJSON() {
-    return JSON.stringify({ v: S.v, cur: S.cur, daily: S.daily, rep: S.rep, slow: S.slow, rec: S.rec, savedAt: S.savedAt || 0 });
+    return JSON.stringify({ v: S.v, cur: S.cur, daily: S.daily, rep: S.rep, slow: S.slow, rec: S.rec, name: S.name || '', certs: S.certs || {}, exj: S.exj || 30, savedAt: S.savedAt || 0 });
   }
   function idbSync() {
     if (!idbOk || !db) return;
@@ -148,6 +152,8 @@
           if (meta.daily) S.daily = meta.daily;
           if (meta.rep) S.rep = meta.rep;
           S.slow = !!meta.slow;
+          S.name = meta.name || '';
+          S.certs = meta.certs || {};
           S.items = {}; S.log = {};
           ayahs.forEach(function (p) { S.items[p[0]] = p[1]; });
           days.forEach(function (p) { S.log[p[0]] = p[1]; });
@@ -201,6 +207,35 @@
     return j;
   }
   function suraName(s) { return Q.n[s - 1]; }
+  function juzTotal(j) {
+    var st = Q.j[j - 1], en = j < 30 ? Q.j[j] : null, n = 0;
+    for (var su = st[0]; su <= 114; su++) {
+      var from = su === st[0] ? st[1] : 1;
+      var to = (en && su === en[0]) ? en[1] - 1 : Q.a[su - 1].length;
+      if (to >= from) n += to - from + 1;
+      if (en && su >= en[0]) break;
+    }
+    return n;
+  }
+  function juzMem(j) {
+    var st = state(), n = 0;
+    Object.keys(st.items).forEach(function (k) {
+      var p = k.split(':'), s = +p[0], a = +p[1];
+      if (s >= 1 && a >= 1 && juzOf(s, a) === j) n++;
+    });
+    return n;
+  }
+  function certDue() {
+    var st = state();
+    st.certs = st.certs || {};
+    for (var j = 1; j <= 30; j++) {
+      if (st.certs[j]) continue;
+      if (!exPassedFor(j)) continue;          /* كل شهادة متقفولة على اختبار جزئها */
+      if (j === EXJUZ) return j;              /* جزء عمّ: الاختبار كفاية */
+      if (juzMem(j) >= juzTotal(j)) return j;
+    }
+    return 0;
+  }
 
   /* ---------- الصوت ---------- */
   var au = new Audio(); au.preload = 'auto';
@@ -300,6 +335,15 @@
     if (screen === 'test') return renderTest();
     if (screen === 'done') return renderDone();
     if (screen === 'reviewdone') return renderReviewDone();
+    if (screen === 'juzpick') return renderJuzPick();
+    if (screen === 'exam') return renderExam();
+    if (screen === 'ex1') return renderEx1();
+    if (screen === 'ex2') return renderEx2();
+    if (screen === 'ex3') return renderEx3();
+    if (screen === 'ex4') return renderEx4();
+    if (screen === 'ex5') return renderEx5();
+    if (screen === 'exres') return renderExRes();
+    if (screen === 'cert') return renderCert(ctx.certJ || 30);
   }
 
   function portion() {
@@ -327,6 +371,7 @@
   }
 
   function renderHome() {
+    exJuzNow();
     var s = state();
     setTitle('حفظني');
     var doneToday = s.log[today()] && s.log[today()].done;
@@ -337,6 +382,12 @@
         '<div class="hfz-now"><b>' + esc(suraName(s.cur.s)) + ' — آية ' + ar(s.cur.a) + '</b>' +
         '<button type="button" class="hfz-link" id="hfz-change">غيّر</button></div>' +
       '</div>' +
+      (certDue() && certDue() !== EXJUZ ? '<div class="hfz-box hfz-cert-row">' +
+        '<div class="hfz-now"><b>شهادة جزء ' + juzLabel(certDue()) + ' جاهزة</b>' +
+        '<button type="button" class="hfz-link" id="hfz-cert-open">اعرضها</button></div>' +
+      '</div>' : '') +
+      '<div class="hfz-box"><div class="hfz-now"><b>' + (exPassed() ? 'اختبار جزء ' + juzLabel(exJuz) + ' خلص — اعرض الشهادة' : 'اختبار جزء ' + juzLabel(exJuz) + (exPassedCount() ? ' — المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : '')) + '</b>' +
+        '<button type="button" class="hfz-link" id="hfz-exam">' + (exPassed() ? 'اعرضها' : 'افتح') + '</button></div></div>' +
       '<div class="hfz-box">' +
         '<div class="hfz-now"><b>مراجعة النهارده — ' + (due.length ? ar(due.length) + (due.length <= 10 ? ' آيات' : ' آية') : 'مفيش') + '</b>' +
         (due.length ? '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button>' : '') + '</div>' +
@@ -400,6 +451,10 @@
       };
       rd.readAsText(f);
     });
+    var xb = body.querySelector('#hfz-exam');
+    if (xb) xb.addEventListener('click', function () { exJuzNow(); if (exPassed()) { ctx.certJ = exJuz; screen = 'cert'; } else { screen = 'exam'; } render(); });
+    var co = body.querySelector('#hfz-cert-open');
+    if (co) co.addEventListener('click', function () { ctx.certJ = certDue(); screen = 'cert'; render(); });
     var rv = body.querySelector('#hfz-rev');
     if (rv) rv.addEventListener('click', function () { startReview(due); });
     body.querySelector('#hfz-start').addEventListener('click', function () {
@@ -675,6 +730,881 @@
     render();
   }
 
+
+  /* ---------- اختبار إتمام الجزء (٥ مراحل) ---------- */
+  /* كل الأسئلة بتتولّد من quran.js محليًا — مفيش سيرفر ولا API.
+     التقدم في S.exam جوه hifz.v1 نفسه، فبيدخل مع النسخة الاحتياطية. */
+  var EXN = 5, EXPASS = 70, EXJUZ = 30;
+  /* خريطة صفحات مصحف المدينة (٦٠٤ صفحة) — صفحة:سورة:آية:عدد.
+     متحقّق منها: مجموع الآيات ٦٢٣٦، مفيش فجوة ولا تكرار، جزء ٣٠ = ٥٨٢–٦٠٤. */
+  var QPAGES = '1:1:1:7;2:2:1:5;3:2:6:11;4:2:17:8;5:2:25:5;6:2:30:8;7:2:38:11;8:2:49:9;9:2:58:4;10:2:62:8;11:2:70:7;12:2:77:7;13:2:84:5;14:2:89:5;15:2:94:8;16:2:102:4;17:2:106:7;18:2:113:7;19:2:120:7;20:2:127:8;21:2:135:7;22:2:142:4;23:2:146:8;24:2:154:10;25:2:164:6;26:2:170:7;27:2:177:5;28:2:182:5;29:2:187:4;30:2:191:6;31:2:197:6;32:2:203:8;33:2:211:5;34:2:216:4;35:2:220:5;36:2:225:6;37:2:231:3;38:2:234:4;39:2:238:8;40:2:246:3;41:2:249:4;42:2:253:4;43:2:257:3;44:2:260:5;45:2:265:5;46:2:270:5;47:2:275:7;48:2:282:1;49:2:283:4;50:3:1:9;51:3:10:6;52:3:16:7;53:3:23:7;54:3:30:8;55:3:38:8;56:3:46:7;57:3:53:9;58:3:62:9;59:3:71:7;60:3:78:6;61:3:84:8;62:3:92:9;63:3:101:8;64:3:109:7;65:3:116:6;66:3:122:11;67:3:133:8;68:3:141:8;69:3:149:5;70:3:154:4;71:3:158:8;72:3:166:8;73:3:174:7;74:3:181:6;75:3:187:8;76:3:195:6;77:4:1:6;78:4:7:5;79:4:12:3;80:4:15:5;81:4:20:4;82:4:24:3;83:4:27:7;84:4:34:4;85:4:38:7;86:4:45:7;87:4:52:8;88:4:60:6;89:4:66:9;90:4:75:5;91:4:80:7;92:4:87:5;93:4:92:3;94:4:95:7;95:4:102:4;96:4:106:8;97:4:114:8;98:4:122:6;99:4:128:7;100:4:135:6;101:4:141:7;102:4:148:7;103:4:155:8;104:4:163:8;105:4:171:5;106:4:176:3;107:5:3:3;108:5:6:4;109:5:10:4;110:5:14:4;111:5:18:6;112:5:24:8;113:5:32:5;114:5:37:5;115:5:42:4;116:5:46:5;117:5:51:7;118:5:58:7;119:5:65:6;120:5:71:6;121:5:77:6;122:5:83:7;123:5:90:6;124:5:96:8;125:5:104:5;126:5:109:5;127:5:114:7;128:6:1:8;129:6:9:10;130:6:19:9;131:6:28:8;132:6:36:9;133:6:45:8;134:6:53:7;135:6:60:9;136:6:69:5;137:6:74:8;138:6:82:9;139:6:91:4;140:6:95:7;141:6:102:9;142:6:111:8;143:6:119:6;144:6:125:7;145:6:132:6;146:6:138:5;147:6:143:4;148:6:147:5;149:6:152:6;150:6:158:8;151:7:1:11;152:7:12:11;153:7:23:8;154:7:31:7;155:7:38:6;156:7:44:8;157:7:52:6;158:7:58:10;159:7:68:6;160:7:74:8;161:7:82:6;162:7:88:8;163:7:96:9;164:7:105:16;165:7:121:10;166:7:131:7;167:7:138:6;168:7:144:6;169:7:150:6;170:7:156:4;171:7:160:4;172:7:164:7;173:7:171:8;174:7:179:9;175:7:188:8;176:7:196:11;177:8:1:8;178:8:9:8;179:8:17:9;180:8:26:8;181:8:34:7;182:8:41:5;183:8:46:7;184:8:53:9;185:8:62:8;186:8:70:6;187:9:1:6;188:9:7:7;189:9:14:7;190:9:21:6;191:9:27:5;192:9:32:5;193:9:37:4;194:9:41:7;195:9:48:7;196:9:55:7;197:9:62:7;198:9:69:4;199:9:73:7;200:9:80:7;201:9:87:7;202:9:94:6;203:9:100:7;204:9:107:5;205:9:112:6;206:9:118:5;207:9:123:7;208:10:1:6;209:10:7:8;210:10:15:6;211:10:21:5;212:10:26:8;213:10:34:9;214:10:43:11;215:10:54:8;216:10:62:9;217:10:71:8;218:10:79:10;219:10:89:9;220:10:98:9;221:10:107:8;222:11:6:7;223:11:13:7;224:11:20:9;225:11:29:9;226:11:38:8;227:11:46:8;228:11:54:9;229:11:63:9;230:11:72:10;231:11:82:7;232:11:89:9;233:11:98:11;234:11:109:9;235:11:118:10;236:12:5:10;237:12:15:8;238:12:23:8;239:12:31:7;240:12:38:6;241:12:44:9;242:12:53:11;243:12:64:6;244:12:70:9;245:12:79:8;246:12:87:9;247:12:96:8;248:12:104:8;249:13:1:5;250:13:6:8;251:13:14:5;252:13:19:10;253:13:29:6;254:13:35:8;255:13:43:6;256:14:6:5;257:14:11:8;258:14:19:6;259:14:25:9;260:14:34:9;261:14:43:10;262:15:1:15;263:15:16:16;264:15:32:20;265:15:52:19;266:15:71:20;267:15:91:15;268:16:7:8;269:16:15:12;270:16:27:8;271:16:35:8;272:16:43:12;273:16:55:10;274:16:65:8;275:16:73:7;276:16:80:8;277:16:88:6;278:16:94:9;279:16:103:8;280:16:111:8;281:16:119:10;282:17:1:7;283:17:8:10;284:17:18:10;285:17:28:11;286:17:39:11;287:17:50:9;288:17:59:8;289:17:67:9;290:17:76:11;291:17:87:10;292:17:97:8;293:17:105:11;294:18:5:11;295:18:16:5;296:18:21:7;297:18:28:7;298:18:35:11;299:18:46:8;300:18:54:8;301:18:62:13;302:18:75:9;303:18:84:14;304:18:98:13;305:19:1:11;306:19:12:14;307:19:26:13;308:19:39:13;309:19:52:13;310:19:65:12;311:19:77:19;312:19:96:15;313:20:13:25;314:20:38:14;315:20:52:13;316:20:65:12;317:20:77:11;318:20:88:11;319:20:99:15;320:20:114:12;321:20:126:10;322:21:1:10;323:21:11:14;324:21:25:11;325:21:36:9;326:21:45:13;327:21:58:15;328:21:73:9;329:21:82:9;330:21:91:11;331:21:102:11;332:22:1:5;333:22:6:10;334:22:16:8;335:22:24:7;336:22:31:8;337:22:39:8;338:22:47:9;339:22:56:9;340:22:65:8;341:22:73:6;342:23:1:17;343:23:18:10;344:23:28:15;345:23:43:17;346:23:60:15;347:23:75:15;348:23:90:15;349:23:105:14;350:24:1:10;351:24:11:10;352:24:21:7;353:24:28:4;354:24:32:5;355:24:37:7;356:24:44:10;357:24:54:5;358:24:59:3;359:24:62:5;360:25:3:9;361:25:12:9;362:25:21:12;363:25:33:11;364:25:44:12;365:25:56:12;366:25:68:10;367:26:1:19;368:26:20:20;369:26:40:21;370:26:61:23;371:26:84:28;372:26:112:25;373:26:137:23;374:26:160:24;375:26:184:23;376:26:207:21;377:27:1:13;378:27:14:9;379:27:23:13;380:27:36:9;381:27:45:11;382:27:56:8;383:27:64:13;384:27:77:12;385:27:89:10;386:28:6:8;387:28:14:8;388:28:22:7;389:28:29:7;390:28:36:8;391:28:44:7;392:28:51:9;393:28:60:11;394:28:71:7;395:28:78:7;396:28:85:10;397:29:7:8;398:29:15:9;399:29:24:7;400:29:31:8;401:29:39:7;402:29:46:7;403:29:53:11;404:29:64:11;405:30:6:10;406:30:16:9;407:30:25:8;408:30:33:9;409:30:42:9;410:30:51:10;411:31:1:11;412:31:12:8;413:31:20:9;414:31:29:6;415:32:1:11;416:32:12:9;417:32:21:10;418:33:1:6;419:33:7:9;420:33:16:7;421:33:23:8;422:33:31:5;423:33:36:8;424:33:44:7;425:33:51:4;426:33:55:8;427:33:63:11;428:34:1:7;429:34:8:7;430:34:15:8;431:34:23:9;432:34:32:8;433:34:40:9;434:34:49:9;435:35:4:8;436:35:12:7;437:35:19:12;438:35:31:8;439:35:39:6;440:35:45:13;441:36:13:15;442:36:28:13;443:36:41:14;444:36:55:16;445:36:71:13;446:37:1:24;447:37:25:27;448:37:52:25;449:37:77:26;450:37:103:24;451:37:127:27;452:37:154:29;453:38:1:16;454:38:17:10;455:38:27:16;456:38:43:19;457:38:62:22;458:38:84:10;459:39:6:5;460:39:11:11;461:39:22:10;462:39:32:9;463:39:41:7;464:39:48:9;465:39:57:11;466:39:68:7;467:39:75:8;468:40:8:9;469:40:17:9;470:40:26:8;471:40:34:7;472:40:41:9;473:40:50:9;474:40:59:8;475:40:67:11;476:40:78:8;477:41:1:11;478:41:12:9;479:41:21:9;480:41:30:9;481:41:39:8;482:41:47:8;483:42:1:10;484:42:11:5;485:42:16:7;486:42:23:9;487:42:32:13;488:42:45:7;489:42:52:12;490:43:11:12;491:43:23:11;492:43:34:14;493:43:48:13;494:43:61:13;495:43:74:16;496:44:1:18;497:44:19:21;498:44:40:20;499:45:1:13;500:45:14:9;501:45:23:10;502:45:33:10;503:46:6:9;504:46:15:6;505:46:21:8;506:46:29:7;507:47:1:11;508:47:12:8;509:47:20:10;510:47:30:9;511:48:1:9;512:48:10:6;513:48:16:8;514:48:24:5;515:48:29:5;516:49:5:7;517:49:12:7;518:50:1:15;519:50:16:20;520:50:36:16;521:51:7:24;522:51:31:21;523:51:52:23;524:52:15:17;525:52:32:18;526:53:1:26;527:53:27:18;528:53:45:24;529:54:7:21;530:54:28:22;531:54:50:22;532:55:17:24;533:55:41:27;534:55:68:27;535:56:17:34;536:56:51:26;537:56:77:23;538:57:4:8;539:57:12:7;540:57:19:6;541:57:25:5;542:58:1:6;543:58:7:5;544:58:12:10;545:58:22:4;546:59:4:6;547:59:10:7;548:59:17:8;549:60:1:5;550:60:6:6;551:60:12:7;552:61:6:9;553:62:1:8;554:62:9:7;555:63:5:7;556:64:1:9;557:64:10:9;558:65:1:5;559:65:6:7;560:66:1:7;561:66:8:5;562:67:1:12;563:67:13:14;564:67:27:19;565:68:16:27;566:68:43:18;567:69:9:26;568:69:35:28;569:70:11:29;570:70:40:15;571:71:11:18;572:72:1:13;573:72:14:15;574:73:1:19;575:73:20:18;576:74:18:30;577:74:48:28;578:75:20:26;579:76:6:20;580:76:26:25;581:77:20:31;582:78:1:30;583:78:31:25;584:79:16:31;585:80:1:42;586:81:1:29;587:82:1:25;588:83:7:28;589:83:35:27;590:85:1:22;591:86:1:32;592:87:16:30;593:89:1:23;594:89:24:27;595:91:1:29;596:92:15:26;597:95:1:27;598:97:1:12;599:98:8:18;600:100:10:21;601:103:1:17;602:106:1:14;603:109:1:14;604:112:1:15';
+  /* نطاق صفحات كل جزء (١–٣٠) من نفس الخريطة: أول-آخر صفحة. */
+  var QJUZR = '1-21,22-41,42-62,62-81,82-101,102-121,121-141,142-161,162-181,182-201,201-221,222-241,242-261,262-281,282-301,302-321,322-341,342-361,362-381,382-401,402-421,422-441,442-461,462-481,482-502,502-521,522-541,542-561,562-581,582-604';
+  var EXP = [], exPoolC = null, exJuz = EXJUZ;
+  (function () {
+    QPAGES.split(';').forEach(function (x) { var p = x.split(':'); EXP.push({ p: +p[0], s: +p[1], a: +p[2], c: +p[3] }); });
+    EXP.sort(function (a, b) { return a.p - b.p; });
+  })();
+  var JUZPAGES = (function () {
+    var out = {};
+    QJUZR.split(',').forEach(function (x, i) { var r = x.split('-'); out[i + 1] = [+r[0], +r[1]]; });
+    return out;
+  })();
+  function exJuzRange(j) { return JUZPAGES[j] || JUZPAGES[EXJUZ]; }
+  function exPages(j) {
+    var r = exJuzRange(j);
+    return EXP.filter(function (p) { return p.p >= r[0] && p.p <= r[1]; });
+  }
+  function exPool() {
+    if (exPoolC && exPoolC.j === exJuz) return exPoolC.list;
+    var st = Q.j[exJuz - 1], en = (exJuz < 30) ? Q.j[exJuz] : null;
+    var out = [];
+    for (var s = st[0]; s <= 114; s++) {
+      if (en && s > en[0]) break;
+      var from = (s === st[0]) ? st[1] : 1;
+      var to = (en && s === en[0]) ? en[1] - 1 : countOf(s);
+      for (var a = from; a <= to; a++) out.push({ s: s, a: a });
+    }
+    exPoolC = { j: exJuz, list: out };
+    return out;
+  }
+  /* حالة كل جزء لوحده: S.exam[رقم الجزء] = { st: {...}, wrong: [] }
+     وترحيل تلقائي من الشكل القديم (جزء عمّ بس) عشان تقدّم الناس ما يضيعش. */
+  function exStore() {
+    var st = state();
+    if (!st.exam || typeof st.exam !== 'object') st.exam = {};
+    var e = st.exam;
+    if (e.st && typeof e.st === 'object') {
+      var legacy = { st: e.st, wrong: Array.isArray(e.wrong) ? e.wrong : [] };
+      st.exam = {}; st.exam[EXJUZ] = legacy; e = st.exam;
+    }
+    return e;
+  }
+  function exJuzNow() {
+    var j = state().exj;
+    exJuz = (j >= 1 && j <= 30) ? (j | 0) : EXJUZ;
+    return exJuz;
+  }
+  function exSetJuz(j) {
+    j = Math.max(1, Math.min(30, j | 0));
+    state().exj = j; exJuz = j; exPoolC = null; save();
+    return j;
+  }
+  function exStateFor(j) {
+    var all = exStore();
+    var e = all[j];
+    if (!e || typeof e !== 'object') e = all[j] = {};
+    if (!e.st || typeof e.st !== 'object') e.st = {};
+    if (!e.wrong || !Array.isArray(e.wrong)) e.wrong = [];
+    for (var i = 1; i <= EXN; i++) {
+      var o = e.st[i];
+      if (!o || typeof o !== 'object') e.st[i] = { best: 0, pass: false, at: '' };
+      else { e.st[i] = { best: o.best | 0, pass: !!o.pass, at: o.at || '' }; }
+    }
+    return e;
+  }
+  function exState() { return exStateFor(exJuz); }
+  function exPassedFor(j) { var e = exStateFor(j); for (var i = 1; i <= EXN; i++) if (!e.st[i].pass) return false; return true; }
+  function exPassed(j) { return exPassedFor(j || exJuz); }
+  function exOpen(i) { var e = exState(); if (i === 1) return true; return !!e.st[i - 1].pass; }
+  function exNext() { var e = exState(); for (var i = 1; i <= EXN; i++) if (!e.st[i].pass) return i; return 0; }
+  function exPassedCount() { var e = exState(), n = 0; for (var i = 1; i <= EXN; i++) if (e.st[i].pass) n++; return n; }
+  function exSave(i, score) {
+    var e = exState(), o = e.st[i];
+    if (score > o.best) o.best = score;
+    if (score >= EXPASS) { o.pass = true; o.at = today(); }
+    save();
+  }
+  function exTitle(i) {
+    return ['', 'كمّل الآية', 'رتّب الآيات', 'أوائل الآيات', 'المتشابهات', 'اختبار كامل'][i] || '';
+  }
+  function exHint(i) {
+    return ['', 'اكتب باقي الآية', 'رتّبهم بالترتيب الصح', 'اختار الآية اللي بعدها', 'الآية دي من أنهي سورة؟', 'سمّع الصفحة كلها وقيّم نفسك'][i] || '';
+  }
+
+  /* تشكيل وعلامات الترقيم مش بتتحسب — والمقارنة بتسامح في الهمزات والألف */
+  var EXDIA = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08FF]/g;
+  function norm(t) {
+    return String(t || '').replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(EXDIA, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[^\u0621-\u064Aa-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function lev(a, b) {
+    var m = a.length, n = b.length, i, j, prev = [], cur = [];
+    if (!m) return n; if (!n) return m;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[n];
+  }
+  /* كل كلمة لازم تكون موجودة وبالترتيب. المسموح بس: اختلاف التشكيل والهمزات
+     (بيعملهم norm)، و«ف/و» في أول الكلمة. أي كلمة ناقصة أو زايدة أو مقلوبة = غلط. */
+  function exWordOk(x, y) {
+    if (x === y) return true;
+    var sx = x.replace(/^[فو]/, ''), sy = y.replace(/^[فو]/, '');
+    return !!(sx && sx === sy);
+  }
+  function exTypedOk(typed, want) {
+    var A = norm(typed).split(' ').filter(Boolean), B = norm(want).split(' ').filter(Boolean);
+    if (!A.length || !B.length) return false;
+    if (A.length !== B.length) return false;
+    for (var i = 0; i < A.length; i++) { if (!exWordOk(A[i], B[i])) return false; }
+    return true;
+  }
+  function exWords(s, a) { return String(ayahText(s, a, false)).split(/\s+/).filter(Boolean); }
+  function exHead(s, a, k) { var w = exWords(s, a); return w.slice(0, k).join(' '); }
+  function exTail(s, a, k) { var w = exWords(s, a); return w.slice(k).join(' '); }
+  function exPick(arr, n, used) {
+    var out = [], pool = arr.slice(), k = 0;
+    while (out.length < n && k < 400) {
+      k++;
+      var it = pool[Math.floor(Math.random() * pool.length)];
+      if (!it) break;
+      var key = it.s + ':' + it.a;
+      if (used[key]) continue;
+      used[key] = 1; out.push(it);
+    }
+    return out;
+  }
+
+  /* ---------- مولّدات الأسئلة ---------- */
+  function exVerdict(ok) {
+    return '<p class="hfz-fb' + (ok ? '' : ' bad') + '">' + (ok ? 'صح' : 'للأسف غلط') + '</p>';
+  }
+  function exGen1() {
+    var used = {}, qs = [];
+    var list = exPick(exPool().filter(function (x) { return exWords(x.s, x.a).length >= 5; }), EXN, used);
+    list.forEach(function (it) {
+      var w = exWords(it.s, it.a), k = 2;   /* أول كلمتين كاملتين */
+      qs.push({ s: it.s, a: it.a, head: exHead(it.s, it.a, k), tail: exTail(it.s, it.a, k), typed: '', ok: false, done: false });
+    });
+    return qs;
+  }
+  function exGen2() {
+    var used = {}, qs = [];
+    var starts = exPool().filter(function (x) { return x.a + 4 <= countOf(x.s); });
+    exPick(starts, EXN * 3, used).slice(0, EXN).forEach(function (st) {
+      var items = [];
+      for (var i = 0; i < 5; i++) items.push({ s: st.s, a: st.a + i, i: i });
+      qs.push({ s: st.s, a: st.a, order: shuffle(items.slice()), done: false, right: 0 });
+    });
+    return qs;
+  }
+  function exGen3() {
+    var used = {}, qs = [];
+    var list = exPick(exPool().filter(function (x) { return x.a + 1 <= countOf(x.s) && exWords(x.s, x.a).length >= 2; }), EXN, used);
+    list.forEach(function (it) {
+      var right = { s: it.s, a: it.a + 1 };
+      var cand = exPool().filter(function (x) {
+        return !(x.s === right.s && x.a === right.a) && norm(ayahText(x.s, x.a, false)) !== norm(ayahText(right.s, right.a, false));
+      });
+      var opts = [right], seen = {}; seen[right.s + ':' + right.a] = 1;
+      for (var t = 0; t < 60 && opts.length < 4; t++) {
+        var c = cand[Math.floor(Math.random() * cand.length)];
+        if (seen[c.s + ':' + c.a]) continue;
+        seen[c.s + ':' + c.a] = 1; opts.push(c);
+      }
+      qs.push({ s: it.s, a: it.a, right: right, opts: shuffle(opts), pick: 0, done: false, ok: false });
+    });
+    return qs;
+  }
+  function exJac(a, b) {
+    var A = {}, i, n = 0, u = 0;
+    for (i = 0; i < a.length; i++) A[a[i]] = 1;
+    for (i = 0; i < b.length; i++) if (A[b[i]]) { n++; A[b[i]] = 0; }
+    for (var k in A) if (A[k]) u++;
+    return (n + u) ? n / (n + u) : 0;
+  }
+  /* المتشابهات: آية ليها توأم في سورة تانية جوه الجزء (نفس أول كلمتين أو تشابه لفظي عالي)،
+     والاختيارات كلها سور فيها التوأم ده — عشان اللبس يبقى حقيقي. */
+  var exTwinC = null;
+  function exTwins() {
+    if (exTwinC) return exTwinC;
+    var pool = exPool(), W = [], i, j;
+    for (i = 0; i < pool.length; i++) W.push({ s: pool[i].s, a: pool[i].a, w: norm(ayahText(pool[i].s, pool[i].a, false)).split(' ').filter(Boolean) });
+    var out = [];
+    for (i = 0; i < W.length; i++) {
+      var x = W[i], su = {}, n = 0;
+      for (j = 0; j < W.length; j++) {
+        if (i === j) continue;
+        var y = W[j];
+        if (y.s === x.s) continue;
+        var same = (x.w.length > 2 && y.w[0] === x.w[0] && y.w[1] === x.w[1]);
+        if (!same && x.w.length >= 3) same = exJac(y.w, x.w) >= 0.7;
+        if (same && !su[y.s]) { su[y.s] = 1; n++; }
+      }
+      if (n >= 2) out.push({ s: x.s, a: x.a, tw: Object.keys(su).map(Number) });
+    }
+    exTwinC = out;
+    return out;
+  }
+  function exGen4() {
+    var cands = exTwins(), used = {}, qs = [];
+    exPick(cands, EXN, used).forEach(function (q) {
+      var opts = [q.s], tw = shuffle(q.tw.slice());
+      for (var i = 0; i < tw.length && opts.length < 4; i++) if (opts.indexOf(tw[i]) < 0) opts.push(tw[i]);
+      qs.push({ s: q.s, a: q.a, right: q.s, opts: shuffle(opts), pick: 0, done: false, ok: false });
+    });
+    return qs;
+  }
+  function exGen5() {
+    var list = exPages(exJuz), want = Math.min(3, list.length);
+    var picked = [], used = {}, guard = 0;
+    while (picked.length < want && guard < 300) {
+      guard++;
+      var pg = list[Math.floor(Math.random() * list.length)];
+      if (!pg || used[pg.p]) continue;
+      used[pg.p] = 1; picked.push(pg);
+    }
+    picked.sort(function (a, b) { return a.p - b.p; });
+    var rows = [], prevS = 0;
+    picked.forEach(function (pg, pi) {
+      var left = pg.c, s = pg.s, a = pg.a, first = true;
+      while (left > 0 && s <= 114) {
+        rows.push({ s: s, a: a, ok: null, head: s !== prevS, pg: pg.p, pgFirst: first });
+        first = false;
+        prevS = s;
+        left--; a++;
+        if (a > countOf(s)) { s++; a = 1; }
+      }
+      rows[rows.length - 1].pgLast = true;
+    });
+    return { pages: picked, rows: rows, done: false };
+  }
+
+  /* ---------- شاشة الاختبار ---------- */
+  function renderJuzPick() {
+    exJuzNow();
+    setTitle('اختار الجزء');
+    var out = '<button type="button" class="hfz-back2" id="hfx-jback">رجوع</button><div class="hfx-juzgrid">';
+    for (var j = 1; j <= 30; j++) {
+      var passed = exPassedFor(j);
+      out += '<button type="button" class="hfx-juzb' + (j === exJuz ? ' on' : '') + (passed ? ' done' : '') + '" data-j="' + j + '">' +
+        '<span class="hfx-juzn">' + ar(j) + '</span>' +
+        (j === 30 ? '<span class="hfx-juzl">عمّ</span>' : j === 29 ? '<span class="hfx-juzl">تبارك</span>' : '') +
+        (passed ? '<span class="hfx-juzk">✓</span>' : '') + '</button>';
+    }
+    out += '</div><p class="hfx-sub" style="margin-top:12px">الاختبار والشهادة بيتغيّروا حسب الجزء اللي تختاره.</p>';
+    body.innerHTML = out;
+    body.querySelector('#hfx-jback').addEventListener('click', function () { screen = 'exam'; render(); });
+    body.querySelectorAll('.hfx-juzb').forEach(function (b) {
+      b.addEventListener('click', function () { exSetJuz(+b.dataset.j); screen = 'exam'; render(); });
+    });
+  }
+  function renderExam() {
+    exJuzNow();
+    setTitle('اختبار الجزء');
+    var e = exState(), done = exPassedCount(), nx = exNext();
+    var out = '<div class="hfz-box"><div class="hfx-juzrow"><p class="hfz-lab" style="margin:0">اختبار إتمام جزء ' + juzLabel(exJuz) + '</p>' +
+      '<button type="button" class="hfz-link" id="hfx-juz">غيّر الجزء</button></div>' +
+      '<div class="hfx-prog"><i style="width:' + Math.round(done / EXN * 100) + '%"></i></div>' +
+      '<p class="hfx-sub">خلصت ' + ar(done) + ' من ' + ar(EXN) + ' مراحل</p></div>';
+    for (var i = 1; i <= EXN; i++) {
+      var o = e.st[i], open = exOpen(i);
+      var stat = o.pass ? 'خلصت' + (o.best ? ' · ' + pct(o.best) : '') : (open ? (o.best ? 'حاولت · ' + pct(o.best) : 'مفتوحة') : 'مقفولة');
+      out += '<button type="button" class="hfx-row' + (o.pass ? ' ok' : '') + (open ? '' : ' lock') + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '>' +
+        '<span class="hfx-num">' + ar(i) + '</span>' +
+        '<span class="hfx-tx"><b>' + exTitle(i) + '</b><span>' + exHint(i) + '</span></span>' +
+        '<span class="hfx-st">' + stat + '</span></button>';
+    }
+    if (exPassed()) {
+      out += '<button type="button" class="hfz-go" id="hfx-cert">اختبار الجزء خلص — اعرض الشهادة</button>';
+    } else {
+      out += '<p class="hfz-note">الشهادة بتتفتح لما تخلّص المراحل الخمسة بـ' + pct(70) + ' على الأقل.</p>';
+    }
+    out += '<button type="button" class="hfz-ghost" id="hfx-back">رجوع</button>';
+    body.innerHTML = out;
+    body.querySelectorAll('.hfx-row').forEach(function (b) {
+      b.addEventListener('click', function () { if (b.disabled) return; exStart(+b.dataset.i); });
+    });
+    body.querySelector('#hfx-back').addEventListener('click', function () { screen = 'home'; render(); });
+    var jb = body.querySelector('#hfx-juz');
+    if (jb) jb.addEventListener('click', function () { screen = 'juzpick'; render(); });
+    var cb = body.querySelector('#hfx-cert');
+    if (cb) cb.addEventListener('click', function () { ctx.certJ = exJuz; screen = 'cert'; render(); });
+  }
+
+  function exStart(i) {
+    stopAudio();
+    ctx.ex = { i: i, i2: 0, score: 0, ok: 0, total: 0 };
+    if (i === 1) ctx.ex.qs = exGen1();
+    else if (i === 2) ctx.ex.qs = exGen2();
+    else if (i === 3) ctx.ex.qs = exGen3();
+    else if (i === 4) ctx.ex.qs = exGen4();
+    else ctx.ex.qs = exGen5();
+    screen = 'ex' + i;
+    render();
+  }
+
+  function exScorePct(ok, total) { return total ? Math.round(ok * 100 / total) : 0; }
+
+  /* مرحلة ١: كمّل الآية */
+  function renderEx1() {
+    var ex = ctx.ex, q = ex.qs[ex.i2];
+    setTitle(exTitle(1));
+    if (!q) return exFinish(1);
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
+      '<div class="hfz-box"><p class="hfz-lab">كمّل الآية</p><p class="hfx-head">' + esc(q.head) + ' …</p></div>' +
+      '<p class="hfz-lab">اكتب باقي الآية هنا</p>' +
+      '<input id="hfx-in" class="hfz-inp hfx-write" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب هنا" value="' + esc(q.typed) + '"' + (q.done ? ' disabled' : '') + ' />' +
+      (q.done ? '' : '<button type="button" class="hfx-reveal" id="hfx-skip">ورّيني الإجابة</button>') +
+      '<p class="hfz-fb" id="hfx-fb" hidden></p>' +
+      '<div id="hfx-full" hidden><p class="hfx-rev">الآية الصح تحت</p><div class="hfz-ayah">' + esc(ayahText(q.s, q.a, true)) + '</div></div>' +
+      '<button type="button" class="hfz-go" id="hfx-go">' + (q.done ? 'السؤال اللي بعده' : 'صحّح') + '</button>';
+    body.innerHTML = out;
+    var inp = body.querySelector('#hfx-in'), fb = body.querySelector('#hfx-fb'), full = body.querySelector('#hfx-full'), go = body.querySelector('#hfx-go');
+    if (q.done) {
+      fb.hidden = false;
+      fb.className = 'hfz-fb' + (q.ok ? '' : ' bad');
+      fb.textContent = q.ok ? 'صح' : 'للأسف غلط';
+      full.hidden = false;
+    }
+    function judge(skip) {
+      if (q.done) return;
+      q.typed = inp ? inp.value : '';
+      q.ok = skip ? false : exTypedOk(q.typed, q.tail);
+      q.done = true;
+      ex.total++;
+      if (q.ok) ex.ok++;
+      render();
+    }
+    if (go) go.addEventListener('click', function () {
+      if (!q.done) return judge(false);
+      ex.i2++; render();
+    });
+    var sk = body.querySelector('#hfx-skip');
+    if (sk) sk.addEventListener('click', function () { judge(true); });
+    if (inp && !q.done) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') judge(false); });
+  }
+
+  /* مرحلة ٢: رتّب الآيات */
+  function renderEx2() {
+    var ex = ctx.ex, q = ex.qs[ex.i2];
+    setTitle(exTitle(2));
+    if (!q) return exFinish(2);
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
+      '<p class="hfx-sub">رتّب الآيات بالترتيب الصح</p><div class="hfx-order">';
+    q.order.forEach(function (it, pos) {
+      out += '<div class="hfx-item' + (q.done ? (it.i === pos ? ' ok' : ' bad') : '') + '">' +
+        '<span class="hfx-txt">' + esc(ayahText(it.s, it.a, true)) + (q.done && it.i !== pos ? '<i class="hfx-fix">مكانها ' + ar(it.i + 1) + '</i>' : '') + '</span>' +
+        (q.done ? '' : '<span class="hfx-mv"><button type="button" class="hfx-up" data-p="' + pos + '"' + (pos === 0 ? ' disabled' : '') + ' aria-label="فوق">▲</button>' +
+          '<button type="button" class="hfx-dn" data-p="' + pos + '"' + (pos === q.order.length - 1 ? ' disabled' : '') + ' aria-label="تحت">▼</button></span>') +
+        '</div>';
+    });
+    out += '</div>';
+    if (q.done) out += exVerdict(q.right === 5) + '<p class="hfx-sub">' + ar(q.right) + ' من ' + ar(5) + ' في مكانهم</p>';
+    out += '<button type="button" class="hfz-go" id="hfx-go">' + (q.done ? 'السؤال اللي بعده' : 'خلّصت الترتيب') + '</button>';
+    body.innerHTML = out;
+    body.querySelectorAll('.hfx-up,.hfx-dn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = +b.dataset.p, d = b.classList.contains('hfx-up') ? -1 : 1, t = q.order[p];
+        q.order[p] = q.order[p + d]; q.order[p + d] = t;
+        render();
+      });
+    });
+    body.querySelector('#hfx-go').addEventListener('click', function () {
+      if (!q.done) {
+        q.right = 0;
+        q.order.forEach(function (it, pos) { if (it.i === pos) q.right++; });
+        q.done = true;
+        ex.ok += q.right; ex.total += 5;
+        render();
+        return;
+      }
+      ex.i2++; render();
+    });
+  }
+
+  /* مرحلة ٣: أوائل الآيات — اختار الآية اللي بعدها */
+  function renderEx3() {
+    var ex = ctx.ex, q = ex.qs[ex.i2];
+    setTitle(exTitle(3));
+    if (!q) return exFinish(3);
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
+      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + esc(ayahText(q.s, q.a, false)) + '<i class="hfz-num" style="margin-inline-start:10px">' + ar(q.a) + '</i></div></div>' +
+      '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
+    q.opts.forEach(function (o, k) {
+      var cls = 'hfz-opt';
+      if (q.done) {
+        if (o.s === q.right.s && o.a === q.right.a) cls += ' ok';
+        else if (k === q.pick) cls += ' bad';
+      }
+      out += '<button type="button" class="' + cls + '" data-k="' + k + '"' + (q.done ? ' disabled' : '') + '>' + esc(ayahText(o.s, o.a, false)) + '</button>';
+    });
+    if (q.done) out += exVerdict(q.ok);
+    out += '<button type="button" class="hfz-go" id="hfx-go">' + (q.done ? 'السؤال اللي بعده' : 'اختار') + '</button>';
+    body.innerHTML = out;
+    body.querySelectorAll('.hfz-opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.done) return;
+        q.pick = +b.dataset.k;
+        var o = q.opts[q.pick];
+        q.ok = (o.s === q.right.s && o.a === q.right.a);
+        q.done = true; ex.total++; if (q.ok) ex.ok++;
+        render();
+      });
+    });
+    body.querySelector('#hfx-go').addEventListener('click', function () {
+      if (!q.done) return;
+      ex.i2++; render();
+    });
+  }
+
+  /* مرحلة ٤: المتشابهات — الآية دي من أنهي سورة؟ */
+  function renderEx4() {
+    var ex = ctx.ex, q = ex.qs[ex.i2];
+    setTitle(exTitle(4));
+    if (!q) return exFinish(4);
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>متشابهات جزء ' + juzLabel(EXJUZ) + '</span></div>' +
+      '<div class="hfz-ayah">' + esc(ayahText(q.s, q.a, false)) + '<i class="hfz-num" style="margin-inline-start:10px">' + ar(q.a) + '</i></div>' +
+      '<p class="hfz-q" style="margin-top:12px">الآية دي من أنهي سورة؟</p>';
+    q.opts.forEach(function (su, k) {
+      var cls = 'hfz-opt';
+      if (q.done) {
+        if (su === q.right) cls += ' ok';
+        else if (k === q.pick) cls += ' bad';
+      }
+      out += '<button type="button" class="' + cls + '" data-k="' + k + '"' + (q.done ? ' disabled' : '') + '>سورة ' + esc(suraName(su)) + '</button>';
+    });
+    if (q.done) out += exVerdict(q.ok);
+    out += '<button type="button" class="hfz-go" id="hfx-go">' + (q.done ? 'السؤال اللي بعده' : 'اختار') + '</button>';
+    body.innerHTML = out;
+    body.querySelectorAll('.hfz-opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.done) return;
+        q.pick = +b.dataset.k;
+        q.ok = q.opts[q.pick] === q.right;
+        q.done = true; ex.total++; if (q.ok) ex.ok++;
+        render();
+      });
+    });
+    body.querySelector('#hfx-go').addEventListener('click', function () {
+      if (!q.done) return;
+      ex.i2++; render();
+    });
+  }
+
+  /* مرحلة ٥: صفحة كاملة — يسمّعها ويقيّم نفسه آية آية */
+  function renderEx5() {
+    var ex = ctx.ex, s5 = ex.qs;
+    setTitle(exTitle(5));
+    var marked = s5.rows.filter(function (r) { return r.ok !== null; }).length;
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">' + ar(s5.pages.length) + ' صفحات</span><span class="hfx-cnt">' + ar(marked) + ' من ' + ar(s5.rows.length) + '</span></div>' +
+      '<p class="hfx-sub">سمّع الصفحات، وعلّم كل آية صح ولا غلط.</p>';
+    s5.rows.forEach(function (r, k) {
+      if (r.pgFirst) out += '<div class="hfx-pg">صفحة ' + ar(r.pg) + '</div>';
+      if (r.head) out += '<div class="hfx-sura">سورة ' + esc(suraName(r.s)) + '</div>' + (r.a === 1 ? '<p class="hfx-bsm">' + esc(Q.b || '') + '</p>' : '');
+      out += '<div class="hfx-pt' + (r.ok === true ? ' ok' : r.ok === false ? ' bad' : '') + '">' +
+        '<span class="hfx-txt">' + esc(ayahText(r.s, r.a, false)) + '<i class="hfz-num">' + ar(r.a) + '</i></span>' +
+        '<span class="hfx-mk"><button type="button" class="hfx-y' + (r.ok === true ? ' on' : '') + '" data-k="' + k + '" data-v="1">صح</button>' +
+        '<button type="button" class="hfx-n' + (r.ok === false ? ' on' : '') + '" data-k="' + k + '" data-v="0">غلط</button></span></div>';
+    });
+    out += '<button type="button" class="hfz-go" id="hfx-go"' + (marked < s5.rows.length ? ' disabled' : '') + '>خلّصت الصفحات</button>';
+    body.innerHTML = out;
+    body.querySelectorAll('.hfx-y,.hfx-n').forEach(function (b) {
+      b.addEventListener('click', function () {
+        s5.rows[+b.dataset.k].ok = b.dataset.v === '1';
+        render();
+      });
+    });
+    body.querySelector('#hfx-go').addEventListener('click', function () {
+      if (marked < s5.rows.length) return;
+      var e = exState();
+      s5.rows.forEach(function (r) {
+        ex.total++;
+        if (r.ok) { ex.ok++; return; }
+        var key = r.s + ':' + r.a;
+        if (!e.wrong.some(function (w) { return w.s === r.s && w.a === r.a; })) e.wrong.push({ s: r.s, a: r.a, at: today() });
+      });
+      if (e.wrong.length > 300) e.wrong = e.wrong.slice(-300);
+      exFinish(5);
+    });
+  }
+
+  function exBadList(i, ex) {
+    var bad = [], seen = {};
+    function add(s, a) { var k = s + ':' + a; if (seen[k]) return; seen[k] = 1; bad.push({ s: s, a: a }); }
+    if (i === 5) {
+      (ex.qs.rows || []).forEach(function (r) { if (r.ok === false) add(r.s, r.a); });
+    } else if (i === 2) {
+      (ex.qs || []).forEach(function (q) {
+        if (!q.done) return;
+        q.order.forEach(function (it, pos) { if (it.i !== pos) add(it.s, it.a); });
+      });
+    } else {
+      (ex.qs || []).forEach(function (q) { if (q.done && !q.ok) add(q.s, q.a); });
+    }
+    return bad.slice(0, 60);
+  }
+  function exFinish(i) {
+    stopAudio();
+    var ex = ctx.ex, score = exScorePct(ex.ok, ex.total);
+    exSave(i, score);
+    ctx.exRes = { i: i, score: score, ok: ex.ok, total: ex.total, bad: exBadList(i, ex) };
+    screen = 'exres';
+    render();
+  }
+  /* نسبة الجزء = متوسط أفضل نتيجة في الخمس مراحل */
+  function exJuzScore(j) {
+    var e = exStateFor(j), n = 0, sum = 0;
+    for (var i = 1; i <= EXN; i++) { if (e.st[i].best > 0) { sum += e.st[i].best; n++; } }
+    return n ? Math.round(sum / n) : 0;
+  }
+
+  function pct(n) { return '<span dir="ltr" class="pct">' + ar(n) + '٪</span>'; }
+  function exGrade(sc) {
+    if (sc >= 90) return { name: 'ممتاز', cls: 'g-a' };
+    if (sc >= 80) return { name: 'جيد جدًا', cls: 'g-b' };
+    if (sc >= 65) return { name: 'جيد', cls: 'g-c' };
+    if (sc >= 50) return { name: 'مقبول', cls: 'g-d' };
+    return { name: 'ضعيف — محتاج تراجع تاني', cls: 'g-e' };
+  }
+  function exBadHtml(bad) {
+    if (!bad || !bad.length) return '';
+    var by = {}, order = [];
+    bad.forEach(function (b) {
+      var n = suraName(b.s);
+      if (!by[n]) { by[n] = []; order.push(n); }
+      by[n].push(b.a);
+    });
+    Object.keys(by).forEach(function (n) { by[n].sort(function (x, y) { return x - y; }); });
+    var lines = order.map(function (n) {
+      var nums = by[n].map(function (a, k) { return '<span class="hfx-nb">' + (k ? 'و' : '') + ar(a) + '</span>'; }).join(' ');
+      return '<div class="hfx-badrow"><span>' + esc(n) + '</span><span class="hfx-badnums">' + nums + '</span></div>';
+    }).join('');
+    return '<div class="hfx-bad"><p class="hfx-bad-h">آيات غلطت فيها</p>' + lines + '</div>';
+  }
+  function renderExRes() {
+    var r = ctx.exRes || { i: 1, score: 0, ok: 0, total: 0, bad: [] };
+    var pass = r.score >= EXPASS;
+    var g = exGrade(r.score);
+    setTitle(g.name);
+    var msg = pass
+      ? (r.i < EXN ? 'المرحلة اللي بعدها اتفتحت.' : 'عدّيت الخمس مراحل — الشهادة اتفتحت.')
+      : 'راجع الآيات دي تاني.';
+    var out = '<div class="hfz-done">' +
+      '<p class="hfz-lab">' + exTitle(r.i) + '</p>' +
+      '<p class="hfz-score">' + pct(r.score) + '</p>' +
+      (pass ? '<p class="hfx-verdict ' + g.cls + '">' + g.name + '</p>' : '') +
+      '<p>' + esc(msg) + '</p>' +
+      (pass ? '' : '<p class="hfx-gate">لازم ' + pct(70) + ' على الأقل لإتمام المرحلة والحصول على الشهادة.</p>' + exBadHtml(r.bad));
+    if (pass && r.i < EXN) out += '<button type="button" class="hfz-go" id="hfx-next">المرحلة ' + ar(r.i + 1) + ' — ' + exTitle(r.i + 1) + '</button>';
+    if (pass && r.i === EXN) out += '<button type="button" class="hfz-go" id="hfx-cert">اعرض الشهادة</button>';
+    if (!pass) out += '<button type="button" class="hfz-go" id="hfx-retry">أعد المرحلة</button>';
+    out += '<button type="button" class="hfz-ghost" id="hfx-hub">رجوع للاختبار</button></div>';
+    body.innerHTML = out;
+    var n = body.querySelector('#hfx-next');
+    if (n) n.addEventListener('click', function () { exStart(r.i + 1); });
+    var c = body.querySelector('#hfx-cert');
+    if (c) c.addEventListener('click', function () { ctx.certJ = exJuz; screen = 'cert'; render(); });
+    var rt = body.querySelector('#hfx-retry');
+    if (rt) rt.addEventListener('click', function () { exStart(r.i); });
+    body.querySelector('#hfx-hub').addEventListener('click', function () { screen = 'exam'; render(); });
+  }
+
+  /* ---------- شهادة الجزء ---------- */
+  /* تصميم رسمي: لوحة اسم أخضر زمردي بإطار ذهبي متعدد الطبقات، الآية في
+     مساحة مستقلة بخط مصحفي، ختم مؤسسي أسفل الشمال، تاريخ أسفل اليمين.
+     الآية (الإسراء ٩) نصها من quran.js حرفيًا، ومحبوكة خارج الكانفس عشان
+     التشكيل يقعد على حروفه (كانفس المتصفح بيرفع الحركات فوق الكلمة). */
+  var CERT = {
+    src: 'cert-juz.jpg', w: 1080, h: 1080,
+    green: '#123a20', gold: '#8a6a1e', goldLt: '#c8a24c', goldName: '#e7cd86', orn: '#b08a2e', bronze: '#6b4a10', maxW: 700,
+    ayah: { src: 'cert-ayah.png', w: 780, top: 492 },
+    bsm: { src: 'cert-bsm.png', w: 150, y: 236 },
+    seal: { x: 214, y: 800, r: 60 },
+    plate: { x1: 226, x2: 854, y1: 344, y2: 438 },
+    lines: [
+      { id: 'bsm', y: 236, size: 25, font: 'Amiri', weight: 400, color: 'green' },
+      { id: 'title', y: 286, size: 34, font: 'Cairo', weight: 800, color: 'green', maxW: 800 },
+      { id: 'grant', y: 322, size: 20, font: 'Cairo', weight: 600, color: 'gold' },
+      { id: 'name', y: 391, size: 58, font: 'Rakkas', weight: 400, color: 'bronze', fb: '"Cairo", sans-serif', maxW: 500 },
+      { id: 'honor', y: 476, size: 22, font: 'Cairo', weight: 700, color: 'green', maxW: 820 },
+      { id: 'dua', y: 718, size: 23, font: 'Amiri', weight: 400, color: 'green' },
+      { id: 'date', y: 766, size: 20, font: 'Cairo', weight: 700, color: 'gold' }
+    ]
+  };
+  var certImg = null, certAyah = null, certBsm = null;
+  function loadImg(src) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { rej(new Error(src)); };
+      im.src = src;
+    });
+  }
+  function loadCert() {
+    var a = certImg ? Promise.resolve(certImg) : loadImg(CERT.src).then(function (im) { certImg = im; return im; });
+    var b = certAyah ? Promise.resolve(certAyah) : loadImg(CERT.ayah.src).then(function (im) { certAyah = im; return im; }).catch(function () { return null; });
+    var c = certBsm ? Promise.resolve(certBsm) : loadImg(CERT.bsm.src).then(function (im) { certBsm = im; return im; }).catch(function () { return null; });
+    return Promise.all([a, b, c]);
+  }
+  function juzLabel(j) {
+    if (j === 30) return 'عمّ';
+    if (j === 29) return 'تبارك';
+    return ar(j);
+  }
+  function siteStamp() {
+    var d = new Date();
+    return ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear();
+  }
+  function hijriToday() {
+    try {
+      var o = JSON.parse(localStorage.getItem('timings.v1') || 'null');
+      if (o && o.stamp === siteStamp() && o.today && o.today.hijri) {
+        var t = String(o.today.hijri).replace(/[\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
+        t = t.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
+        t = t.replace(/\s*هـ\s*$/, '');
+        var w = t.split(' ');
+        if (w.length > 1 && /^(السبت|الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه)$/.test(w[0])) w.shift();
+        t = w.join(' ').replace(/\d/g, function (d) { return AR[+d]; });
+        if (t) return t;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      var f = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
+      return f.format(new Date()).replace('هـ', '').trim();
+    } catch (e2) { return ''; }
+  }
+  function gregToday() {
+    try {
+      var f = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+      return f.format(new Date());
+    } catch (e) { return ''; }
+  }
+  function fontOf(spec, size) {
+    return spec.weight + ' ' + size + 'px "' + spec.font + '", ' + (spec.fb || 'sans-serif');
+  }
+  function fitText(ctx, text, spec, maxW) {
+    var size = spec.size;
+    ctx.font = fontOf(spec, size);
+    while (size > 12 && ctx.measureText(text).width > maxW) {
+      size -= 1;
+      ctx.font = fontOf(spec, size);
+    }
+    return size;
+  }
+  /* ---------- أسماء الأجزاء ---------- */
+  var JUZ_ORD = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرين',
+    'الحادي والعشرين', 'الثاني والعشرين', 'الثالث والعشرين', 'الرابع والعشرين', 'الخامس والعشرين', 'السادس والعشرين', 'السابع والعشرين', 'الثامن والعشرين', 'التاسع والعشرين', 'الثلاثين'];
+  function juzOrd(j) { return JUZ_ORD[j] || ar(j); }
+  function allJuzDone() {
+    for (var j = 1; j <= EXJUZ; j++) if (!exPassedFor(j)) return false;
+    return true;
+  }
+  function juzPart(j) {
+    if (j === 30) return 'جزء عمّ';
+    if (j === 29) return 'جزء تبارك';
+    return 'الجزء ' + juzOrd(j);
+  }
+  function certTitle(j) {
+    return allJuzDone() ? 'شهادة إتمام حفظ القرآن الكريم' : 'شهادة إتمام حفظ ' + juzPart(j);
+  }
+  function certHonor(j) {
+    return allJuzDone() ? 'تكريمًا لإتمام حفظ كتاب الله تعالى' : 'تكريمًا لإتمام حفظ ' + juzPart(j);
+  }
+  /* ---------- رسومات الشهادة ---------- */
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function star8(ctx, cx, cy, ro, ri) {
+    ctx.beginPath();
+    for (var i = 0; i < 16; i++) {
+      var rr2 = (i % 2 === 0) ? ro : ri;
+      var a = -Math.PI / 2 + i * Math.PI / 8;
+      var px = cx + rr2 * Math.cos(a), py = cy + rr2 * Math.sin(a);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+  /* نقشة نباتية صغيرة في نهاية لوحة الاسم */
+  function plateOrn(ctx, cx, cy, dir) {
+    ctx.save();
+    ctx.strokeStyle = CERT.orn; ctx.fillStyle = CERT.orn;
+    ctx.lineWidth = 1.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    /* نقشة نباتية متناظرة: ساق رأسية وثلاث ورقات على كل ناحية */
+    ctx.beginPath(); ctx.moveTo(cx, cy - 30); ctx.lineTo(cx, cy + 30); ctx.stroke();
+    var ys = [-19, 0, 19], sz = [15, 19, 15], i;
+    for (i = 0; i < 3; i++) {
+      var y0 = cy + ys[i], L = sz[i];
+      var k, sg;
+      for (k = 0; k < 2; k++) {
+        sg = k === 0 ? -1 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, y0);
+        ctx.quadraticCurveTo(cx + dir * L * 0.55, y0 + sg * L * 0.55, cx + dir * L, y0 + sg * 2);
+        ctx.quadraticCurveTo(cx + dir * L * 0.5, y0 + sg * 1.5, cx, y0);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.beginPath(); ctx.arc(cx, cy - 30, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy + 30, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  /* لوحة اسم الحافظ: أخضر زمردي + إطار ذهبي متعدد الطبقات */
+  function drawPlate(ctx) {
+    var p = CERT.plate, x = p.x1, y = p.y1, w = p.x2 - p.x1, h = p.y2 - p.y1, cy = y + h / 2;
+    ctx.save();
+    /* ورق عاجي أخف من الخلفية شوية عشان اللوحة تبان */
+    rr(ctx, x, y, w, h, 12);
+    ctx.fillStyle = '#fbf6e7'; ctx.fill();
+    ctx.strokeStyle = CERT.orn; ctx.lineWidth = 1.8; ctx.stroke();
+    rr(ctx, x + 5.5, y + 5.5, w - 11, h - 11, 8); ctx.lineWidth = 0.9; ctx.stroke();
+    plateOrn(ctx, x + 36, cy, 1);
+    plateOrn(ctx, x + w - 36, cy, -1);
+    ctx.restore();
+  }
+  /* الختم: دائرة ذهبية رفيعة، «حفظني» فوق و«موقع آذان» تحت ونجمة ثمانية في النص */
+  function drawSeal(ctx) {
+    var cx = CERT.seal.x, cy = CERT.seal.y, r = 60;
+    ctx.save();
+    ctx.strokeStyle = CERT.gold; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(cx, cy, r - 7, 0, Math.PI * 2); ctx.stroke();
+    star8(ctx, cx, cy, 13, 9);
+    ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.fillStyle = CERT.gold; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    ctx.font = '700 18px "Cairo", sans-serif';
+    ctx.fillText('حفظني', cx, cy - 31);
+    ctx.font = '700 14px "Cairo", sans-serif';
+    ctx.fillText('موقع آذان', cx, cy + 32);
+    ctx.restore();
+  }
+  /* زخرفة جانبية بسيطة على جنب الآية */
+  function ayahOrn(ctx, cx, cy) {
+    ctx.save();
+    ctx.strokeStyle = CERT.goldLt; ctx.fillStyle = CERT.goldLt; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, cy - 58); ctx.lineTo(cx, cy - 12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy + 12); ctx.lineTo(cx, cy + 58); ctx.stroke();
+    star8(ctx, cx, cy, 9, 4.6); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy - 58, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy + 58, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function ensureFonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load('400 25px Amiri'), document.fonts.load('400 23px Amiri'),
+      document.fonts.load('800 62px Cairo'), document.fonts.load('800 34px Cairo'),
+      document.fonts.load('700 23px Cairo'), document.fonts.load('600 22px Cairo'),
+      document.fonts.load('600 20px Cairo'), document.fonts.load('600 18px Cairo'),
+      document.fonts.load('700 17px Cairo'), document.fonts.load('700 12px Cairo'),
+      document.fonts.load('400 54px "Rakkas"'), document.fonts.load('700 54px "Aref Ruqaa"'),
+      document.fonts.load('700 54px "Amiri Cert"'), document.fonts.load('700 54px "El Messiri"'),
+      document.fonts.load('700 54px "Reem Kufi"'), document.fonts.load('400 54px "Aref Ruqaa Ink"'),
+      document.fonts.load('400 54px "Jomhuria"'), document.fonts.load('400 54px "Lalezar"')
+    ]).catch(function () { });
+  }
+  var certBase = null, certBaseKey = '', nameOff = null;
+  function certNameSpec() {
+    for (var i = 0; i < CERT.lines.length; i++) if (CERT.lines[i].id === 'name') return CERT.lines[i];
+    return null;
+  }
+  function drawCertBase(j) {
+    var cv = document.createElement('canvas');
+    cv.width = CERT.w; cv.height = CERT.h;
+    var ctx = cv.getContext('2d');
+    if (certImg) ctx.drawImage(certImg, 0, 0, CERT.w, CERT.h);
+    else { ctx.fillStyle = '#faf3e1'; ctx.fillRect(0, 0, CERT.w, CERT.h); }
+    var text = {
+      bsm: (Q && Q.b) ? Q.b : '',
+      title: certTitle(j),
+      grant: 'تُمنح هذه الشهادة إلى',
+      honor: certHonor(j),
+      dua: 'اللهم اجعله شفيعًا له يوم القيامة',
+      date: hijriToday() + ' هـ ، ' + gregToday() + ' م'
+    };
+    ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
+    for (var i = 0; i < CERT.lines.length; i++) {
+      var sp = CERT.lines[i], tx = text[sp.id];
+      if (sp.id === 'name') continue;
+      if (sp.id === 'bsm' && certBsm) continue;
+      if (!tx) continue;
+      var size = fitText(ctx, tx, sp, sp.maxW || CERT.maxW);
+      ctx.font = fontOf(sp, size);
+      ctx.fillStyle = CERT[sp.color];
+      if (sp.align === 'right') {
+        ctx.textAlign = 'right';
+        ctx.fillText(tx, sp.x || CERT.w - 90, sp.y);
+        ctx.textAlign = 'center';
+      }
+      else ctx.fillText(tx, CERT.w / 2, sp.y);
+    }
+    if (certBsm) {
+      var bw = CERT.bsm.w;
+      var bh = Math.round(bw * certBsm.height / certBsm.width);
+      ctx.drawImage(certBsm, (CERT.w - bw) / 2, Math.round(CERT.bsm.y - bh / 2), bw, bh);
+    }
+    if (certAyah) {
+      var aw = CERT.ayah.w;
+      var ah = Math.round(aw * certAyah.height / certAyah.width);
+      ctx.drawImage(certAyah, (CERT.w - aw) / 2, CERT.ayah.top, aw, ah);
+      ayahOrn(ctx, (CERT.w - aw) / 2 - 30, CERT.ayah.top + ah / 2);
+      ayahOrn(ctx, (CERT.w + aw) / 2 + 30, CERT.ayah.top + ah / 2);
+    }
+    drawPlate(ctx);
+    drawSeal(ctx);
+    return cv;
+  }
+  /* اسم الحافظ ذهبي وسط اللوحة */
+  function drawCertName(ctx, name, shine) {
+    var sp = certNameSpec();
+    if (!sp || !name) return;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.textBaseline = 'alphabetic';
+    var size = fitText(ctx, name, sp, sp.maxW || CERT.maxW);
+    ctx.font = fontOf(sp, size);
+    var m = ctx.measureText(name);
+    var asc = Math.ceil(m.actualBoundingBoxAscent || size * 0.8);
+    var desc = Math.ceil(m.actualBoundingBoxDescent || size * 0.35);
+    var w = Math.ceil(m.width) + 30;
+    var pad = 6, h = asc + desc + pad * 2;
+    if (!nameOff) nameOff = document.createElement('canvas');
+    var off = nameOff;
+    if (off.width !== w || off.height !== h) { off.width = w; off.height = h; }
+    var o = off.getContext('2d');
+    o.clearRect(0, 0, w, h);
+    o.textAlign = 'center'; o.direction = 'rtl'; o.textBaseline = 'alphabetic';
+    o.font = ctx.font;
+    var metal = (sp.color === 'bronze');
+    if (metal) {
+      /* طبقة غامقة تحتها = عمق، وبعدين تدرّج ذهبي فاتح فوق = معدن */
+      o.fillStyle = '#6f5213';
+      o.fillText(name, w / 2, pad + asc + 1.6);
+      var g = o.createLinearGradient(0, pad, 0, pad + asc + desc);
+      g.addColorStop(0, '#fbeec2'); g.addColorStop(0.22, '#e6c877');
+      g.addColorStop(0.62, '#c39b3c'); g.addColorStop(1, '#9d7724');
+      o.fillStyle = g;
+    } else o.fillStyle = CERT[sp.color];
+    o.fillText(name, w / 2, pad + asc);
+    var baseY = sp.y + (asc - desc) / 2;
+    ctx.drawImage(off, Math.round(CERT.w / 2 - w / 2), Math.round(baseY - (pad + asc)));
+    ctx.restore();
+  }
+  function drawCert(canvas, name, j, shine) {
+    var key = String(j) + '|' + String(allJuzDone());
+    if (!certBase || certBaseKey !== key) { certBase = drawCertBase(j); certBaseKey = key; }
+    var ctx = canvas.getContext('2d');
+    if (canvas.width !== CERT.w || canvas.height !== CERT.h) { canvas.width = CERT.w; canvas.height = CERT.h; }
+    ctx.clearRect(0, 0, CERT.w, CERT.h);
+    ctx.drawImage(certBase, 0, 0);
+    drawCertName(ctx, name, (shine === undefined ? null : shine));
+  }
+
   /* ---------- نسخة احتياطية ---------- */
   function backupFile() {
     var data = { app: 'azan', kind: 'hifz', v: 1, at: new Date().toISOString(), state: S };
@@ -697,9 +1627,83 @@
     S.items = st.items;
     S.juz = (st.juz && typeof st.juz === 'object') ? st.juz : {};
     S.log = (st.log && typeof st.log === 'object') ? st.log : {};
+    S.exam = (st.exam && typeof st.exam === 'object') ? st.exam : {};
+    if (st.exj >= 1 && st.exj <= 30) S.exj = st.exj | 0;
     clampCur();
     save();
     return true;
+  }
+
+
+  function renderCert(j) {
+    setTitle('شهادة الجزء');
+    var st = state();
+    body.innerHTML =
+      '<div class="hfz-cert">' +
+        '<canvas id="hfz-cert-cv" class="hfz-cert-cv"></canvas>' +
+        '<p class="hfz-congrats">ألف مبروك 🤍</p>' +
+        '<p class="hfz-dua">ولا تنسونا من صالح دعائكم</p>' +
+        '<label class="hfz-lab" for="hfz-cert-name" style="margin-top:12px">اسمك على الشهادة</label>' +
+        '<input id="hfz-cert-name" class="hfz-inp" type="text" maxlength="40" value="" placeholder="اكتب اسمك" autocomplete="off" />' +
+        '<p class="hfz-cert-note" id="hfz-cert-note" hidden>اكتب اسمك الأول عشان تنزّل الشهادة</p>' +
+        '<button type="button" class="hfz-go" id="hfz-cert-dl">نزّل الشهادة</button>' +
+      '</div>';
+    var cv = document.getElementById('hfz-cert-cv');
+    var inp = document.getElementById('hfz-cert-name');
+    var note = document.getElementById('hfz-cert-note');
+    var reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { reduced = false; }
+    var alive = true, rafId = 0, timerId = 0;
+    function nm() { return (inp.value || '').trim(); }
+    function staticPaint() { drawCert(cv, nm(), j); }
+    function cycle() {
+      if (!alive || !document.body.contains(cv)) return;
+      if (reduced) { staticPaint(); return; }
+      var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+      var DUR = 1100;
+      function step() {
+        if (!alive || !document.body.contains(cv)) return;
+        var now = (window.performance && performance.now) ? performance.now() : Date.now();
+        var p = (now - t0) / DUR;
+        if (p >= 1) { staticPaint(); timerId = setTimeout(cycle, 3400); return; }
+        drawCert(cv, nm(), j, Math.max(0, Math.min(1, p)));
+        rafId = requestAnimationFrame(step);
+      }
+      rafId = requestAnimationFrame(step);
+    }
+    function paint() {
+      var v = nm();
+      if (v && note) note.hidden = true;
+      ensureFonts().then(function () {
+        if (!alive) return;
+        staticPaint();
+        cycle();
+      });
+    }
+    loadCert().then(paint).catch(paint);
+    inp.addEventListener('input', paint);
+    document.getElementById('hfz-cert-dl').addEventListener('click', function () {
+      var typed = (inp.value || '').trim();
+      if (!typed) {
+        if (note) note.hidden = false;
+        try { inp.focus(); } catch (e) { /* ignore */ }
+        return;
+      }
+      st.name = typed;
+      st.certs = st.certs || {};
+      st.certs[j] = today();
+      save();
+      staticPaint();
+      cv.toBlob(function (blob) {
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'azan-shahada-juz-' + j + '.png';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} a.remove(); }, 1500);
+        if (alive) timerId = setTimeout(cycle, 1200);
+      }, 'image/png');
+    });
   }
 
   function renderDone() {
@@ -723,6 +1727,14 @@
       '</div>';
     body.querySelector('#hfz-fin').addEventListener('click', close);
   }
+
+  /* هوك لصفحة المعاينة المخفية cert-test.html — مش مستخدم في الموقع نفسه */
+  window.AzanCertPreview = function (canvas, name, j) {
+    return loadCert().then(function () { return ensureFonts(); }).then(function () {
+      drawCert(canvas, name || '', (j >= 1 && j <= 30) ? (j | 0) : 30);
+      return true;
+    });
+  };
 
   /* ---------- تشغيل ---------- */
   function boot() {
