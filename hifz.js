@@ -426,6 +426,24 @@
     var due = dueList();
     var dueTxt = due.length ? (ar(due.length) + (due.length <= 10 ? ' آيات' : ' آية')) : '';
     var cd = certDue();
+    /* كارت المراجعة: رسالة أولًا، وبعدها «تمت المراجعة»، وبعدها المستحق، وأخيرًا سطر «لسه محفظتش» */
+    var revCard = '';
+    if (ctx.revMsg) {
+      revCard = '<div class="hfz-box"><p class="hfz-lab">مراجعة النهارده</p>' +
+        '<p class="hfz-note" style="margin:0 0 10px">' + esc(ctx.revMsg) + '</p><div class="hfz-now">' +
+        (due.length ? '<button type="button" class="hfz-link" id="hfz-rev-due">راجع المستحق</button>' : '') +
+        '<button type="button" class="hfz-link" id="hfz-rev-ok">تمام</button></div></div>';
+    } else if (revDoneToday() && revListToday().length) {
+      revCard = '<div class="hfz-box"><p class="hfz-lab">مراجعة النهارده</p>' +
+        '<div class="hfz-now"><b class="hfz-revdone">تمت المراجعة</b>' +
+        '<button type="button" class="hfz-link" id="hfz-rev-again">راجع تاني</button></div></div>';
+    } else if (due.length) {
+      revCard = '<div class="hfz-box"><p class="hfz-lab">مراجعة النهارده</p>' +
+        '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
+        '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div></div>';
+    } else if (!hasAnyItems()) {
+      revCard = '<p class="hfz-empty">لسه محفظتش — ابدأ درس النهارده</p>';
+    }
     body.innerHTML =
       /* ١ — موضع الحفظ الحالي */
       '<div class="hfz-box">' +
@@ -448,22 +466,7 @@
           : (exPassed() ? '' : '<p class="hfz-note">الاختبار على ' + juzPart(exJuz) + '.</p>')) +
       '</div>' +
       /* ٣ — مراجعة النهارده */
-      ((revDoneToday() && revListToday().length) ? '<div class="hfz-box">' +
-        '<p class="hfz-lab">مراجعة النهارده</p>' +
-        '<div class="hfz-now"><b class="hfz-revdone">تمت المراجعة</b>' +
-        '<button type="button" class="hfz-link" id="hfz-rev-again">راجع تاني</button></div>' +
-      '</div>'
-        : (due.length ? '<div class="hfz-box">' +
-          '<p class="hfz-lab">مراجعة النهارده</p>' +
-          '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
-          '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div>' +
-        '</div>'
-          : (ctx.revMsg ? '<div class="hfz-box">' +
-            '<p class="hfz-lab">مراجعة النهارده</p>' +
-            '<p class="hfz-note" style="margin:0 0 10px">' + esc(ctx.revMsg) + ' نراجع آيات مستحقة؟</p>' +
-            '<button type="button" class="hfz-link" id="hfz-rev-due">راجع المستحق</button>' +
-          '</div>'
-            : (!hasAnyItems() ? '<p class="hfz-empty">لسه محفظتش — ابدأ درس النهارده</p>' : '')))) +
+      revCard +
       /* ٤ — إعدادات الدرس */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">كام آية في اليوم؟</p>' +
@@ -485,7 +488,7 @@
         '<p class="hfz-lab">الشهادة</p>' +
         '<div class="hfz-now"><b>شهادة ' + juzPart(exJuz) + ' — ' + (exPassed() ? 'مفتوحة' : 'مقفولة') + '</b>' +
         (exPassed() ? '<button type="button" class="hfz-link" id="hfz-cert-mine">اعرضها</button>' : '') + '</div>' +
-        (exPassed() ? '' : '<p class="hfz-note">بتتفتح لما تخلّص المراحل الخمسة بـ' + pct(70) + ' على الأقل.</p>') +
+        '<p class="hfz-note">' + certHintText() + '</p>' +
         (cd && cd !== exJuz ? '<div class="hfz-now" style="margin-top:10px"><b>شهادة ' + juzPart(cd) + ' جاهزة</b>' +
           '<button type="button" class="hfz-link" id="hfz-cert-open">اعرضها</button></div>' : '') +
       '</div>' +
@@ -503,9 +506,21 @@
     body.querySelector('#hfz-close2').addEventListener('click', close);
     var rga = body.querySelector('#hfz-rev-again');
     if (rga) rga.addEventListener('click', function () {
+      var oldTxt = rga.textContent;
       rga.disabled = true; rga.textContent = 'بنجهّز…';    /* رد فعل فوري */
-      setTimeout(function () { startReview(revListToday()); }, 30);
+      setTimeout(function () {
+        try {
+          startReview(revListToday());
+        } catch (err) {
+          try { ctx.revMsg = 'حصلت مشكلة في تجهيز المراجعة — جرّب تاني.'; screen = 'home'; render(); } catch (e2) { /* ignore */ }
+        } finally {
+          var still = document.getElementById('hfz-rev-again');
+          if (still) { still.disabled = false; still.textContent = oldTxt; }   /* الزرار ما يعلقش أبدًا */
+        }
+      }, 30);
     });
+    var rok = body.querySelector('#hfz-rev-ok');
+    if (rok) rok.addEventListener('click', function () { ctx.revMsg = ''; render(); });
     var rd = body.querySelector('#hfz-rev-due');
     if (rd) rd.addEventListener('click', function () {
       var dl = dueList();
@@ -769,7 +784,15 @@
 
   function startReview(due) {
     stopAudio();
-    if (!due || !due.length) return;
+    var list = (due && due.length) ? due : null;
+    if (!list) { try { list = revListToday(); } catch (e) { list = null; } }
+    if (!list || !list.length) { try { list = dueList(); } catch (e2) { list = null; } }
+    if (!list || !list.length) {
+      ctx.revMsg = 'مفيش آيات محفوظة للمراجعة دلوقتي.';
+      screen = 'home'; render();
+      return false;
+    }
+    due = list;
     ctx.mode = 'review';
     ctx.revList = due;
     ctx.list = due;
@@ -798,6 +821,7 @@
     }
     ctx.revMsg = '';
     screen = 'test'; render();
+    return true;
   }
 
   function renderTest() {
@@ -987,6 +1011,13 @@
   function exOpen(i) { var e = exState(); if (i === 1) return true; return !!e.st[i - 1].pass; }
   function exNext() { var e = exState(); for (var i = 1; i <= EXN; i++) if (!e.st[i].pass) return i; return 0; }
   function exPassedCount() { var e = exState(), n = 0; for (var i = 1; i <= EXN; i++) if (e.st[i].pass) n++; return n; }
+  /* صياغة كارت الشهادة: كم مرحلة فاضلة */
+  function certHintText() {
+    if (exPassed()) return 'شهادتك جاهزة — اكتب اسمك واطبعها.';
+    var left = EXN - exPassedCount();
+    if (left <= 1) return 'فاضل مرحلة واحدة على شهادتك — عدّي ' + pct(70) + ' وهتلاقيها هنا باسمك.';
+    return 'فاضل ' + ar(left) + ' مراحل على شهادتك — عدّي ' + pct(70) + ' في كل واحدة وهتلاقيها هنا باسمك.';
+  }
   function exSave(i, score) {
     var e = exState(), o = e.st[i];
     if (score > o.best) o.best = score;
