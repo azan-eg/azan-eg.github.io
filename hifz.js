@@ -447,7 +447,7 @@
       (due.length || revDoneToday() ? '<div class="hfz-box">' +
         '<p class="hfz-lab">مراجعة النهارده</p>' +
         (revDoneToday()
-          ? '<div class="hfz-now"><b class="hfz-revdone">تم المراجعة</b>' +
+          ? '<div class="hfz-now"><b class="hfz-revdone">تمت المراجعة</b>' +
             '<button type="button" class="hfz-link" id="hfz-rev-again">راجع تاني</button></div>'
           : '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
             '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div>') +
