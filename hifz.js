@@ -372,6 +372,7 @@
     if (screen === 'juzpick') return renderJuzPick();
     if (screen === 'exam') return renderExam();
     if (screen === 'quick') return renderQuick();
+    if (screen === 'pickjuz') return renderPickJuz();
     if (screen === 'restore') return renderRestore();
     if (screen === 'ex1') return renderEx1();
     if (screen === 'ex2') return renderEx2();
@@ -433,7 +434,7 @@
       /* ١ — موضع الحفظ الحالي */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">هتحفظ من</p>' +
-        '<div class="hfz-now"><b>جزء ' + juzLabel(juzOf(s.cur.s, s.cur.a)) + ' · ' + esc(suraName(s.cur.s)) + ' · آية ' + ar(s.cur.a) + '</b>' +
+        '<div class="hfz-now"><b>' + juzPart(juzOf(s.cur.s, s.cur.a)) + ' · ' + esc(suraName(s.cur.s)) + ' · آية ' + ar(s.cur.a) + '</b>' +
         '<button type="button" class="hfz-link" id="hfz-change">غيّر</button></div>' +
       '</div>' +
       '<button type="button" class="hfz-go hfz-shine" id="hfz-start">' + (doneToday ? 'راجع درس النهارده' : 'ابدأ درس النهارده') + '</button>' +
@@ -441,10 +442,10 @@
       '<div class="hfz-box">' +
         '<p class="hfz-lab">الاختبار</p>' +
         '<div class="hfz-now"><b>' + (exPassed()
-          ? 'اختبار جزء ' + juzLabel(exJuz) + ' خلص'
+          ? 'اختبار ' + juzPart(exJuz) + ' خلص'
           : (!exUnlocked(exJuz)
-            ? 'اختبار جزء ' + juzLabel(exJuz) + ' — مقفول'
-            : 'اختبار جزء ' + juzLabel(exJuz) + (exPassedCount() ? ' — المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : ' — خمس مراحل'))) + '</b>' +
+            ? 'اختبار ' + juzPart(exJuz) + ' — مقفول'
+            : 'اختبار ' + juzPart(exJuz) + (exPassedCount() ? ' — المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : ' — خمس مراحل'))) + '</b>' +
         '<span class="hfx-examrow">' +
           '<button type="button" class="hfz-link" id="hfz-quick">تجربة سريعة</button>' +
           '<button type="button" class="hfz-link" id="hfz-exam">افتح</button></span></div>' +
@@ -493,7 +494,7 @@
       '<input type="file" id="hfz-file" accept=".json,application/json,text/plain,application/octet-stream" hidden />' +
       '<p class="hfz-note" id="hfz-note" hidden></p>';
 
-    body.querySelector('#hfz-change').addEventListener('click', function () { screen = 'picker'; render(); });
+    body.querySelector('#hfz-change').addEventListener('click', function () { screen = 'pickjuz'; render(); });
     body.querySelector('#hfz-close2').addEventListener('click', close);
     var rga = body.querySelector('#hfz-rev-again');
     if (rga) rga.addEventListener('click', function () { startReview(revListToday()); });
@@ -554,7 +555,7 @@
       if (!exUnlocked(exJuz)) {
         var n = document.getElementById('hfz-exam-note');
         var left = juzTotal(exJuz) - juzMem(exJuz);
-        if (n) { n.textContent = 'ناقص ' + ar(left) + ' آية في جزء ' + juzLabel(exJuz) + ' قبل ما الاختبار يفتح.'; }
+        if (n) { n.textContent = 'ناقص ' + ar(left) + ' آية في ' + juzPart(exJuz) + ' قبل ما الاختبار يفتح.'; }
         return;
       }
       screen = 'exam'; render();
@@ -1206,6 +1207,29 @@
   }
 
   /* ---------- شاشة الاختبار ---------- */
+  /* أول سورة في الجزء */
+  function juzFirstSura(j) { return suraName(Q.j[j - 1][0]); }
+  function renderPickJuz() {
+    exJuzNow();
+    var curJ = juzOf(state().cur.s, state().cur.a);
+    setTitle('اختار الجزء');
+    var out = '<button type="button" class="hfz-back2" id="hfz-jpback">رجوع</button><div class="hfz-jlist">';
+    for (var j = 1; j <= 30; j++) {
+      out += '<button type="button" class="hfz-jrow' + (j === curJ ? ' on' : '') + '" data-j="' + j + '">' +
+        '<b>' + juzPart(j) + '</b><span>' + esc(juzFirstSura(j)) + '</span></button>';
+    }
+    out += '</div>';
+    body.innerHTML = out;
+    body.querySelector('#hfz-jpback').addEventListener('click', function () { screen = 'home'; render(); });
+    body.querySelectorAll('.hfz-jrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var j = +b.dataset.j, st = state();
+        st.cur = { s: Q.j[j - 1][0], a: Q.j[j - 1][1] };
+        exSetJuz(j); save();
+        screen = 'home'; render();
+      });
+    });
+  }
   function renderJuzPick() {
     exJuzNow();
     setTitle('اختار الجزء');
@@ -1213,8 +1237,8 @@
     for (var j = 1; j <= 30; j++) {
       var passed = exPassedFor(j);
       out += '<button type="button" class="hfx-juzb' + (j === exJuz ? ' on' : '') + (passed ? ' done' : '') + '" data-j="' + j + '">' +
-        '<span class="hfx-juzn">' + ar(j) + '</span>' +
-        (j === 30 ? '<span class="hfx-juzl">عمّ</span>' : j === 29 ? '<span class="hfx-juzl">تبارك</span>' : '') +
+        '<span class="hfx-juzn">' + juzPart(j) + '</span>' +
+        '<span class="hfx-juzl">' + esc(juzFirstSura(j)) + '</span>' +
         (passed ? '<span class="hfx-juzk">✓</span>' : '') + '</button>';
     }
     out += '</div><p class="hfx-sub" style="margin-top:12px">الاختبار والشهادة بيتغيّروا حسب الجزء اللي تختاره.</p>';
@@ -1318,7 +1342,7 @@
     exJuzNow();
     if (!exUnlocked(exJuz)) {
       setTitle('اختبار الجزء');
-      body.innerHTML = '<div class="hfz-box"><p class="hfz-lab">اختبار جزء ' + juzLabel(exJuz) + ' — مقفول</p>' +
+      body.innerHTML = '<div class="hfz-box"><p class="hfz-lab">اختبار ' + juzPart(exJuz) + ' — مقفول</p>' +
         '<p class="hfx-sub">' + exLockLine(exJuz) + '</p>' +
         '<p class="hfz-note">ناقص ' + ar(juzTotal(exJuz) - juzMem(exJuz)) + ' آية.</p></div>' +
         '<button type="button" class="hfz-go" id="hfx-lockback">رجوع</button>';
@@ -1327,7 +1351,7 @@
     }
     setTitle('اختبار الجزء');
     var e = exState(), done = exPassedCount(), nx = exNext();
-    var out = '<div class="hfz-box"><div class="hfx-juzrow"><p class="hfz-lab" style="margin:0">اختبار إتمام جزء ' + juzLabel(exJuz) + '</p>' +
+    var out = '<div class="hfz-box"><div class="hfx-juzrow"><p class="hfz-lab" style="margin:0">اختبار إتمام ' + juzPart(exJuz) + '</p>' +
       '<button type="button" class="hfz-link" id="hfx-juz">غيّر الجزء</button></div>' +
       '<div class="hfx-prog"><i style="width:' + Math.round(done / EXN * 100) + '%"></i></div>' +
       '<p class="hfx-sub">خلصت ' + ar(done) + ' من ' + ar(EXN) + ' مراحل</p></div>';
@@ -1491,7 +1515,7 @@
     var ex = ctx.ex, q = ex.qs[ex.i2];
     setTitle(exTitle(4));
     if (!q) return exFinish(4);
-    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>متشابهات جزء ' + juzLabel(EXJUZ) + '</span></div>' +
+    var out = '<div class="hfz-meta"><span class="hfx-cnt">سؤال ' + ar(ex.i2 + 1) + ' من ' + ar(ex.qs.length) + '</span><span>متشابهات ' + juzPart(EXJUZ) + '</span></div>' +
       '<div class="hfz-ayah">' + esc(ayahText(q.s, q.a, false)) + '<i class="hfz-num" style="margin-inline-start:10px">' + ar(q.a) + '</i></div>' +
       '<p class="hfz-q" style="margin-top:12px">الآية دي من أنهي سورة؟</p>';
     q.opts.forEach(function (su, k) {
