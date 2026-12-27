@@ -690,7 +690,7 @@
       (hasBsm(it.s, it.a) ? '<p class="hfz-bsm-line">' + esc(Q.b) + '</p>' : '') +
       '<div class="hfz-ayah">' +
         ayahHtml(it.s, it.a) + '</div>' +
-      '<p class="hfz-rep" id="hfz-rep-t">تكرار ' + ar(Math.min(ctx.rep + 1, rep)) + ' من ' + ar(rep) + '</p>' +
+      '<p class="hfz-rep" id="hfz-rep-t">تكرار ' + ar(Math.min(ctx.rep + 1, repFor(it))) + ' من ' + ar(repFor(it)) + '</p>' +
       '<div class="hfz-bar"><i id="hfz-bar"></i></div>' +
       '<button type="button" class="hfz-go" id="hfz-play">سمّعني</button>' +
       '<button type="button" class="hfz-ghost" id="hfz-next">الآية اللي بعدها</button>' +
@@ -730,10 +730,11 @@
   }
   function paintBar() {
     var st = state();
-    var pct = Math.round((Math.min(ctx.rep, st.rep) / st.rep) * 100);
+    var rp = repFor(ctx.list && ctx.list[ctx.i]);
+    var pct = Math.round((Math.min(ctx.rep, rp) / rp) * 100);
     var b = document.getElementById('hfz-bar'); if (b) b.style.width = pct + '%';
     var t = document.getElementById('hfz-rep-t');
-    if (t) t.textContent = 'تكرار ' + ar(Math.min(ctx.rep + 1, st.rep)) + ' من ' + ar(st.rep);
+    if (t) t.textContent = 'تكرار ' + ar(Math.min(ctx.rep + 1, rp)) + ' من ' + ar(rp);
   }
   /* رسالة فشل الصوت + زرار «جرّب تاني» */
   function hideAudioErr() {
@@ -768,6 +769,12 @@
     if (n < srcList(it.s, it.a).length) { srcTry[key] = n; playAyah(); return; }
     playing = false; paintPlay(); showAudioErr();
   }
+  /* الفاتحة ١:١ هي البسملة نفسها — بنقراها مرة واحدة بدل تكرار الآيات (٣ مرات) */
+  function repFor(it) {
+    var st = state();
+    if (it && it.s === 1 && it.a === 1) return 1;
+    return st.rep;
+  }
   function playAyah() {
     var st = state(), it = ctx.list[ctx.i];
     if (!it) return;
@@ -789,7 +796,7 @@
     au.onended = function () {
       if (my !== playToken) return;
       ctx.rep++;
-      if (ctx.rep < st.rep) { paintBar(); playAyah(); }
+      if (ctx.rep < repFor(it)) { paintBar(); playAyah(); }
       else advance();
     };
   }
