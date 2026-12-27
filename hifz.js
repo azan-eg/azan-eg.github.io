@@ -1216,7 +1216,7 @@
     var out = '<button type="button" class="hfz-back2" id="hfz-jpback">رجوع</button><div class="hfz-jlist">';
     for (var j = 1; j <= 30; j++) {
       out += '<button type="button" class="hfz-jrow' + (j === curJ ? ' on' : '') + '" data-j="' + j + '">' +
-        '<b>' + juzPart(j) + '</b><span>' + esc(juzFirstSura(j)) + '</span></button>';
+        '<b>' + juzPart(j) + '</b></button>';
     }
     out += '</div>';
     body.innerHTML = out;
@@ -1238,7 +1238,6 @@
       var passed = exPassedFor(j);
       out += '<button type="button" class="hfx-juzb' + (j === exJuz ? ' on' : '') + (passed ? ' done' : '') + '" data-j="' + j + '">' +
         '<span class="hfx-juzn">' + juzPart(j) + '</span>' +
-        '<span class="hfx-juzl">' + esc(juzFirstSura(j)) + '</span>' +
         (passed ? '<span class="hfx-juzk">✓</span>' : '') + '</button>';
     }
     out += '</div><p class="hfx-sub" style="margin-top:12px">الاختبار والشهادة بيتغيّروا حسب الجزء اللي تختاره.</p>';
