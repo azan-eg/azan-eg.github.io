@@ -375,6 +375,7 @@
     if (screen === 'exam') return renderExam();
     if (screen === 'quick') return renderQuick();
     if (screen === 'pickjuz') return renderPickJuz();
+    if (screen === 'juzayat') return renderJuzAyat();
     if (screen === 'restore') return renderRestore();
     if (screen === 'ex1') return renderEx1();
     if (screen === 'ex2') return renderEx2();
@@ -398,30 +399,11 @@
 
   /* تمت مراجعة النهارده؟ (بتفضل لحد اليوم اللي بعده) */
   function revDoneToday() { var l = state().log[today()]; return !!(l && l.rv); }
-  /* أول آيات الجزء الحالي — آخر احتياطي عشان «راجع تاني» تلاقي أسئلة دايمًا */
-  function juzFirstAyat(j, n) {
-    var st = Q.j[j - 1], out = [], s = st[0], a = st[1], guard = 0;
-    while (out.length < n && guard++ < 400 && s <= 114) {
-      if (usableAyah(s, a, 2) && usableAyah(s, a + 1, 2)) out.push({ s: s, a: a + 1 });
-      a++;
-      if (a > countOf(s)) { s++; a = 1; }
-    }
-    return out;
-  }
+  function hasAnyItems() { return Object.keys(state().items).length > 0; }
   function revListToday() {
     var st = state(), l = st.log[today()];
-    if (l && l.rvList && l.rvList.length) return l.rvList.slice();   /* ١ — القايمة المحفوظة */
-    var d = dueList();
-    if (d.length) return d;                                          /* ٢ — المستحق النهارده */
-    var all = Object.keys(st.items).map(function (k) {
-      var p = k.split(':');
-      return { s: +p[0], a: +p[1], box: (st.items[k] && st.items[k].box) || 1 };
-    }).filter(function (x) { return x.s >= 1 && x.a >= 1; });
-    if (all.length) {                                                /* ٣ — أضعف ١٠ آيات */
-      all.sort(function (x, y) { return (x.box - y.box) || (x.s - y.s) || (x.a - y.a); });
-      return all.slice(0, 10);
-    }
-    return juzFirstAyat(exJuzNow() || exJuz, 10);                     /* ٤ — أول آيات الجزء */
+    if (l && l.rvList && l.rvList.length) return l.rvList.slice();   /* نفس آيات المراجعة */
+    return dueList();                                                /* وإلا المستحق النهارده */
   }
   function dueList() {
     var st = state(), t = today(), out = [], skip = {};
@@ -449,7 +431,8 @@
       '<div class="hfz-box">' +
         '<p class="hfz-lab">هتحفظ من</p>' +
         '<div class="hfz-now"><b>' + juzPart(juzOf(s.cur.s, s.cur.a)) + ' · ' + esc(suraName(s.cur.s)) + ' · آية ' + ar(s.cur.a) + '</b>' +
-        '<button type="button" class="hfz-link" id="hfz-change">غيّر</button></div>' +
+        '<span class="hfz-posbtns"><button type="button" class="hfz-link" id="hfz-ayat">آيات الجزء</button>' +
+        '<button type="button" class="hfz-link" id="hfz-change">غيّر</button></span></div>' +
       '</div>' +
       '<button type="button" class="hfz-go hfz-shine" id="hfz-start">' + (doneToday ? 'راجع درس النهارده' : 'ابدأ درس النهارده') + '</button>' +
       /* ٢ — الاختبار */
@@ -465,14 +448,17 @@
           : (exPassed() ? '' : '<p class="hfz-note">الاختبار على نفس الجزء اللي بتحفظ فيه.</p>')) +
       '</div>' +
       /* ٣ — مراجعة النهارده */
-      (due.length || revDoneToday() ? '<div class="hfz-box">' +
+      ((revDoneToday() && revListToday().length) ? '<div class="hfz-box">' +
         '<p class="hfz-lab">مراجعة النهارده</p>' +
-        (revDoneToday()
-          ? '<div class="hfz-now"><b class="hfz-revdone">تمت المراجعة</b>' +
-            '<button type="button" class="hfz-link" id="hfz-rev-again">راجع تاني</button></div>'
-          : '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
-            '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div>') +
-      '</div>' : '') +
+        '<div class="hfz-now"><b class="hfz-revdone">تمت المراجعة</b>' +
+        '<button type="button" class="hfz-link" id="hfz-rev-again">راجع تاني</button></div>' +
+      '</div>'
+        : (due.length ? '<div class="hfz-box">' +
+          '<p class="hfz-lab">مراجعة النهارده</p>' +
+          '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
+          '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div>' +
+        '</div>'
+          : (!hasAnyItems() ? '<p class="hfz-empty">لسه محفظتش — ابدأ درس النهارده</p>' : ''))) +
       /* ٤ — إعدادات الدرس */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">كام آية في اليوم؟</p>' +
@@ -507,6 +493,8 @@
       '<p class="hfz-note" id="hfz-note" hidden></p>';
 
     body.querySelector('#hfz-change').addEventListener('click', function () { screen = 'pickjuz'; render(); });
+    var ayb = body.querySelector('#hfz-ayat');
+    if (ayb) ayb.addEventListener('click', function () { screen = 'juzayat'; render(); });
     body.querySelector('#hfz-close2').addEventListener('click', close);
     var rga = body.querySelector('#hfz-rev-again');
     if (rga) rga.addEventListener('click', function () { startReview(revListToday()); });
@@ -1224,6 +1212,55 @@
   }
 
   /* ---------- شاشة الاختبار ---------- */
+  /* ---------- آيات الجزء: قايمة خفيفة بحالة كل آية ---------- */
+  function juzAyatList(j) {
+    var st = Q.j[j - 1], en = (j < 30) ? Q.j[j] : null, out = [], s, a, f, t;
+    for (s = st[0]; s <= 114; s++) {
+      if (en && s > en[0]) break;
+      f = (s === st[0]) ? st[1] : 1;
+      t = (en && s === en[0]) ? en[1] - 1 : countOf(s);
+      for (a = f; a <= t; a++) out.push({ s: s, a: a });
+    }
+    return out;
+  }
+  function shortAyah(s, a) {
+    var w = String(ayahText(s, a, false)).split(/\s+/).filter(Boolean);
+    return w.slice(0, 6).join(' ') + (w.length > 6 ? ' …' : '');
+  }
+  function renderJuzAyat() {
+    var j = exJuzNow() || exJuz, st = state(), day = today();
+    var list = juzAyatList(j), have = 0, dueN = 0, i, it, k, cls, mark, rows = [];
+    for (i = 0; i < list.length; i++) {
+      it = list[i]; k = it.s + ':' + it.a;
+      var rec = st.items[k];
+      if (rec) { have++; if (rec.due && rec.due <= day) { cls = 'due'; mark = 'مستحقة'; dueN++; } else { cls = 'ok'; mark = '✓'; } }
+      else { cls = 'new'; mark = 'لسه'; }
+      rows.push('<button type="button" class="hfz-ayrow ' + cls + '" data-s="' + it.s + '" data-a="' + it.a + '">' +
+        '<span class="hfz-aynum">' + ar(it.a) + '</span>' +
+        '<span class="hfz-aytxt">' + esc(shortAyah(it.s, it.a)) + '</span>' +
+        '<span class="hfz-ayst">' + mark + '</span></button>');
+    }
+    setTitle('آيات الجزء');
+    body.innerHTML = '<button type="button" class="hfz-back2" id="hfz-jaback">رجوع</button>' +
+      '<div class="hfz-aysum"><b>حفظت <span class="hfz-cnt">' + ar(have) + '</span> من <span class="hfz-cnt">' + ar(list.length) + '</span> آية</b>' +
+      (dueN ? '<span class="hfz-aydue">' + ar(dueN) + ' مستحقة</span>' : '') + '</div>' +
+      '<div class="hfz-aylist" id="hfz-aylist">' + rows.join('') + '</div>';
+    body.querySelector('#hfz-jaback').addEventListener('click', function () { screen = 'home'; render(); });
+    var wrap = body.querySelector('#hfz-aylist');
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-s]'); if (!b) return;
+      var s = +b.dataset.s, a = +b.dataset.a, n = state().daily, arr = [], c = 0;
+      var an = juzAnchors(j);
+      while (c < n && s <= 114) {
+        if (!inJuz(s, a, an)) break;
+        arr.push({ s: s, a: a });
+        c++; a++;
+        if (a > countOf(s)) { s++; a = 1; }
+      }
+      if (!arr.length) return;
+      stopAudio(); ctx.list = arr; ctx.i = 0; ctx.rep = 0; screen = 'lesson'; render();
+    });
+  }
   /* أول سورة في الجزء */
   function juzFirstSura(j) { return suraName(Q.j[j - 1][0]); }
   function renderPickJuz() {

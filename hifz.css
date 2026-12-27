@@ -221,3 +221,28 @@ html[data-mode="dark"] .hfz-cnt{color:var(--accent)}
 /* البسملة سطر ثابت بره الآية اللي بتتكرر */
 .hfz-bsm-line{text-align:center;font-family:"Amiri Quran","Scheherazade New",serif;font-size:16px;color:var(--brand-ink);margin:0 0 8px;opacity:.85}
 html[data-mode="dark"] .hfz-bsm-line{color:var(--accent)}
+
+.hfz-empty{margin:6px 4px 2px;font-size:13px;font-weight:700;color:var(--brand-ink);opacity:.75;text-align:center}
+html[data-mode="dark"] .hfz-empty{color:var(--accent)}
+
+/* آيات الجزء */
+.hfz-posbtns{display:inline-flex;gap:6px;align-items:center;flex:none}
+.hfz-aysum{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 10px;font-size:13.5px}
+.hfz-aysum b{font-weight:800}
+.hfz-aydue{font-size:12px;font-weight:800;color:#8a6a1e;background:var(--soft-2);padding:3px 9px;border-radius:999px}
+.hfz-aylist{display:flex;flex-direction:column;gap:6px}
+.hfz-ayrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;min-height:46px;border-radius:12px;border:1px solid var(--panel-line);background:var(--panel);color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+.hfz-aynum{flex:none;min-width:34px;height:26px;line-height:26px;text-align:center;border-radius:8px;background:var(--soft-2);font-size:12px;font-weight:800;color:var(--brand-ink)}
+.hfz-aytxt{flex:1;min-width:0;font-family:"Amiri Quran","Scheherazade New",serif;font-size:15px;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hfz-ayst{flex:none;font-size:11.5px;font-weight:800;min-width:0}
+.hfz-ayrow.ok .hfz-ayst{color:#1e7a3f}
+.hfz-ayrow.ok{border-color:rgba(30,122,63,.45)}
+.hfz-ayrow.due .hfz-ayst{color:#a5341f}
+.hfz-ayrow.due{border-color:rgba(165,52,31,.4);background:rgba(192,57,43,.05)}
+.hfz-ayrow.new{opacity:.72}
+html[data-mode="dark"] .hfz-ayrow.ok{border-color:rgba(76,196,124,.45)}
+html[data-mode="dark"] .hfz-ayrow.ok .hfz-ayst{color:#4cc47c}
+html[data-mode="dark"] .hfz-ayrow.due .hfz-ayst{color:#e2685a}
+html[data-mode="dark"] .hfz-ayrow.due{border-color:rgba(226,104,90,.4);background:rgba(226,104,90,.08)}
+html[data-mode="dark"] .hfz-aydue{color:var(--accent)}
+.hfz-ayrow.new .hfz-ayst{color:var(--brand-ink);opacity:.55;font-weight:700}
