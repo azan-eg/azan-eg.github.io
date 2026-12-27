@@ -393,6 +393,13 @@
     return out;
   }
 
+  /* تمت مراجعة النهارده؟ (بتفضل لحد اليوم اللي بعده) */
+  function revDoneToday() { var l = state().log[today()]; return !!(l && l.rv); }
+  function revListToday() {
+    var l = state().log[today()];
+    if (l && l.rvList && l.rvList.length) return l.rvList.slice();
+    return dueList();
+  }
   function dueList() {
     var st = state(), t = today(), out = [], skip = {};
     portion().forEach(function (it) { skip[it.s + ':' + it.a] = 1; });
@@ -437,10 +444,13 @@
           : (exPassed() ? '' : '<p class="hfz-note">الاختبار على نفس الجزء اللي بتحفظ فيه.</p>')) +
       '</div>' +
       /* ٣ — مراجعة النهارده */
-      (due.length ? '<div class="hfz-box">' +
+      (due.length || revDoneToday() ? '<div class="hfz-box">' +
         '<p class="hfz-lab">مراجعة النهارده</p>' +
-        '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
-        '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div>' +
+        (revDoneToday()
+          ? '<div class="hfz-now"><b class="hfz-revdone">تم المراجعة</b>' +
+            '<button type="button" class="hfz-link" id="hfz-rev-again">راجع تاني</button></div>'
+          : '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
+            '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div>') +
       '</div>' : '') +
       /* ٤ — إعدادات الدرس */
       '<div class="hfz-box">' +
@@ -477,6 +487,8 @@
 
     body.querySelector('#hfz-change').addEventListener('click', function () { screen = 'picker'; render(); });
     body.querySelector('#hfz-close2').addEventListener('click', close);
+    var rga = body.querySelector('#hfz-rev-again');
+    if (rga) rga.addEventListener('click', function () { startReview(revListToday()); });
     body.querySelector('#hfz-daily').addEventListener('click', function (e) {
       var b = e.target.closest('[data-n]'); if (!b) return;
       s.daily = +b.dataset.n; save(); render();
@@ -767,7 +779,8 @@
       }
     }
     var prev = st.log[day] || {};
-    st.log[day] = { s: prev.s || 0, from: prev.from || 0, to: prev.to || 0, score: prev.score || 0, total: prev.total || 0, done: !!prev.done, rv: ctx.qs.length, rvScore: ctx.score || 0 };
+    st.log[day] = { s: prev.s || 0, from: prev.from || 0, to: prev.to || 0, score: prev.score || 0, total: prev.total || 0, done: !!prev.done, rv: ctx.qs.length, rvScore: ctx.score || 0,
+      rvList: ctx.qs.map(function (q) { return { s: q.s, a: q.a }; }).slice(0, 20) };
     save();
     screen = 'reviewdone';
     render();
