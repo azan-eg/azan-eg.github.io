@@ -270,3 +270,6 @@ html[data-mode="dark"] .hfz-surev{color:var(--accent)}
   .hfz-aysum2{font-size:12.5px}
   .hfz-aysum2 .hfz-cnt{font-size:14.5px}
 }
+
+.hfz-replay{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--soft-2);color:var(--brand-ink);font-size:12.5px;font-weight:700;text-align:center}
+html[data-mode="dark"] .hfz-replay{color:var(--accent)}

@@ -399,6 +399,19 @@
 
   /* تمت مراجعة النهارده؟ (بتفضل لحد اليوم اللي بعده) */
   function revDoneToday() { var l = state().log[today()]; return !!(l && l.rv); }
+  /* آيات درس النهارده من السجل — لإعادة فتح الدرس من غير أي تغيير في التقدّم */
+  function todayLesson() {
+    var l = state().log[today()];
+    if (!l || !l.done || !l.s) return [];
+    var out = [], s = l.s, a = l.from || 1, guard = 0;
+    while (guard++ < 300) {
+      out.push({ s: s, a: a });
+      if (s === l.s && a === (l.to || a)) break;
+      a++;
+      if (a > countOf(s)) { s++; a = 1; }
+    }
+    return out;
+  }
   function hasAnyItems() { return Object.keys(state().items).length > 0; }
   function revListToday() {
     var st = state(), l = st.log[today()];
@@ -434,7 +447,7 @@
         '<span class="hfz-posbtns"><button type="button" class="hfz-link" id="hfz-ayat">آيات الجزء</button>' +
         '<button type="button" class="hfz-link" id="hfz-change">غيّر</button></span></div>' +
       '</div>' +
-      '<button type="button" class="hfz-go hfz-shine" id="hfz-start">' + (doneToday ? 'راجع درس النهارده' : 'ابدأ درس النهارده') + '</button>' +
+      '<button type="button" class="hfz-go hfz-shine" id="hfz-start">' + (doneToday ? 'افتح درس النهارده تاني' : 'ابدأ درس النهارده') + '</button>' +
       /* ٢ — الاختبار */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">الاختبار</p>' +
@@ -567,7 +580,11 @@
     var rv = body.querySelector('#hfz-rev');
     if (rv) rv.addEventListener('click', function () { startReview(due); });
     body.querySelector('#hfz-start').addEventListener('click', function () {
-      ctx.list = portion(); ctx.i = 0; ctx.rep = 0;
+      if (doneToday) {
+        var tl = todayLesson();          /* نفس آيات النهارده — قراءة بس */
+        if (tl.length) { ctx.list = tl; ctx.i = 0; ctx.rep = 0; ctx.replay = true; screen = 'lesson'; render(); return; }
+      }
+      ctx.list = portion(); ctx.i = 0; ctx.rep = 0; ctx.replay = false;
       screen = 'lesson'; render();
     });
   }
@@ -613,6 +630,7 @@
       (hasBsm(it.s, it.a) ? '<p class="hfz-bsm-line">' + esc(Q.b) + '</p>' : '') +
       '<div class="hfz-ayah">' +
         esc(ayahText(it.s, it.a, false)) + '<span class="hfz-num">' + ar(it.a) + '</span></div>' +
+      (ctx.replay ? '<p class="hfz-replay">إعادة فتح درس النهارده — للقراءة بس، مفيش أسئلة ومفيش تغيير في تقدّمك</p>' : '') +
       '<p class="hfz-rep" id="hfz-rep-t">تكرار ' + ar(Math.min(ctx.rep + 1, rep)) + ' من ' + ar(rep) + '</p>' +
       '<div class="hfz-bar"><i id="hfz-bar"></i></div>' +
       '<button type="button" class="hfz-go" id="hfz-play">سمّعني</button>' +
@@ -667,6 +685,9 @@
     if (ctx.i + 1 < ctx.list.length) {
       ctx.i++; ctx.rep = 0;
       renderLesson();
+    } else if (ctx.replay) {
+      ctx.replay = false;
+      screen = 'home'; render();      /* إعادة فتح: مفيش اختبار ومفيش تقدّم */
     } else {
       startTest();
     }
