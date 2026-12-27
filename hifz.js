@@ -414,6 +414,11 @@
   /* تمت مراجعة النهارده؟ (بتفضل لحد اليوم اللي بعده) */
   function revDoneToday() { var l = state().log[today()]; return !!(l && l.rv); }
   function hasAnyItems() { return Object.keys(state().items).length > 0; }
+  /* آيات درس النهارده (للمراجعة نفس اليوم من غير ما نلمس مواعيد المراجعة) */
+  function lessonListToday() {
+    var l = state().log[today()] || {};
+    return (l.lsList && l.lsList.length) ? l.lsList.slice() : [];
+  }
   function revListToday() {
     var st = state(), l = st.log[today()];
     if (l && l.rvList && l.rvList.length) return l.rvList.slice();   /* نفس آيات المراجعة */
@@ -459,6 +464,11 @@
       revCard = '<div class="hfz-box"><p class="hfz-lab">مراجعة النهارده</p>' +
         '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
         '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div></div>';
+    } else if (lessonListToday().length) {
+      var lt = lessonListToday();
+      revCard = '<div class="hfz-box"><p class="hfz-lab">مراجعة النهارده</p>' +
+        '<div class="hfz-now"><b>راجع آيات درس النهارده — ' + ar(lt.length) + (lt.length === 1 ? ' آية' : ' آيات') + '</b>' +
+        '<button type="button" class="hfz-link" id="hfz-rev-today">راجع</button></div></div>';
     } else if (!hasAnyItems()) {
       revCard = '<p class="hfz-empty">لسه محفظتش — ابدأ درس النهارده</p>';
     }
@@ -530,12 +540,30 @@
       rga.disabled = true; rga.textContent = 'بنجهّز…';    /* رد فعل فوري */
       setTimeout(function () {
         try {
-          startReview(revListToday());
+          var lg0 = (state().log[today()] || {});
+          startReview(revListToday(), !!lg0.rvNoDue);
         } catch (err) {
           try { ctx.revMsg = 'حصلت مشكلة في تجهيز المراجعة — جرّب تاني.'; screen = 'home'; render(); } catch (e2) { /* ignore */ }
         } finally {
           var still = document.getElementById('hfz-rev-again');
           if (still) { still.disabled = false; still.textContent = oldTxt; }   /* الزرار ما يعلقش أبدًا */
+        }
+      }, 30);
+    });
+    var rt = body.querySelector('#hfz-rev-today');
+    if (rt) rt.addEventListener('click', function () {
+      var oldT = rt.textContent;
+      rt.disabled = true; rt.textContent = 'بنجهّز…';
+      setTimeout(function () {
+        try {
+          var lt = lessonListToday();
+          if (!lt.length) { ctx.revMsg = 'مفيش آيات من درس النهارده للمراجعة.'; screen = 'home'; render(); }
+          else startReview(lt, true);
+        } catch (err) {
+          try { ctx.revMsg = 'حصلت مشكلة في تجهيز المراجعة — جرّب تاني.'; screen = 'home'; render(); } catch (e2) { /* ignore */ }
+        } finally {
+          var st2 = document.getElementById('hfz-rev-today');
+          if (st2) { st2.disabled = false; st2.textContent = oldT; }
         }
       }, 30);
     });
@@ -871,8 +899,9 @@
     screen = 'test'; render();
   }
 
-  function startReview(due) {
+  function startReview(due, noDue) {
     stopAudio();
+    ctx.revNoDue = !!noDue;
     var list = (due && due.length) ? due : null;
     if (!list) { try { list = revListToday(); } catch (e) { list = null; } }
     if (!list || !list.length) { try { list = dueList(); } catch (e2) { list = null; } }
@@ -889,6 +918,7 @@
       var stt = state(), dd = today();
       var lg = stt.log[dd] || {};
       lg.rvList = due.map(function (x) { return { s: x.s, a: x.a }; }).slice(0, 20);
+      lg.rvNoDue = ctx.revNoDue ? 1 : 0;
       stt.log[dd] = lg; save();
     } catch (e) { /* ignore */ }
     var want = Math.min(due.length, 10);
@@ -966,7 +996,7 @@
   function finishReview() {
     stopAudio();
     var st = state(), day = today();
-    for (var i = 0; i < ctx.qs.length; i++) {
+    for (var i = 0; !ctx.revNoDue && i < ctx.qs.length; i++) {
       var q = ctx.qs[i], k = q.s + ':' + q.a, it = st.items[k];
       if (!it) continue;
       if (q.ok) {
@@ -978,7 +1008,8 @@
     }
     var prev = st.log[day] || {};
     st.log[day] = { s: prev.s || 0, from: prev.from || 0, to: prev.to || 0, score: prev.score || 0, total: prev.total || 0, done: !!prev.done, rv: ctx.qs.length, rvScore: ctx.score || 0,
-      rvList: ctx.qs.map(function (q) { return { s: q.s, a: q.a }; }).slice(0, 20) };
+      rvList: ctx.qs.map(function (q) { return { s: q.s, a: q.a }; }).slice(0, 20),
+      rvPart: prev.rvPart || null, lsList: prev.lsList || null, rvNoDue: ctx.revNoDue ? 1 : 0 };
     save();
     screen = 'reviewdone';
     render();
@@ -1014,7 +1045,8 @@
     var prevLog = st.log[day] || {};
     st.log[day] = {
       s: first.s, from: first.a, to: last.a, score: ctx.score || 0, total: total, done: true,
-      rv: prevLog.rv || 0, rvScore: prevLog.rvScore || 0, rvList: prevLog.rvList || null
+      rv: prevLog.rv || 0, rvScore: prevLog.rvScore || 0, rvList: prevLog.rvList || null,
+      lsList: ctx.list.map(function (x) { return { s: x.s, a: x.a }; })   /* آيات درس النهارده للمراجعة نفس اليوم */
     };
     var a = last.a + 1, s = last.s;
     if (a > countOf(s)) { a = 1; s = s + 1; if (s > 114) { s = 114; a = countOf(114); } }
