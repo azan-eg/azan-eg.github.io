@@ -435,7 +435,7 @@
       /* ٣ — مراجعة النهارده */
       (due.length ? '<div class="hfz-box">' +
         '<p class="hfz-lab">مراجعة النهارده</p>' +
-        '<div class="hfz-now"><b>' + dueTxt + ' مستحقة</b>' +
+        '<div class="hfz-now"><b>' + dueTxt + ' — يلا نراجعهم</b>' +
         '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div>' +
       '</div>' : '') +
       /* ٤ — إعدادات الدرس */
@@ -1132,8 +1132,7 @@
     return qs;
   }
   function renderQuick() {
-    var s = state();
-    if (!ctx.quick) ctx.quick = { qs: quickGen(), i: 0, ok: 0, done: false };
+    if (!ctx.quick) ctx.quick = { qs: quickGen(), i: 0, ok: 0 };
     var q = ctx.quick, qs = q.qs;
     setTitle('تجربة سريعة');
     if (!qs.length) {
