@@ -8,7 +8,7 @@
     return new Promise(function (res, rej) {
       var sc = document.createElement('script');
       sc.src = 'quran.js?v=1';
-      sc.onload = function () { Q = window.QURAN; paintCard(); res(Q); };
+      sc.onload = function () { Q = window.QURAN; try { clampCur(); } catch (e) { /* ignore */ } paintCard(); res(Q); };
       sc.onerror = function () { rej(new Error('quran')); };
       document.head.appendChild(sc);
     });
@@ -358,7 +358,7 @@
     document.documentElement.classList.add('hfz-on');
     if (!Q || !Q.n || !Q.a) {
       body.innerHTML = '<p class="hfz-lab" style="text-align:center;padding:34px 0">بجهّز المصحف…</p>';
-      ensureQuran().then(function () { if (root && !root.hidden) render(); }).catch(function () {
+      ensureQuran().then(function () { try { clampCur(); } catch (e) { /* ignore */ } if (root && !root.hidden) render(); }).catch(function () {
         body.innerHTML = '<p class="hfz-lab" style="text-align:center;padding:34px 0">محتاج نت عشان أول مرة.</p>';
       });
       return;
@@ -396,6 +396,7 @@
     if (screen === 'ex4') return renderEx4();
     if (screen === 'ex5') return renderEx5();
     if (screen === 'exres') return renderExRes();
+    if (screen === 'endquran') return renderEndQuran();
     if (screen === 'cert') return renderCert(ctx.certJ || 30);
   }
 
@@ -447,8 +448,12 @@
         (due.length ? '<button type="button" class="hfz-link" id="hfz-rev-due">راجع المستحق</button>' : '') +
         '<button type="button" class="hfz-link" id="hfz-rev-ok">تمام</button></div></div>';
     } else if (revDoneToday() && revListToday().length) {
+      var rp = (s.log[today()] || {}).rvPart || null;
+      var doneTxt = (rp && rp.d < rp.t)
+        ? ('راجعت ' + ar(rp.d) + ' من ' + ar(rp.t) + ' — فاضل ' + (rp.t - rp.d === 1 ? 'واحدة' : ar(rp.t - rp.d)))
+        : 'تمت المراجعة';
       revCard = '<div class="hfz-box"><p class="hfz-lab">مراجعة النهارده</p>' +
-        '<div class="hfz-now"><b class="hfz-revdone">تمت المراجعة</b>' +
+        '<div class="hfz-now"><b class="hfz-revdone">' + esc(doneTxt) + '</b>' +
         '<button type="button" class="hfz-link" id="hfz-rev-again">راجع تاني</button></div></div>';
     } else if (due.length) {
       revCard = '<div class="hfz-box"><p class="hfz-lab">مراجعة النهارده</p>' +
@@ -672,6 +677,17 @@
     /* مفيش تشغيل تلقائي أول ما الشاشة تفتح — الأول دوسة «سمّعني»، وبعدها التكرار يكمّل لوحده */
     if (ctx.audioOn) playAyah(); else paintPlay();
   }
+  /* خلصت المصحف */
+  function renderEndQuran() {
+    setTitle('خلصت المصحف');
+    body.innerHTML = '<div class="hfz-done">' +
+      '<p class="hfz-lab">خلصت المصحف</p>' +
+      '<p class="hfz-score">١١٤ سورة</p>' +
+      '<p>تقبل الله — كمّل ثبّت اللي حفظته بالمراجعة.</p>' +
+      '<button type="button" class="hfz-go" id="hfz-end-home">رجوع للرئيسية</button></div>';
+    var hb = body.querySelector('#hfz-end-home');
+    if (hb) hb.addEventListener('click', function () { ctx.revMsg = ''; screen = 'home'; render(); });
+  }
   /* آية بشكل المصحف: النص + الرقم المزخرف ﴿٤﴾ في نفس السطر (الكلمة الأخيرة والرقم مبيتفصلوش) */
   function ayahHtml(s, a) {
     var t = ayahText(s, a, false);
@@ -753,6 +769,12 @@
       ctx.i++; ctx.rep = 0;
       renderLesson();
     } else {
+      var last = ctx.list[ctx.list.length - 1];
+      if (last && last.s === 114 && last.a >= countOf(114)) {
+        stopAudio();
+        screen = 'endquran'; render();
+        return;
+      }
       startTest();
     }
   }
@@ -778,14 +800,19 @@
       var it = list[k], key = it.s + ':' + it.a;
       if (used[key]) continue;
       /* نص السؤال = الآية اللي قبلها، والإجابة = الآية نفسها — مش نفس النص */
-      var stem = it.a > 1 ? it.a - 1 : 1, correct = stem + 1;
+      var stemS = it.s, stem, correct;
+      if (it.a > 1) { stem = it.a - 1; correct = it.a; }
+      else {                                   /* أول آية في السورة: نبدأ من آخر آية في السورة اللي قبلها */
+        if (it.s <= 1) continue;
+        stemS = it.s - 1; stem = countOf(stemS); correct = 1;
+      }
       if (correct > countOf(it.s)) continue;
-      if (!usableAyah(it.s, stem, 2)) continue;
+      if (!usableAyah(stemS, stem, 2)) continue;
       if (!usableAyah(it.s, correct, 3)) continue;
-      var opts = numOpts(correct, it.s, 3, [stem]);
+      var opts = numOpts(correct, it.s, 3, [stemS === it.s ? stem : 0]);
       if (!opts) continue;
       used[key] = 1;
-      qs.push({ s: it.s, a: it.a, stem: stem, correct: correct, opts: opts, answered: false });
+      qs.push({ s: it.s, a: it.a, stem: stem, stemS: stemS, correct: correct, opts: opts, answered: false });
     }
     return qs;
   }
@@ -813,13 +840,15 @@
     for (var k = 0; k < list.length && qs.length < want; k++) {
       var it = list[k], key = it.s + ':' + it.a;
       if (used[key]) continue;
-      var stem = it.a > 1 ? it.a - 1 : 1, correct = stem + 1;
+      var stemS = it.s, stem, correct;
+      if (it.a > 1) { stem = it.a - 1; correct = it.a; }
+      else { if (it.s <= 1) continue; stemS = it.s - 1; stem = countOf(stemS); correct = 1; }
       if (correct > countOf(it.s)) continue;
-      if (isBsmPart(it.s, stem) || isBsmPart(it.s, correct)) continue;
-      var opts = numOptsLoose(correct, it.s, 3, [stem]);
+      if (isBsmPart(stemS, stem) || isBsmPart(it.s, correct)) continue;
+      var opts = numOptsLoose(correct, it.s, 3, [stemS === it.s ? stem : 0]);
       if (!opts) continue;
       used[key] = 1;
-      qs.push({ s: it.s, a: it.a, stem: stem, correct: correct, opts: opts, answered: false });
+      qs.push({ s: it.s, a: it.a, stem: stem, stemS: stemS, correct: correct, opts: opts, answered: false });
     }
     return qs;
   }
@@ -834,7 +863,11 @@
     ctx.mode = 'lesson';
     ctx.qs = buildQuestions(5);
     ctx.qi = 0; ctx.score = 0;
-    if (!ctx.qs.length) { finish(); return; }
+    if (!ctx.qs.length) {
+      ctx.revMsg = 'الآيات دي قصيرة مفيش عليها أسئلة — كمّل درس بكرة';
+      screen = 'home'; render();
+      return;
+    }
     screen = 'test'; render();
   }
 
@@ -870,8 +903,15 @@
       }
     }
     ctx.qi = 0; ctx.score = 0;
+    try {                                     /* تغطية: كل آية مستحقة لها سؤال، ولو مفيش نقول كام من كام */
+      var cov = {}, cN = 0;
+      for (var ci = 0; ci < ctx.qs.length; ci++) { var ck = ctx.qs[ci].s + ':' + ctx.qs[ci].a; if (!cov[ck]) { cov[ck] = 1; cN++; } }
+      var stl = state(), dl = today(), lg2 = stl.log[dl] || {};
+      lg2.rvPart = { d: cN, t: due.length };
+      stl.log[dl] = lg2; save();
+    } catch (e) { /* ignore */ }
     if (!ctx.qs.length) {
-      ctx.revMsg = 'مفيش أسئلة على الآيات دي دلوقتي.';
+      ctx.revMsg = 'الآيات دي قصيرة مفيش عليها أسئلة — كمّل درس بكرة';
       screen = 'home'; render();
       return;
     }
@@ -884,9 +924,9 @@
     setTitle(ctx.mode === 'review' ? 'مراجعة' : 'اختبار سريع');
     var q = ctx.qs[ctx.qi];
     if (!q) return finish();
-    var stem = q.stem || q.a;
+    var stemS = q.stemS || q.s, stem = q.stem || q.a;
     var out = '<div class="hfz-stage"><div class="hfz-meta"><span>سؤال ' + ar(ctx.qi + 1) + ' من ' + ar(ctx.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
-      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + ayahHtml(q.s, stem) + '</div></div>' +
+      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + ayahHtml(stemS, stem) + '</div></div>' +
       '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
     for (var i = 0; i < q.opts.length; i++) {
       var a = q.opts[i];
