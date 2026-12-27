@@ -1327,25 +1327,19 @@
      الآية (الإسراء ٩) نصها من quran.js حرفيًا، ومحبوكة خارج الكانفس عشان
      التشكيل يقعد على حروفه (كانفس المتصفح بيرفع الحركات فوق الكلمة). */
   var CERT = {
-    src: 'cert-juz.jpg', w: 1080, h: 1080,
-    green: '#123a20', gold: '#8a6a1e', goldLt: '#c8a24c', goldName: '#e7cd86', orn: '#b08a2e', bronze: '#6b4a10', maxW: 700,
-    ayah: { src: 'cert-ayah.png', w: 780, top: 492 },
-    bsm: { src: 'cert-bsm.png', w: 150, y: 236 },
-    seal: { x: 212, y: 804, r: 76 },
-    plate: { x1: 218, x2: 861, y1: 336, y2: 460 },
-    /* لوحة الاسم كصورة PNG شفافة: العرض الثابت، المركز، وهامش الاسم جواها */
-    plateImg: { src: 'cert-plate.png', w: 660, cx: 540, cy: 398, nameMaxW: 499 },
+    src: 'cert-design.jpg', w: 1080, h: 1080,
+    green: '#123a20', gold: '#8a6a1e', goldLt: '#c8a24c', goldName: '#e7cd86', orn: '#b08a2e',
+    bronze: '#6b4a10', ink: '#5f4f2c', maxW: 700,
+    /* اللوحة والآية والختم جوه صورة التصميم نفسها — إحنا بنكتب ٤ عناصر بس */
+    plateImg: { cy: 396, nameMaxW: 467 },
     lines: [
-      { id: 'bsm', y: 236, size: 25, font: 'Amiri', weight: 400, color: 'green' },
-      { id: 'title', y: 286, size: 34, font: 'Cairo', weight: 800, color: 'green', maxW: 800 },
-      { id: 'grant', y: 322, size: 20, font: 'Cairo', weight: 600, color: 'gold' },
-      { id: 'name', y: 397, size: 72, font: 'Aref Ruqaa', weight: 700, color: 'bronze', fb: '"Cairo", sans-serif', maxW: 411 },
-      { id: 'honor', y: 486, size: 22, font: 'Cairo', weight: 700, color: 'green', maxW: 820 },
-      { id: 'dua', y: 718, size: 23, font: 'Amiri', weight: 400, color: 'green' },
-      { id: 'date', y: 766, size: 20, font: 'Cairo', weight: 700, color: 'gold' }
+      { id: 'title', y: 288, size: 24, font: 'Cairo', weight: 800, color: 'ink', maxW: 760 },
+      { id: 'name', y: 396, size: 54, font: 'Aref Ruqaa', weight: 700, color: 'bronze', fb: '"Cairo", sans-serif', maxW: 467 },
+      { id: 'honor', y: 471, size: 21, font: 'Cairo', weight: 700, color: 'ink', maxW: 780 },
+      { id: 'date', y: 754, size: 20, font: 'Cairo', weight: 700, color: 'ink' }
     ]
   };
-  var certImg = null, certAyah = null, certBsm = null, certPlate = null;
+  var certImg = null;
   function loadImg(src) {
     return new Promise(function (res, rej) {
       var im = new Image();
@@ -1355,12 +1349,8 @@
     });
   }
   function loadCert() {
-    var a = certImg ? Promise.resolve(certImg) : loadImg(CERT.src).then(function (im) { certImg = im; return im; });
-    var b = certAyah ? Promise.resolve(certAyah) : loadImg(CERT.ayah.src).then(function (im) { certAyah = im; return im; }).catch(function () { return null; });
-    var c = certBsm ? Promise.resolve(certBsm) : loadImg(CERT.bsm.src).then(function (im) { certBsm = im; return im; }).catch(function () { return null; });
-    /* لوحة الاسم كصورة جاهزة (اختياري): لو مش موجودة بنرسمها بالكود */
-    var d = certPlate ? Promise.resolve(certPlate) : loadImg(CERT.plateImg.src).then(function (im) { certPlate = im; return im; }).catch(function () { return null; });
-    return Promise.all([a, b, c, d]);
+    if (certImg) return Promise.resolve(certImg);
+    return loadImg(CERT.src).then(function (im) { certImg = im; return im; });
   }
   function juzLabel(j) {
     if (j === 30) return 'عمّ';
@@ -1632,64 +1622,36 @@
     var cv = document.createElement('canvas');
     cv.width = CERT.w; cv.height = CERT.h;
     var ctx = cv.getContext('2d');
+    /* التصميم كامل كخلفية: الإطار والزخارف واللوحة والآية والدعاء والختم */
     if (certImg) ctx.drawImage(certImg, 0, 0, CERT.w, CERT.h);
     else { ctx.fillStyle = '#faf3e1'; ctx.fillRect(0, 0, CERT.w, CERT.h); }
+    /* ٤ عناصر بس بتتكتب برمجيًا */
     var text = {
-      bsm: (Q && Q.b) ? Q.b : '',
       title: certTitle(j),
-      grant: 'تُمنح هذه الشهادة إلى',
       honor: certHonor(j),
-      dua: 'اللهم اجعله شفيعًا له يوم القيامة',
       date: hijriToday() + ' هـ ، ' + gregToday() + ' م'
     };
     ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
     for (var i = 0; i < CERT.lines.length; i++) {
       var sp = CERT.lines[i], tx = text[sp.id];
-      if (sp.id === 'name') continue;
-      if (sp.id === 'bsm' && certBsm) continue;
-      if (!tx) continue;
+      if (sp.id === 'name' || !tx) continue;
       var size = fitText(ctx, tx, sp, sp.maxW || CERT.maxW);
       ctx.font = fontOf(sp, size);
       ctx.fillStyle = CERT[sp.color];
-      if (sp.align === 'right') {
-        ctx.textAlign = 'right';
-        ctx.fillText(tx, sp.x || CERT.w - 90, sp.y);
-        ctx.textAlign = 'center';
-      }
-      else ctx.fillText(tx, CERT.w / 2, sp.y);
+      ctx.fillText(tx, CERT.w / 2, sp.y);
     }
-    if (certBsm) {
-      var bw = CERT.bsm.w;
-      var bh = Math.round(bw * certBsm.height / certBsm.width);
-      ctx.drawImage(certBsm, (CERT.w - bw) / 2, Math.round(CERT.bsm.y - bh / 2), bw, bh);
-    }
-    if (certAyah) {
-      var aw = CERT.ayah.w;
-      var ah = Math.round(aw * certAyah.height / certAyah.width);
-      ctx.drawImage(certAyah, (CERT.w - aw) / 2, CERT.ayah.top, aw, ah);
-      ayahOrn(ctx, (CERT.w - aw) / 2 - 30, CERT.ayah.top + ah / 2);
-      ayahOrn(ctx, (CERT.w + aw) / 2 + 30, CERT.ayah.top + ah / 2);
-    }
-    if (certPlate) {
-      var pi = CERT.plateImg, pw = pi.w;
-      var ph = Math.round(pw * certPlate.height / certPlate.width);
-      ctx.drawImage(certPlate, Math.round(pi.cx - pw / 2), Math.round(pi.cy - ph / 2), pw, ph);
-    } else drawPlate(ctx);
-    drawSeal(ctx);
     return cv;
   }
   /* اسم الحافظ ذهبي وسط اللوحة */
   function drawCertName(ctx, name, shine) {
     var sp = certNameSpec();
     if (!sp || !name) return;
-    /* لو اللوحة بقت صورة: الاسم يتكتب جواها بالعرض والهامش بتاعها */
-    if (certPlate) {
-      sp = { id: sp.id, y: CERT.plateImg.cy + 3, size: sp.size, font: sp.font,
-             weight: sp.weight, color: sp.color, fb: sp.fb, maxW: CERT.plateImg.nameMaxW };
-    }
+    /* الاسم جوه اللوحة اللي في صورة التصميم */
+    sp = { id: sp.id, y: CERT.plateImg.cy, size: sp.size, font: sp.font,
+           weight: sp.weight, color: sp.color, fb: sp.fb, maxW: CERT.plateImg.nameMaxW };
     ctx.save();
     ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.textBaseline = 'alphabetic';
-    var size = fitText(ctx, name, sp, sp.maxW || CERT.maxW);
+    var size = fitText(ctx, name, sp, sp.maxW);
     ctx.font = fontOf(sp, size);
     var m = ctx.measureText(name);
     var asc = Math.ceil(m.actualBoundingBoxAscent || size * 0.8);
