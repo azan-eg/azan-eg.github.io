@@ -398,18 +398,30 @@
 
   /* تمت مراجعة النهارده؟ (بتفضل لحد اليوم اللي بعده) */
   function revDoneToday() { var l = state().log[today()]; return !!(l && l.rv); }
+  /* أول آيات الجزء الحالي — آخر احتياطي عشان «راجع تاني» تلاقي أسئلة دايمًا */
+  function juzFirstAyat(j, n) {
+    var st = Q.j[j - 1], out = [], s = st[0], a = st[1], guard = 0;
+    while (out.length < n && guard++ < 400 && s <= 114) {
+      if (usableAyah(s, a, 2) && usableAyah(s, a + 1, 2)) out.push({ s: s, a: a + 1 });
+      a++;
+      if (a > countOf(s)) { s++; a = 1; }
+    }
+    return out;
+  }
   function revListToday() {
     var st = state(), l = st.log[today()];
-    if (l && l.rvList && l.rvList.length) return l.rvList.slice();
+    if (l && l.rvList && l.rvList.length) return l.rvList.slice();   /* ١ — القايمة المحفوظة */
     var d = dueList();
-    if (d.length) return d;
-    /* مفيش قائمة محفوظة (مراجعة اتعملت على نسخة قديمة): نراجع أضعف الآيات */
+    if (d.length) return d;                                          /* ٢ — المستحق النهارده */
     var all = Object.keys(st.items).map(function (k) {
       var p = k.split(':');
       return { s: +p[0], a: +p[1], box: (st.items[k] && st.items[k].box) || 1 };
     }).filter(function (x) { return x.s >= 1 && x.a >= 1; });
-    all.sort(function (x, y) { return (x.box - y.box) || (x.s - y.s) || (x.a - y.a); });
-    return all.slice(0, 10);
+    if (all.length) {                                                /* ٣ — أضعف ١٠ آيات */
+      all.sort(function (x, y) { return (x.box - y.box) || (x.s - y.s) || (x.a - y.a); });
+      return all.slice(0, 10);
+    }
+    return juzFirstAyat(exJuzNow() || exJuz, 10);                     /* ٤ — أول آيات الجزء */
   }
   function dueList() {
     var st = state(), t = today(), out = [], skip = {};
@@ -610,7 +622,8 @@
     var total = ctx.list.length, rep = st.rep;
     body.innerHTML = '<div class="hfz-stage">' +
       '<div class="hfz-meta"><span>آية ' + ar(ctx.i + 1) + ' من ' + ar(total) + '</span><span>' + esc(suraName(it.s)) + ' — ' + ar(it.a) + '</span></div>' +
-      '<div class="hfz-ayah">' + (hasBsm(it.s, it.a) ? '<span class="hfz-bsm">' + esc(Q.b) + '</span>' : '') +
+      (hasBsm(it.s, it.a) ? '<p class="hfz-bsm-line">' + esc(Q.b) + '</p>' : '') +
+      '<div class="hfz-ayah">' +
         esc(ayahText(it.s, it.a, false)) + '<span class="hfz-num">' + ar(it.a) + '</span></div>' +
       '<p class="hfz-rep" id="hfz-rep-t">تكرار ' + ar(Math.min(ctx.rep + 1, rep)) + ' من ' + ar(rep) + '</p>' +
       '<div class="hfz-bar"><i id="hfz-bar"></i></div>' +
@@ -732,7 +745,11 @@
     } catch (e) { /* ignore */ }
     ctx.qs = buildReviewQuestions(Math.min(due.length, 10));
     ctx.qi = 0; ctx.score = 0;
-    if (!ctx.qs.length) return;
+    if (!ctx.qs.length) {   /* مش نسكت: نقول للمستخدم إيه اللي حصل */
+      var n = document.getElementById('hfz-note');
+      if (n) { n.textContent = 'مفيش آيات جاهزة للمراجعة دلوقتي. جرّب تفتح درس الأول.'; n.hidden = false; }
+      return;
+    }
     screen = 'test'; render();
   }
 

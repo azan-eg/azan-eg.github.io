@@ -217,3 +217,7 @@ html[data-mode="dark"] .hfz-cnt{color:var(--accent)}
 
 .hfz-jrow{justify-content:flex-start}
 .hfz-jrow b{font-size:15.5px}
+
+/* البسملة سطر ثابت بره الآية اللي بتتكرر */
+.hfz-bsm-line{text-align:center;font-family:"Amiri Quran","Scheherazade New",serif;font-size:16px;color:var(--brand-ink);margin:0 0 8px;opacity:.85}
+html[data-mode="dark"] .hfz-bsm-line{color:var(--accent)}
