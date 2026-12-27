@@ -939,11 +939,21 @@
   /* ---------- ضوابط توليد الأسئلة ---------- */
   /* البسملة مش آية مستقلة: مش بتتحسب ومش بتستخدم كسؤال ولا كخيار.
      والآية القصيرة جدًا (كلمة أو كلمتين) مش صالحة كخيار لأنها تبان مقطوعة. */
-  function isBsmAyah(s, a) { return norm(ayahText(s, a, false)) === norm(Q.b || ''); }
+  var BSMN = null;
+  function bsmNorm() { if (BSMN === null) BSMN = norm(Q.b || ''); return BSMN; }
+  function isBsmAyah(s, a) { return norm(ayahText(s, a, false)) === bsmNorm(); }
+  /* أي آية نصها هو البسملة أو جزء منها (زي «الرحمن الرحيم») ممنوعة تمامًا:
+     لا سؤال ولا خيار ولا جزء من بنك التوليد. */
+  function isBsmPart(s, a) {
+    var t = norm(ayahText(s, a, false)), b = bsmNorm();
+    if (!t) return true;
+    if (!b) return false;
+    return t === b || b.indexOf(t) >= 0;
+  }
   function usableAyah(s, a, minW) {
     var t = ayahText(s, a, false);
     if (!t) return false;
-    if (isBsmAyah(s, a)) return false;
+    if (isBsmPart(s, a)) return false;
     if (exWords(s, a).length < (minW || 3)) return false;
     return true;
   }
@@ -1051,7 +1061,7 @@
       if (qs.length >= EXN) return;
       var right = { s: it.s, a: it.a + 1 };
       if (!usableAyah(right.s, right.a, 2)) return;
-      var opts = pickOpts(right, exPool(), 4, [it.s + ':' + it.a]);
+      var opts = pickOpts(right, exPool(), 3, [it.s + ':' + it.a]);
       if (!opts) return;
       qs.push({ s: it.s, a: it.a, right: right, opts: opts, pick: 0, done: false, ok: false });
     });
@@ -1212,7 +1222,7 @@
       var key = it.s + ':' + it.a;
       if (used[key]) continue;
       var right = { s: it.s, a: it.a + 1 };
-      var opts = pickOpts(right, pool, 4, [key]);      /* الخيار الصح مش هو نص السؤال */
+      var opts = pickOpts(right, pool, 3, [key]);      /* الخيار الصح مش هو نص السؤال */
       if (!opts) continue;
       used[key] = 1;
       qs.push({ s: it.s, a: it.a, right: right, opts: opts, pick: -1, done: false, ok: false });
@@ -2200,4 +2210,16 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  /* مدخل اختبار الأسئلة الآلي (قراءة فقط، مفيش واجهة): qa-questions.mjs */
+  window.hifzQA = {
+    ready: function () { return ensureQuran(); },
+    setJ: function (j) { exJuz = j; exPoolC = null; exTwinC = null; return exJuz; },
+    gen: function (i) { return [null, exGen1, exGen2, exGen3, exGen4, exGen5][i](); },
+    quick: function () { return quickGen(); },
+    rev: function (list) { ctx.revList = list; return buildReviewQuestions(list.length); },
+    les: function (list) { ctx.list = list; return buildQuestions(5); },
+    txt: function (s, a) { return ayahText(s, a, false); },
+    norm: norm, cnt: countOf, name: suraName, juzOf: juzOf, words: exWords, isBsm: isBsmPart, pool: exPool, juzTot: juzTotal
+  };
 })();
