@@ -52,7 +52,6 @@
   function ar(s) { return String(s).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function paint() {
     var name = (inp.value || '').trim();
-    if (!name) name = 'اسم الحافظ';
     var j = parseInt(sel.value, 10) || 30;
     if (window.AzanCertPreview) window.AzanCertPreview(cv, name, j);
   }
