@@ -1318,13 +1318,13 @@
     ayah: { src: 'cert-ayah.png', w: 780, top: 492 },
     bsm: { src: 'cert-bsm.png', w: 150, y: 236 },
     seal: { x: 212, y: 804, r: 76 },
-    plate: { x1: 226, x2: 854, y1: 344, y2: 438 },
+    plate: { x1: 218, x2: 861, y1: 336, y2: 460 },
     lines: [
       { id: 'bsm', y: 236, size: 25, font: 'Amiri', weight: 400, color: 'green' },
       { id: 'title', y: 286, size: 34, font: 'Cairo', weight: 800, color: 'green', maxW: 800 },
       { id: 'grant', y: 322, size: 20, font: 'Cairo', weight: 600, color: 'gold' },
-      { id: 'name', y: 391, size: 58, font: 'Rakkas', weight: 400, color: 'bronze', fb: '"Cairo", sans-serif', maxW: 440 },
-      { id: 'honor', y: 476, size: 22, font: 'Cairo', weight: 700, color: 'green', maxW: 820 },
+      { id: 'name', y: 397, size: 72, font: 'Aref Ruqaa', weight: 700, color: 'bronze', fb: '"Cairo", sans-serif', maxW: 411 },
+      { id: 'honor', y: 486, size: 22, font: 'Cairo', weight: 700, color: 'green', maxW: 820 },
       { id: 'dua', y: 718, size: 23, font: 'Amiri', weight: 400, color: 'green' },
       { id: 'date', y: 766, size: 20, font: 'Cairo', weight: 700, color: 'gold' }
     ]
@@ -1430,40 +1430,84 @@
     ctx.closePath();
   }
   /* نقشة نباتية صغيرة في نهاية لوحة الاسم */
-  function plateOrn(ctx, cx, cy, dir) {
-    ctx.save();
-    ctx.strokeStyle = CERT.orn; ctx.fillStyle = CERT.orn;
-    ctx.lineWidth = 1.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    /* نقشة نباتية متناظرة: ساق رأسية وثلاث ورقات على كل ناحية */
-    ctx.beginPath(); ctx.moveTo(cx, cy - 30); ctx.lineTo(cx, cy + 30); ctx.stroke();
-    var ys = [-19, 0, 19], sz = [15, 19, 15], i;
-    for (i = 0; i < 3; i++) {
-      var y0 = cy + ys[i], L = sz[i];
-      var k, sg;
-      for (k = 0; k < 2; k++) {
-        sg = k === 0 ? -1 : 1;
-        ctx.beginPath();
-        ctx.moveTo(cx, y0);
-        ctx.quadraticCurveTo(cx + dir * L * 0.55, y0 + sg * L * 0.55, cx + dir * L, y0 + sg * 2);
-        ctx.quadraticCurveTo(cx + dir * L * 0.5, y0 + sg * 1.5, cx, y0);
-        ctx.closePath(); ctx.fill();
-      }
-    }
-    ctx.beginPath(); ctx.arc(cx, cy - 30, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx, cy + 30, 2, 0, Math.PI * 2); ctx.fill();
+  function leafShape(ctx, x, y, ang, len, wid) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.45, -wid, len, 0);
+    ctx.quadraticCurveTo(len * 0.45, wid, 0, 0);
+    ctx.closePath(); ctx.fill();
     ctx.restore();
   }
-  /* لوحة اسم الحافظ: أخضر زمردي + إطار ذهبي متعدد الطبقات */
+  /* أرابيسك القوصلة: عقدة في النص، لفتين فوق وتحت، وورق على الفروع */
+  function plateOrn(ctx, cx, cy, dir, sc) {
+    sc = sc || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(dir * sc, sc);
+    ctx.strokeStyle = CERT.orn; ctx.fillStyle = CERT.orn;
+    ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    var sg, k;
+    ctx.fillRect(1, -8, 6, 16);
+    for (k = 0; k < 2; k++) {
+      sg = k ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(10, sg * 6);
+      ctx.bezierCurveTo(-4, sg * 14, -8, sg * 24, 3, sg * 28);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(7, sg * 29, 6.5, Math.PI * 0.85, Math.PI * 2.45, sg < 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(6, sg * 9);
+      ctx.quadraticCurveTo(-12, sg * 18, -28, sg * 13);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(2, sg * 20);
+      ctx.quadraticCurveTo(-12, sg * 28, -24, sg * 24);
+      ctx.stroke();
+      leafShape(ctx, -7, sg * 15, -0.55 * sg, 15, 5.2);
+      leafShape(ctx, -21, sg * 12, -0.15 * sg, 12, 4.4);
+      leafShape(ctx, -4, sg * 24, -1.15 * sg, 12, 4.2);
+      leafShape(ctx, -23, sg * 26, -0.9 * sg, 11, 3.8);
+      ctx.beginPath(); ctx.arc(1, sg * 34, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    leafShape(ctx, -30, 0, 0, 15, 4.8);
+    ctx.restore();
+  }
+  /* لوحة الاسم: مستطيل عاجي بإطار ذهبي رفيع، وفي الطرفين قوصلة خضراء مزخرفة */
+  function endCap(ctx, xE, cy, dir, hh, ih) {
+    var tip = 96;
+    ctx.beginPath();
+    ctx.moveTo(xE, cy - ih);
+    ctx.bezierCurveTo(xE + dir * 30, cy - hh - 1, xE + dir * 60, cy - hh + 3, xE + dir * 76, cy - 18);
+    ctx.bezierCurveTo(xE + dir * 87, cy - 8, xE + dir * 93, cy - 2, xE + dir * tip, cy);
+    ctx.bezierCurveTo(xE + dir * 93, cy + 2, xE + dir * 87, cy + 8, xE + dir * 76, cy + 18);
+    ctx.bezierCurveTo(xE + dir * 60, cy + hh - 3, xE + dir * 30, cy + hh + 1, xE, cy + ih);
+    ctx.closePath();
+    ctx.fillStyle = '#1d4a26'; ctx.fill();
+    ctx.strokeStyle = CERT.orn; ctx.lineWidth = 2.1; ctx.stroke();
+    ctx.save();
+    ctx.translate(xE + dir * 52, cy);
+    plateOrn(ctx, 0, 0, dir, 1.32);
+    ctx.restore();
+  }
   function drawPlate(ctx) {
     var p = CERT.plate, x = p.x1, y = p.y1, w = p.x2 - p.x1, h = p.y2 - p.y1, cy = y + h / 2;
+    var hh = h / 2, ih = hh - 11, cap = 96;
+    var xL = x + cap, xR = x + w - cap;
     ctx.save();
-    /* ورق عاجي أخف من الخلفية شوية عشان اللوحة تبان */
-    rr(ctx, x, y, w, h, 12);
+    /* المستطيل العاجي */
+    ctx.beginPath();
+    ctx.rect(xL - 2, cy - ih, (xR - xL) + 4, ih * 2);
     ctx.fillStyle = '#fbf6e7'; ctx.fill();
-    ctx.strokeStyle = CERT.orn; ctx.lineWidth = 1.8; ctx.stroke();
-    rr(ctx, x + 5.5, y + 5.5, w - 11, h - 11, 8); ctx.lineWidth = 0.9; ctx.stroke();
-    plateOrn(ctx, x + 36, cy, 1);
-    plateOrn(ctx, x + w - 36, cy, -1);
+    ctx.strokeStyle = CERT.orn; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.beginPath();
+    ctx.rect(xL + 5, cy - ih + 5, (xR - xL) - 10, (ih - 5) * 2);
+    ctx.lineWidth = 0.9; ctx.stroke();
+    /* القوصلتين الخضراء */
+    endCap(ctx, xL, cy, -1, hh, ih);
+    endCap(ctx, xR, cy, 1, hh, ih);
     ctx.restore();
   }
   /* الختم: شارة ذهبية بحواف مزركشة، مصحف مفتوح، «حفظني» فوق و«موقع آذان» تحت */
@@ -1635,11 +1679,11 @@
     var metal = (sp.color === 'bronze');
     if (metal) {
       /* طبقة غامقة تحتها = عمق، وبعدين تدرّج ذهبي فاتح فوق = معدن */
-      o.fillStyle = '#6f5213';
+      o.fillStyle = '#3d2d0b';
       o.fillText(name, w / 2, pad + asc + 1.6);
       var g = o.createLinearGradient(0, pad, 0, pad + asc + desc);
-      g.addColorStop(0, '#fbeec2'); g.addColorStop(0.22, '#e6c877');
-      g.addColorStop(0.62, '#c39b3c'); g.addColorStop(1, '#9d7724');
+      g.addColorStop(0, '#e0bd72'); g.addColorStop(0.26, '#b8933a');
+      g.addColorStop(0.66, '#8a6a1e'); g.addColorStop(1, '#543d0f');
       o.fillStyle = g;
     } else o.fillStyle = CERT[sp.color];
     o.fillText(name, w / 2, pad + asc);
