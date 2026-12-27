@@ -33,7 +33,7 @@
   function def() {
     return {
       v: 1, cur: { s: 1, a: 1 }, daily: 3, rep: 3, slow: false, rec: REC,
-      items: {}, juz: {}, log: {}, name: '', certs: {}, exam: {}, exj: 30
+      items: {}, juz: {}, log: {}, name: '', certs: {}, exam: {}, exj: 30, exjSet: false
     };
   }
   var S = null;
@@ -56,6 +56,7 @@
           if (o.certs && typeof o.certs === 'object') S.certs = o.certs;
           if (o.exam && typeof o.exam === 'object') S.exam = o.exam;
           if (o.exj >= 1 && o.exj <= 30) S.exj = o.exj | 0;
+          S.exjSet = !!o.exjSet;
         }
       }
     } catch (e) { /* ignore */ }
@@ -112,7 +113,7 @@
     });
   }
   function metaJSON() {
-    return JSON.stringify({ v: S.v, cur: S.cur, daily: S.daily, rep: S.rep, slow: S.slow, rec: S.rec, name: S.name || '', certs: S.certs || {}, exj: S.exj || 30, savedAt: S.savedAt || 0 });
+    return JSON.stringify({ v: S.v, cur: S.cur, daily: S.daily, rep: S.rep, slow: S.slow, rec: S.rec, name: S.name || '', certs: S.certs || {}, exj: S.exj || 30, exjSet: !!S.exjSet, savedAt: S.savedAt || 0 });
   }
   function idbSync() {
     if (!idbOk || !db) return;
@@ -154,6 +155,8 @@
           S.slow = !!meta.slow;
           S.name = meta.name || '';
           S.certs = meta.certs || {};
+          S.exjSet = !!meta.exjSet;
+          if (meta.exj >= 1 && meta.exj <= 30) S.exj = meta.exj | 0;
           S.items = {}; S.log = {};
           ayahs.forEach(function (p) { S.items[p[0]] = p[1]; });
           days.forEach(function (p) { S.log[p[0]] = p[1]; });
@@ -392,22 +395,32 @@
     setTitle('حفظني');
     var doneToday = s.log[today()] && s.log[today()].done;
     var due = dueList();
+    var dueTxt = due.length ? (ar(due.length) + (due.length <= 10 ? ' آيات' : ' آية')) : '';
+    var cd = certDue();
     body.innerHTML =
+      /* ١ — موضع الحفظ الحالي */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">هتحفظ من</p>' +
-        '<div class="hfz-now"><b>' + esc(suraName(s.cur.s)) + ' — آية ' + ar(s.cur.a) + '</b>' +
+        '<div class="hfz-now"><b>جزء ' + juzLabel(juzOf(s.cur.s, s.cur.a)) + ' · ' + esc(suraName(s.cur.s)) + ' · آية ' + ar(s.cur.a) + '</b>' +
         '<button type="button" class="hfz-link" id="hfz-change">غيّر</button></div>' +
       '</div>' +
-      (certDue() && certDue() !== EXJUZ ? '<div class="hfz-box hfz-cert-row">' +
-        '<div class="hfz-now"><b>شهادة جزء ' + juzLabel(certDue()) + ' جاهزة</b>' +
-        '<button type="button" class="hfz-link" id="hfz-cert-open">اعرضها</button></div>' +
-      '</div>' : '') +
-      '<div class="hfz-box"><div class="hfz-now"><b>' + (exPassed() ? 'اختبار جزء ' + juzLabel(exJuz) + ' خلص — اعرض الشهادة' : 'اختبار جزء ' + juzLabel(exJuz) + (exPassedCount() ? ' — المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : '')) + '</b>' +
-        '<button type="button" class="hfz-link" id="hfz-exam">' + (exPassed() ? 'اعرضها' : 'افتح') + '</button></div></div>' +
+      '<button type="button" class="hfz-go" id="hfz-start">' + (doneToday ? 'راجع درس النهارده' : 'ابدأ درس النهارده') + '</button>' +
+      /* ٢ — الاختبار */
       '<div class="hfz-box">' +
-        '<div class="hfz-now"><b>مراجعة النهارده — ' + (due.length ? ar(due.length) + (due.length <= 10 ? ' آيات' : ' آية') : 'مفيش') + '</b>' +
-        (due.length ? '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button>' : '') + '</div>' +
+        '<p class="hfz-lab">الاختبار</p>' +
+        '<div class="hfz-now"><b>' + (exPassed()
+          ? 'اختبار جزء ' + juzLabel(exJuz) + ' خلص'
+          : 'اختبار جزء ' + juzLabel(exJuz) + (exPassedCount() ? ' — المرحلة ' + ar(exNext()) + ' من ' + ar(EXN) : ' — خمس مراحل')) + '</b>' +
+        '<button type="button" class="hfz-link" id="hfz-exam">افتح</button></div>' +
+        (exPassed() ? '' : '<p class="hfz-note">الاختبار على نفس الجزء اللي بتحفظ فيه.</p>') +
       '</div>' +
+      /* ٣ — مراجعة النهارده */
+      (due.length ? '<div class="hfz-box">' +
+        '<p class="hfz-lab">مراجعة النهارده</p>' +
+        '<div class="hfz-now"><b>' + dueTxt + ' مستحقة</b>' +
+        '<button type="button" class="hfz-link" id="hfz-rev">ابدأ</button></div>' +
+      '</div>' : '') +
+      /* ٤ — إعدادات الدرس */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">كام آية في اليوم؟</p>' +
         '<div class="hfz-chips hfz-six" id="hfz-daily">' +
@@ -417,13 +430,21 @@
         '<div class="hfz-chips" id="hfz-rep">' +
           [3, 5, 7].map(function (n) { return '<button type="button" class="hfz-chip' + (s.rep === n ? ' on' : '') + '" data-n="' + n + '">' + ar(n) + '</button>'; }).join('') +
         '</div>' +
-        '<p class="hfz-lab" style="margin-top:14px">السرعة</p>' +
+        '<p class="hfz-lab" style="margin-top:14px">سرعة الصوت</p>' +
         '<div class="hfz-chips" id="hfz-speed">' +
           '<button type="button" class="hfz-chip' + (!s.slow ? ' on' : '') + '" data-v="0">عادي</button>' +
           '<button type="button" class="hfz-chip' + (s.slow ? ' on' : '') + '" data-v="1">بطيء</button>' +
         '</div>' +
       '</div>' +
-      '<button type="button" class="hfz-go" id="hfz-start">' + (doneToday ? 'راجع درس النهارده' : 'ابدأ درس النهارده') + '</button>' +
+      /* ٥ — الشهادة */
+      '<div class="hfz-box">' +
+        '<p class="hfz-lab">الشهادة</p>' +
+        '<div class="hfz-now"><b>شهادة جزء ' + juzLabel(exJuz) + ' — ' + (exPassed() ? 'مفتوحة' : 'مقفولة') + '</b>' +
+        (exPassed() ? '<button type="button" class="hfz-link" id="hfz-cert-mine">اعرضها</button>' : '') + '</div>' +
+        (exPassed() ? '' : '<p class="hfz-note">بتتفتح لما تخلّص المراحل الخمسة بـ' + pct(70) + ' على الأقل.</p>') +
+        (cd && cd !== exJuz ? '<div class="hfz-now" style="margin-top:10px"><b>شهادة جزء ' + juzLabel(cd) + ' جاهزة</b>' +
+          '<button type="button" class="hfz-link" id="hfz-cert-open">اعرضها</button></div>' : '') +
+      '</div>' +
       '<button type="button" class="hfz-ghost" id="hfz-close2">بعدين</button>' +
       '<div class="hfz-mini">' +
         '<button type="button" class="hfz-mini-b" id="hfz-bak">نسخة احتياطية</button>' +
@@ -468,7 +489,9 @@
       rd.readAsText(f);
     });
     var xb = body.querySelector('#hfz-exam');
-    if (xb) xb.addEventListener('click', function () { exJuzNow(); if (exPassed()) { ctx.certJ = exJuz; screen = 'cert'; } else { screen = 'exam'; } render(); });
+    if (xb) xb.addEventListener('click', function () { exJuzNow(); screen = 'exam'; render(); });
+    var cm = body.querySelector('#hfz-cert-mine');
+    if (cm) cm.addEventListener('click', function () { ctx.certJ = exJuz; screen = 'cert'; render(); });
     var co = body.querySelector('#hfz-cert-open');
     if (co) co.addEventListener('click', function () { ctx.certJ = certDue(); screen = 'cert'; render(); });
     var rv = body.querySelector('#hfz-rev');
@@ -785,13 +808,23 @@
     return e;
   }
   function exJuzNow() {
-    var j = state().exj;
-    exJuz = (j >= 1 && j <= 30) ? (j | 0) : EXJUZ;
+    var st = state(), j = st.exj;
+    /* لو المستخدم اختار جزء بنفسه، اختياره يفضل — مفيش رجوع تلقائي */
+    if (st.exjSet) {
+      exJuz = (j >= 1 && j <= 30) ? (j | 0) : EXJUZ;
+      return exJuz;
+    }
+    /* غير كده: الافتراضي = الجزء اللي فيه موضع الحفظ الحالي */
+    if (st.cur && st.cur.s >= 1 && st.cur.s <= 114 && st.items && Object.keys(st.items).length) {
+      var cj = juzOf(st.cur.s, Math.max(1, st.cur.a | 0));
+      if (cj >= 1 && cj <= 30) { exJuz = cj; return exJuz; }
+    }
+    exJuz = EXJUZ;
     return exJuz;
   }
   function exSetJuz(j) {
     j = Math.max(1, Math.min(30, j | 0));
-    state().exj = j; exJuz = j; exPoolC = null; save();
+    state().exj = j; state().exjSet = true; exJuz = j; exPoolC = null; save();
     return j;
   }
   function exStateFor(j) {
