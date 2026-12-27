@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v265';
+var CACHE = 'prayer-v266';
 var SHELL = [
     './',
     'index.html',
@@ -29,8 +29,8 @@ var SHELL = [
  'adhkar-post.js?v=6',
  'post-prayer.js?v=8',
  'cert-design.jpg',
- 'hifz.css?v=45',
- 'hifz.js?v=45'
+ 'hifz.css?v=46',
+ 'hifz.js?v=46'
 ];
 
 self.addEventListener('install', function (event) {
@@ -90,7 +90,21 @@ self.addEventListener('fetch', function (event) {
         return;
     }
 
-    // Static files: cache first.
+    // ملفات التطبيق (js/css/html): الشبكة الأول — أي تحديث بيوصل من أول فتحة، والكاش بديل للأوفلاين بس
+    if (/(\.js|\.css|\.html)$/.test(url.pathname)) {
+        event.respondWith(
+            fetch(req, { cache: 'no-cache' }).then(function (res) {
+                if (res && res.status === 200 && res.type === 'basic') {
+                    var copy = res.clone();
+                    caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+                }
+                return res;
+            }).catch(function () { return caches.match(req); })
+        );
+        return;
+    }
+
+    // الصور والخطوط والصوت: الكاش الأول (ملفات ثابتة مش بتتغير)
     event.respondWith(
         caches.match(req).then(function (hit) {
             if (hit) return hit;
