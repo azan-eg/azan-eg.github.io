@@ -277,8 +277,21 @@
   var au = new Audio(); au.preload = 'auto';
   var pre = new Audio(); pre.preload = 'auto';
   var playToken = 0, playing = false;
-  function dirOf(s, a) { return fbFiles[s + ':' + a] ? REC_FB : REC; }
-  function url(s, a) { return BASE + dirOf(s, a) + '/' + pad3(s) + pad3(a) + '.mp3'; }
+  /* ٣ مصادر للصوت: الحصري المعلم، الحصري العادي، وسيرفر تاني (islamic.network) */
+  var SRC3 = 'https://cdn.islamic.network/quran/audio/128/ar.husary/';
+  var srcTry = {};
+  function globalIdx(s, a) { var n = 0; for (var i = 1; i < s; i++) n += countOf(i); return n + a; }
+  function srcList(s, a) {
+    return [
+      BASE + REC + '/' + pad3(s) + pad3(a) + '.mp3',
+      BASE + REC_FB + '/' + pad3(s) + pad3(a) + '.mp3',
+      SRC3 + globalIdx(s, a) + '.mp3'
+    ];
+  }
+  function url(s, a) {
+    var L = srcList(s, a), i = Math.min(srcTry[s + ':' + a] || 0, L.length - 1);
+    return L[i];
+  }
   function stopAudio() {
     playToken++;
     playing = false;
@@ -656,7 +669,8 @@
       playAyah();
     });
     body.querySelector('#hfz-next').addEventListener('click', function () { stopAudio(); advance(); });
-    playAyah();
+    /* مفيش تشغيل تلقائي أول ما الشاشة تفتح — الأول دوسة «سمّعني»، وبعدها التكرار يكمّل لوحده */
+    if (ctx.audioOn) playAyah(); else paintPlay();
   }
   /* آية بشكل المصحف: النص + الرقم المزخرف ﴿٤﴾ في نفس السطر (الكلمة الأخيرة والرقم مبيتفصلوش) */
   function ayahHtml(s, a) {
@@ -677,24 +691,55 @@
     var t = document.getElementById('hfz-rep-t');
     if (t) t.textContent = 'تكرار ' + ar(Math.min(ctx.rep + 1, st.rep)) + ' من ' + ar(st.rep);
   }
+  /* رسالة فشل الصوت + زرار «جرّب تاني» */
+  function hideAudioErr() {
+    try { var d = document.getElementById('hfz-audio-err'); if (d && d.parentNode) d.parentNode.removeChild(d); } catch (e) { /* ignore */ }
+  }
+  function showAudioErr() {
+    try {
+      if (document.getElementById('hfz-audio-err')) return;
+      var ay = body.querySelector('.hfz-ayah');
+      if (!ay) return;
+      var d = document.createElement('div');
+      d.id = 'hfz-audio-err';
+      d.className = 'hfz-audioerr';
+      d.innerHTML = '<p>الصوت مش راضي يشتغل — اتأكد من النت</p>' +
+        '<button type="button" class="hfz-ghost" id="hfz-audio-retry">جرّب تاني</button>';
+      ay.parentNode.insertBefore(d, ay.nextSibling);
+      d.querySelector('#hfz-audio-retry').addEventListener('click', function () {
+        try {
+          var it = ctx.list[ctx.i];
+          if (it) srcTry[it.s + ':' + it.a] = 0;
+          hideAudioErr();
+          playAyah();
+        } catch (e) { /* ignore */ }
+      });
+    } catch (e) { /* ignore */ }
+  }
+  function audioFail(it, key, my) {
+    if (my !== playToken) return;
+    var n = (srcTry[key] || 0) + 1;
+    if (n < srcList(it.s, it.a).length) { srcTry[key] = n; playAyah(); return; }
+    playing = false; paintPlay(); showAudioErr();
+  }
   function playAyah() {
     var st = state(), it = ctx.list[ctx.i];
+    if (!it) return;
+    var key = it.s + ':' + it.a;
     var my = ++playToken;
     playing = true;
+    ctx.audioOn = true;
     paintPlay();
+    hideAudioErr();
     try {
       au.playbackRate = st.slow ? 0.75 : 1;
       au.src = url(it.s, it.a);
       var p = au.play();
-      if (p && p.catch) p.catch(function () { if (my === playToken) { playing = false; paintPlay(); } });
-    } catch (e) { /* ignore */ }
+      if (p && p.catch) p.catch(function () { audioFail(it, key, my); });
+    } catch (e) { audioFail(it, key, my); }
     var nx = ctx.i + 1 < ctx.list.length ? ctx.list[ctx.i + 1] : null;
     if (nx) preload(nx.s, nx.a);
-    au.onerror = function () {
-      if (my !== playToken) return;
-      if (!fbFiles[it.s + ':' + it.a]) { fbFiles[it.s + ':' + it.a] = true; playAyah(); return; }
-      playing = false; paintPlay();
-    };
+    au.onerror = function () { audioFail(it, key, my); };
     au.onended = function () {
       if (my !== playToken) return;
       ctx.rep++;
@@ -2565,6 +2610,7 @@
     sum: function () { return exSumFor(exJuz); },
     done: function () { return exPassedCount(); },
     cert: function () { return exPassedFor(exJuz); },
+    audio: function () { return { src: au.src, paused: au.paused, ct: au.currentTime, rs: au.readyState, err: au.error ? au.error.code : 0, tries: srcTry }; },
     juzList: function (j) { return juzAyatList(j); },
     left: function () { return juzLeft(exJuz); },
     res: function (i, sc) { ctx.exRes = { i: i, score: sc, ok: 0, total: 0, bad: [] }; screen = 'exres'; render(); return true; }
