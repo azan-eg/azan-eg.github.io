@@ -14,6 +14,9 @@
     });
   }
 
+  /* واجهة النسخ الاحتياطي مخفية بطلب من أحمد — الكود كله شغال زي ما هو،
+     والرجوع بإننا نخلي العلم ده true تاني. مفيش أي بيانات بتتمسح. */
+  var SHOW_BACKUP = false;
   var KEY = 'hifz.v1';
   var BASE = 'https://everyayah.com/data/';
   var REC = 'Husary_Muallim_128kbps';   /* الحصري المعلم */
@@ -465,11 +468,11 @@
           '<button type="button" class="hfz-link" id="hfz-cert-open">اعرضها</button></div>' : '') +
       '</div>' +
       '<button type="button" class="hfz-ghost" id="hfz-close2">بعدين</button>' +
-      '<div class="hfz-mini">' +
+      (SHOW_BACKUP ? '<div class="hfz-mini">' +
         '<button type="button" class="hfz-mini-b" id="hfz-bak">تصدير نسخة</button>' +
         '<button type="button" class="hfz-mini-b" id="hfz-res">استعادة نسخة</button>' +
-        '<input type="file" id="hfz-file" accept=".json,application/json,text/plain,application/octet-stream" hidden />' +
-      '</div>' +
+      '</div>' : '') +
+      '<input type="file" id="hfz-file" accept=".json,application/json,text/plain,application/octet-stream" hidden />' +
       '<p class="hfz-note" id="hfz-note" hidden></p>';
 
     body.querySelector('#hfz-change').addEventListener('click', function () { screen = 'picker'; render(); });
@@ -486,7 +489,8 @@
       var b = e.target.closest('[data-v]'); if (!b) return;
       s.slow = b.dataset.v === '1'; save(); render();
     });
-    body.querySelector('#hfz-bak').addEventListener('click', function () {
+    var bakB = body.querySelector('#hfz-bak');
+    if (bakB) bakB.addEventListener('click', function () {
       Promise.resolve(backupFile()).then(function (how) {
         var n = document.getElementById('hfz-note');
         if (!n) return;
@@ -498,10 +502,12 @@
         n.hidden = false;
       });
     });
-    body.querySelector('#hfz-res').addEventListener('click', function () {
+    var resB = body.querySelector('#hfz-res');
+    if (resB) resB.addEventListener('click', function () {
       var f = document.getElementById('hfz-file'); if (f) f.click();
     });
-    body.querySelector('#hfz-file').addEventListener('change', function (e) {
+    var fileB = body.querySelector('#hfz-file');
+    if (fileB) fileB.addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
       var rd = new FileReader();
@@ -645,43 +651,34 @@
   }
 
   function buildQuestions(count) {
-    var st = state(), list = ctx.list, qs = [];
-    var pool = list.slice();
-    for (var k = 0; k < (count || 5); k++) {
-      var it = pool[k % pool.length];
-      var n = countOf(it.s);
-      if (it.a + 1 > n) { it = pool[(k + 1) % pool.length]; n = countOf(it.s); }
-      if (it.a + 1 > n) continue;
-      var correct = it.a + 1;
-      var opts = [correct];
-      var cand = [correct + 1, correct + 2, correct - 1, correct - 2, correct + 3];
-      for (var c = 0; c < cand.length && opts.length < 3; c++) {
-        var v = cand[c];
-        if (v >= 1 && v <= n && opts.indexOf(v) < 0) opts.push(v);
-      }
-      if (opts.length < 3) {
-        for (var w = 1; w <= n && opts.length < 3; w++) {
-          if (w !== it.a && opts.indexOf(w) < 0) opts.push(w);
-        }
-      }
-      if (opts.length < 3) continue;
-      opts = shuffle(opts);
-      qs.push({ s: it.s, a: it.a, correct: correct, opts: opts, pick: 0, answered: false });
+    var list = ctx.list.slice(), qs = [], used = {}, want = count || 5;
+    for (var k = 0; k < list.length && qs.length < want; k++) {
+      var it = list[k], key = it.s + ':' + it.a;
+      if (used[key]) continue;
+      if (it.a + 1 > countOf(it.s)) continue;
+      if (!usableAyah(it.s, it.a, 2)) continue;          /* البسملة مش آية، ومش سؤال */
+      if (!usableAyah(it.s, it.a + 1, 3)) continue;
+      var opts = numOpts(it.a + 1, it.s, 3, [it.a]);     /* الخيار الصح مش هو نص السؤال */
+      if (!opts) continue;
+      used[key] = 1;
+      qs.push({ s: it.s, a: it.a, correct: it.a + 1, opts: opts, pick: 0, answered: false });
     }
     return qs;
   }
   function buildReviewQuestions(count) {
-    var list = ctx.revList || [], qs = [];
-    for (var k = 0; k < list.length && qs.length < count; k++) {
-      var it = list[k], n = countOf(it.s), correct = it.a, opts = [correct];
-      var cand = [correct + 1, correct - 1, correct + 2, correct - 2, correct + 3];
-      for (var c = 0; c < cand.length && opts.length < 3; c++) {
-        var v = cand[c];
-        if (v >= 1 && v <= n && opts.indexOf(v) < 0) opts.push(v);
-      }
-      for (var w = 1; w <= n && opts.length < 3; w++) if (opts.indexOf(w) < 0) opts.push(w);
-      if (opts.length < 3) continue;
-      qs.push({ s: it.s, a: it.a, correct: correct, opts: shuffle(opts), answered: false });
+    var list = ctx.revList || [], qs = [], used = {}, want = count || 5;
+    for (var k = 0; k < list.length && qs.length < want; k++) {
+      var it = list[k], key = it.s + ':' + it.a;
+      if (used[key]) continue;
+      /* نص السؤال = الآية اللي قبلها، والإجابة = الآية نفسها — مش نفس النص */
+      var stem = it.a > 1 ? it.a - 1 : 1, correct = stem + 1;
+      if (correct > countOf(it.s)) continue;
+      if (!usableAyah(it.s, stem, 2)) continue;
+      if (!usableAyah(it.s, correct, 3)) continue;
+      var opts = numOpts(correct, it.s, 3, [stem]);
+      if (!opts) continue;
+      used[key] = 1;
+      qs.push({ s: it.s, a: it.a, stem: stem, correct: correct, opts: opts, answered: false });
     }
     return qs;
   }
@@ -716,11 +713,11 @@
     setTitle(ctx.mode === 'review' ? 'مراجعة' : 'اختبار سريع');
     var q = ctx.qs[ctx.qi];
     if (!q) return finish();
-    var prompt = ctx.mode === 'review'
-      ? 'إيه الآية اللي تكمّل «' + esc(shorten(ayahText(q.s, q.a, false), 22)) + '»؟'
-      : 'إيه الآية اللي بعد «' + esc(shorten(ayahText(q.s, q.a, false))) + '»؟';
+    var stem = q.stem || q.a;
     var out = '<div class="hfz-stage"><div class="hfz-meta"><span>سؤال ' + ar(ctx.qi + 1) + ' من ' + ar(ctx.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
-      '<p class="hfz-q">' + prompt + '</p>';
+      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + esc(ayahText(q.s, stem, false)) +
+      '<i class="hfz-num" style="margin-inline-start:10px">' + ar(stem) + '</i></div></div>' +
+      '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
     for (var i = 0; i < q.opts.length; i++) {
       var a = q.opts[i];
       out += '<button type="button" class="hfz-opt" data-a="' + a + '">' + esc(ayahText(q.s, a, false)) + '</button>';
@@ -939,6 +936,71 @@
   function exWords(s, a) { return String(ayahText(s, a, false)).split(/\s+/).filter(Boolean); }
   function exHead(s, a, k) { var w = exWords(s, a); return w.slice(0, k).join(' '); }
   function exTail(s, a, k) { var w = exWords(s, a); return w.slice(k).join(' '); }
+  /* ---------- ضوابط توليد الأسئلة ---------- */
+  /* البسملة مش آية مستقلة: مش بتتحسب ومش بتستخدم كسؤال ولا كخيار.
+     والآية القصيرة جدًا (كلمة أو كلمتين) مش صالحة كخيار لأنها تبان مقطوعة. */
+  function isBsmAyah(s, a) { return norm(ayahText(s, a, false)) === norm(Q.b || ''); }
+  function usableAyah(s, a, minW) {
+    var t = ayahText(s, a, false);
+    if (!t) return false;
+    if (isBsmAyah(s, a)) return false;
+    if (exWords(s, a).length < (minW || 3)) return false;
+    return true;
+  }
+  /* خيارين قريبين في المعنى أو واحد جوه التاني = خيارين غلط */
+  function nearText(x, y) {
+    var nx = norm(x), ny = norm(y);
+    if (!nx || !ny) return true;
+    if (nx === ny) return true;
+    var A = nx.split(' ').filter(Boolean), B = ny.split(' ').filter(Boolean);
+    if (A.length > 1 && B.length > 1 && A[0] === B[0] && A[1] === B[1]) return true;
+    if (nx.indexOf(ny) >= 0 || ny.indexOf(nx) >= 0) return true;
+    return exJac(A, B) >= 0.7;
+  }
+  /* اختيارات من نفس السورة برقم الآية — الخيار الصح مش هو نص السؤال */
+  function numOpts(correct, sura, count, ban) {
+    var n = countOf(sura), seen = {}, out = [], ctext = ayahText(sura, correct, false);
+    seen[correct] = 1;
+    (ban || []).forEach(function (x) { seen[x] = 1; });
+    var cand = [];
+    for (var v = 1; v <= n; v++) if (!seen[v]) cand.push(v);
+    cand = shuffle(cand);
+    for (var i = 0; i < cand.length && out.length < count - 1; i++) {
+      var v2 = cand[i];
+      if (!usableAyah(sura, v2, 2)) continue;
+      var t = ayahText(sura, v2, false);
+      if (nearText(t, ctext)) continue;
+      var dup = false;
+      for (var j = 0; j < out.length; j++) { if (nearText(t, ayahText(sura, out[j], false))) { dup = true; break; } }
+      if (dup) continue;
+      out.push(v2);
+    }
+    if (out.length < count - 1) return null;
+    return shuffle([correct].concat(out));
+  }
+  /* اختيارات من أي سورة — بترجع كائنات {s,a} */
+  function pickOpts(correct, pool, count, banKeys) {
+    var seen = {}, out = [];
+    seen[correct.s + ':' + correct.a] = 1;
+    (banKeys || []).forEach(function (k) { seen[k] = 1; });
+    var ctext = ayahText(correct.s, correct.a, false);
+    var cand = shuffle(pool.slice());
+    for (var t = 0; t < cand.length && out.length < count - 1; t++) {
+      var c = cand[t];
+      if (!c) continue;
+      var k2 = c.s + ':' + c.a;
+      if (seen[k2]) continue;
+      if (!usableAyah(c.s, c.a, 2)) continue;
+      var ct = ayahText(c.s, c.a, false);
+      if (nearText(ct, ctext)) continue;
+      var dup = false;
+      for (var j = 0; j < out.length; j++) { if (nearText(ct, ayahText(out[j].s, out[j].a, false))) { dup = true; break; } }
+      if (dup) continue;
+      seen[k2] = 1; out.push(c);
+    }
+    if (out.length < count - 1) return null;
+    return shuffle([correct].concat(out));
+  }
   function exPick(arr, n, used) {
     var out = [], pool = arr.slice(), k = 0;
     while (out.length < n && k < 400) {
@@ -958,7 +1020,7 @@
   }
   function exGen1() {
     var used = {}, qs = [];
-    var list = exPick(exPool().filter(function (x) { return exWords(x.s, x.a).length >= 5; }), EXN, used);
+    var list = exPick(exPool().filter(function (x) { return usableAyah(x.s, x.a, 5); }), EXN, used);
     list.forEach(function (it) {
       var w = exWords(it.s, it.a), k = 2;   /* أول كلمتين كاملتين */
       qs.push({ s: it.s, a: it.a, head: exHead(it.s, it.a, k), tail: exTail(it.s, it.a, k), typed: '', ok: false, done: false });
@@ -983,20 +1045,15 @@
   function exGen3() {
     var used = {}, qs = [], an = juzAnchors(exJuz);
     var list = exPick(exPool().filter(function (x) {
-      return x.a + 1 <= countOf(x.s) && inJuz(x.s, x.a + 1, an) && exWords(x.s, x.a).length >= 2;
-    }), EXN, used);
+      return x.a + 1 <= countOf(x.s) && inJuz(x.s, x.a + 1, an) && usableAyah(x.s, x.a, 2);
+    }), EXN * 4, used);
     list.forEach(function (it) {
+      if (qs.length >= EXN) return;
       var right = { s: it.s, a: it.a + 1 };
-      var cand = exPool().filter(function (x) {
-        return !(x.s === right.s && x.a === right.a) && norm(ayahText(x.s, x.a, false)) !== norm(ayahText(right.s, right.a, false));
-      });
-      var opts = [right], seen = {}; seen[right.s + ':' + right.a] = 1;
-      for (var t = 0; t < 60 && opts.length < 4; t++) {
-        var c = cand[Math.floor(Math.random() * cand.length)];
-        if (seen[c.s + ':' + c.a]) continue;
-        seen[c.s + ':' + c.a] = 1; opts.push(c);
-      }
-      qs.push({ s: it.s, a: it.a, right: right, opts: shuffle(opts), pick: 0, done: false, ok: false });
+      if (!usableAyah(right.s, right.a, 2)) return;
+      var opts = pickOpts(right, exPool(), 4, [it.s + ':' + it.a]);
+      if (!opts) return;
+      qs.push({ s: it.s, a: it.a, right: right, opts: opts, pick: 0, done: false, ok: false });
     });
     return qs;
   }
@@ -1010,33 +1067,61 @@
   /* المتشابهات: آية ليها توأم في سورة تانية جوه الجزء (نفس أول كلمتين أو تشابه لفظي عالي)،
      والاختيارات كلها سور فيها التوأم ده — عشان اللبس يبقى حقيقي. */
   var exTwinC = null;
-  function exTwins() {
-    if (exTwinC) return exTwinC;
-    var pool = exPool(), W = [], i, j;
-    for (i = 0; i < pool.length; i++) W.push({ s: pool[i].s, a: pool[i].a, w: norm(ayahText(pool[i].s, pool[i].a, false)).split(' ').filter(Boolean) });
-    var out = [];
-    for (i = 0; i < W.length; i++) {
-      var x = W[i], su = {}, n = 0;
-      for (j = 0; j < W.length; j++) {
-        if (i === j) continue;
-        var y = W[j];
-        if (y.s === x.s) continue;
-        var same = (x.w.length > 2 && y.w[0] === x.w[0] && y.w[1] === x.w[1]);
-        if (!same && x.w.length >= 3) same = exJac(y.w, x.w) >= 0.7;
-        if (same && !su[y.s]) { su[y.s] = 1; n++; }
+  /* فهرس فواتح الآيات على مستوى المصحف كله: أول كلمتين ← السور.
+     بندوّر على التوأم في كل المصحف مش في الجزء بس، لأن أجزاء كتير فيها
+     سورة واحدة ومكانش بيتولّد لها ولا سؤال. */
+  var exTwinI = null;
+  function exOpenIndex() {
+    if (exTwinI) return exTwinI;
+    var idx = {}, idx1 = {}, s, a, w, k, k1;
+    for (s = 1; s <= 114; s++) {
+      var n = countOf(s);
+      for (a = 1; a <= n; a++) {
+        if (!usableAyah(s, a, 3)) continue;
+        w = norm(ayahText(s, a, false)).split(' ').filter(Boolean);
+        if (w.length < 3) continue;
+        k = w[0] + ' ' + w[1]; k1 = w[0];
+        if (!idx[k]) idx[k] = [];
+        if (idx[k].indexOf(s) < 0) idx[k].push(s);
+        if (!idx1[k1]) idx1[k1] = [];
+        if (idx1[k1].indexOf(s) < 0) idx1[k1].push(s);
       }
-      if (n >= 2) out.push({ s: x.s, a: x.a, tw: Object.keys(su).map(Number) });
     }
-    exTwinC = out;
-    return out;
+    exTwinI = { two: idx, one: idx1 };
+    return exTwinI;
+  }
+  /* سور بديلة للسؤال: توأم بنفس الفتحة الأول، وبعدين نفس أول كلمة، وبعدين سور الجزء، وبعدين أي سورة */
+  function suraDistractors(it, need) {
+    var IX = exOpenIndex(), w = norm(ayahText(it.s, it.a, false)).split(' ').filter(Boolean);
+    var out = [];
+    function add(arr) {
+      (arr || []).forEach(function (x) { if (x !== it.s && out.indexOf(x) < 0) out.push(x); });
+    }
+    if (w.length >= 2) add(IX.two[w[0] + ' ' + w[1]]);
+    if (out.length < need && w.length) add(IX.one[w[0]]);
+    if (out.length < need) {
+      var near = [];
+      exPool().forEach(function (x) { if (near.indexOf(x.s) < 0) near.push(x.s); });
+      add(shuffle(near));
+    }
+    if (out.length < need) {
+      var all = [];
+      for (var s = 1; s <= 114; s++) if (s !== it.s) all.push(s);
+      add(shuffle(all));
+    }
+    return shuffle(out).slice(0, need);
   }
   function exGen4() {
-    var cands = exTwins(), used = {}, qs = [];
-    exPick(cands, EXN, used).forEach(function (q) {
-      var opts = [q.s], tw = shuffle(q.tw.slice());
-      for (var i = 0; i < tw.length && opts.length < 4; i++) if (opts.indexOf(tw[i]) < 0) opts.push(tw[i]);
-      qs.push({ s: q.s, a: q.a, right: q.s, opts: shuffle(opts), pick: 0, done: false, ok: false });
-    });
+    var pool = shuffle(exPool().filter(function (x) { return usableAyah(x.s, x.a, 3); }));
+    var qs = [], used = {};
+    for (var i = 0; i < pool.length && qs.length < EXN; i++) {
+      var it = pool[i], key = it.s + ':' + it.a;
+      if (used[key]) continue;
+      var tw = suraDistractors(it, 3);
+      if (tw.length < 3) continue;
+      used[key] = 1;
+      qs.push({ s: it.s, a: it.a, right: it.s, opts: shuffle([it.s].concat(tw)), pick: 0, done: false, ok: false });
+    }
     return qs;
   }
   /* نطاق آيات الجزء من مراسي QURAN.j — مصدر واحد للحقيقة، مفيش جداول صفحات بالإيد */
@@ -1115,14 +1200,9 @@
   }
   function quickGen() {
     var j = exJuz, an = juzAnchors(j);
-    var bsm = norm(ayahText(1, 1, false));
-    var ok = function (x) {
-      var t = norm(ayahText(x.s, x.a, false));
-      return t && t !== bsm && t.split(' ').length >= 2;
-    };
-    var pool = quickPool(j).filter(ok);
+    var pool = quickPool(j).filter(function (x) { return usableAyah(x.s, x.a, 3); });
     var cands = pool.filter(function (x) {
-      return x.a + 1 <= countOf(x.s) && inJuz(x.s, x.a + 1, an) && ok({ s: x.s, a: x.a + 1 });
+      return x.a + 1 <= countOf(x.s) && inJuz(x.s, x.a + 1, an) && usableAyah(x.s, x.a + 1, 3);
     });
     var qs = [], used = {}, guard = 0;
     while (qs.length < 5 && guard < 500) {
@@ -1131,17 +1211,11 @@
       if (!it) break;
       var key = it.s + ':' + it.a;
       if (used[key]) continue;
-      used[key] = 1;
       var right = { s: it.s, a: it.a + 1 };
-      var opts = [right], seen = {};
-      seen[right.s + ':' + right.a] = 1;
-      for (var t = 0; t < 80 && opts.length < 4; t++) {
-        var c = pool[Math.floor(Math.random() * pool.length)];
-        if (seen[c.s + ':' + c.a]) continue;
-        if (norm(ayahText(c.s, c.a, false)) === norm(ayahText(right.s, right.a, false))) continue;
-        seen[c.s + ':' + c.a] = 1; opts.push(c);
-      }
-      qs.push({ s: it.s, a: it.a, right: right, opts: shuffle(opts), pick: -1, done: false, ok: false });
+      var opts = pickOpts(right, pool, 4, [key]);      /* الخيار الصح مش هو نص السؤال */
+      if (!opts) continue;
+      used[key] = 1;
+      qs.push({ s: it.s, a: it.a, right: right, opts: opts, pick: -1, done: false, ok: false });
     }
     return qs;
   }
@@ -1272,7 +1346,7 @@
       '<input id="hfx-in" class="hfz-inp hfx-write" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب هنا" value="' + esc(q.typed) + '"' + (q.done ? ' disabled' : '') + ' />' +
       (q.done ? '' : '<button type="button" class="hfx-reveal" id="hfx-skip">ورّيني الإجابة</button>') +
       '<p class="hfz-fb" id="hfx-fb" hidden></p>' +
-      '<div id="hfx-full" hidden><p class="hfx-rev">الآية الصح تحت</p><div class="hfz-ayah">' + esc(ayahText(q.s, q.a, true)) + '</div></div>' +
+      '<div id="hfx-full" hidden><p class="hfx-rev">الآية الصح تحت</p><div class="hfz-ayah">' + esc(ayahText(q.s, q.a, false)) + '</div></div>' +
       '<button type="button" class="hfz-go" id="hfx-go">' + (q.done ? 'السؤال اللي بعده' : 'صحّح') + '</button>';
     body.innerHTML = out;
     var inp = body.querySelector('#hfx-in'), fb = body.querySelector('#hfx-fb'), full = body.querySelector('#hfx-full'), go = body.querySelector('#hfx-go');
@@ -1310,7 +1384,7 @@
       '<p class="hfx-sub">رتّب الآيات بالترتيب الصح</p><div class="hfx-order">';
     q.order.forEach(function (it, pos) {
       out += '<div class="hfx-item' + (q.done ? (it.i === pos ? ' ok' : ' bad') : '') + '">' +
-        '<span class="hfx-txt">' + esc(ayahText(it.s, it.a, true)) + (q.done && it.i !== pos ? '<i class="hfx-fix">مكانها ' + ar(it.i + 1) + '</i>' : '') + '</span>' +
+        '<span class="hfx-txt">' + esc(ayahText(it.s, it.a, false)) + (q.done && it.i !== pos ? '<i class="hfx-fix">مكانها ' + ar(it.i + 1) + '</i>' : '') + '</span>' +
         (q.done ? '' : '<span class="hfx-mv"><button type="button" class="hfx-up" data-p="' + pos + '"' + (pos === 0 ? ' disabled' : '') + ' aria-label="فوق">▲</button>' +
           '<button type="button" class="hfx-dn" data-p="' + pos + '"' + (pos === q.order.length - 1 ? ' disabled' : '') + ' aria-label="تحت">▼</button></span>') +
         '</div>';
