@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="theme-color" content="#0f2e1a">
 <title>معاينة شهادة — آذان</title>
-<link rel="stylesheet" href="hifz.css?v=29">
+<link rel="stylesheet" href="hifz.css?v=30">
 <style>
   :root{--ink:#123a20;--ink2:#3f6b4c;--paper:#f6f1e4}
   *{box-sizing:border-box}
@@ -35,7 +35,7 @@
   <canvas id="cv" width="1080" height="1080"></canvas>
   <button type="button" id="dl">نزّل الشهادة</button>
 <script src="quran.js?v=1"></script>
-<script src="hifz.js?v=29"></script>
+<script src="hifz.js?v=30"></script>
 <script>
 (function () {
   var sel = document.getElementById('jz'), inp = document.getElementById('nm'), cv = document.getElementById('cv');
@@ -45,7 +45,7 @@
   for (var j = 1; j <= 30; j++) {
     var o = document.createElement('option');
     o.value = String(j);
-    o.textContent = 'جزء ' + (j === 30 ? 'عمّ' : ORD[j - 1]);
+    o.textContent = 'الجزء ' + ORD[j - 1] + (j === 30 ? ' (عمّ)' : '');
     sel.appendChild(o);
   }
   sel.value = '30';

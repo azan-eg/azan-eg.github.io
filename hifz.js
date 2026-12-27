@@ -2118,7 +2118,7 @@
     setTitle('استعادة نسخة');
     if (!c) { screen = 'home'; return render(); }
     var lines = ar(c.ayat) + (c.ayat >= 3 && c.ayat <= 10 ? ' آيات محفوظة' : ' آية محفوظة');
-    if (c.juz) lines += ' · جزء ' + juzLabel(c.juz);
+    if (c.juz) lines += ' · ' + juzPart(c.juz);
     if (c.certs) lines += ' · ' + ar(c.certs) + (c.certs >= 3 && c.certs <= 10 ? ' شهادات' : ' شهادة');
     body.innerHTML = '<div class="hfz-box"><p class="hfz-lab">النسخة اللي اخترتها</p>' +
       '<div class="hfz-now"><b>' + lines + '</b></div>' +
