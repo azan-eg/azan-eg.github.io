@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="theme-color" content="#0f2e1a">
+<title>معاينة شهادة — آذان</title>
+<link rel="stylesheet" href="hifz.css?v=45">
+<style>
+  :root{--ink:#123a20;--ink2:#3f6b4c;--paper:#f6f1e4}
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px 14px 40px;background:var(--paper);color:var(--ink);
+       font-family:"Cairo",system-ui,sans-serif;text-align:center}
+  h1{font-size:18px;margin:0 0 4px;font-weight:800}
+  p.note{font-size:13px;color:var(--ink2);margin:0 0 16px}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+  input,select{font-family:inherit;font-size:16px;padding:11px 12px;border-radius:12px;
+    border:1px solid #cbbf9a;background:#fff;color:var(--ink);min-width:0}
+  input{flex:1 1 200px;max-width:280px}
+  select{flex:0 0 auto}
+  canvas{width:100%;max-width:540px;height:auto;border-radius:14px;display:block;margin:0 auto;
+    box-shadow:0 6px 22px rgba(18,58,32,.18)}
+  button{font-family:inherit;font-size:16px;font-weight:700;padding:12px 20px;border-radius:12px;
+    border:1px solid var(--ink);background:var(--ink);color:#f6f1e4;margin-top:16px}
+</style>
+</head>
+<body>
+  <h1>معاينة الشهادة</h1>
+  <p class="note">صفحة تجربة بس — مفيش مراحل ولا نسبة. اكتب الاسم واختار الجزء.</p>
+  <div class="row">
+    <input id="nm" type="text" maxlength="40" placeholder="اكتب اسمك" autocomplete="off">
+    <select id="jz" aria-label="الجزء"></select>
+  </div>
+  <canvas id="cv" width="1080" height="1080"></canvas>
+  <button type="button" id="dl">نزّل الشهادة</button>
+<script src="quran.js?v=1"></script>
+<script src="hifz.js?v=45"></script>
+<script>
+(function () {
+  var sel = document.getElementById('jz'), inp = document.getElementById('nm'), cv = document.getElementById('cv');
+  var ORD = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر',
+    'الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرين',
+    'الحادي والعشرين','الثاني والعشرين','الثالث والعشرين','الرابع والعشرين','الخامس والعشرين','السادس والعشرين','السابع والعشرين','الثامن والعشرين','التاسع والعشرين','الثلاثين'];
+  for (var j = 1; j <= 30; j++) {
+    var o = document.createElement('option');
+    o.value = String(j);
+    o.textContent = 'الجزء ' + ORD[j - 1] + (j === 30 ? ' (عمّ)' : '');
+    sel.appendChild(o);
+  }
+  sel.value = '30';
+  function ar(s) { return String(s).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function paint() {
+    var name = (inp.value || '').trim();
+    var j = parseInt(sel.value, 10) || 30;
+    if (window.AzanCertPreview) window.AzanCertPreview(cv, name, j);
+  }
+  inp.addEventListener('input', paint);
+  sel.addEventListener('change', paint);
+  document.getElementById('dl').addEventListener('click', function () {
+    cv.toBlob(function (b) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'azan-shahada-juz-' + ar(sel.value) + '.png';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }, 'image/png');
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  setTimeout(paint, 900);
+})();
+</script>
+</body>
+</html>
