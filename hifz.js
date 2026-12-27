@@ -2321,7 +2321,7 @@
     });
     var prb = document.getElementById('hfz-cert-print');
     if (prb) prb.addEventListener('click', function () {
-      if (!nm()) { if (note) note.hidden = false; return; }
+      if (!nm()) { if (note) { note.textContent = 'اكتب اسمك الأول عشان تطبع الشهادة'; note.hidden = false; } return; }
       var img = '';
       try { img = cv.toDataURL('image/jpeg', 0.95); } catch (e) { img = ''; }
       if (!img) return;
@@ -2334,7 +2334,7 @@
     document.getElementById('hfz-cert-dl').addEventListener('click', function () {
       var typed = (inp.value || '').trim();
       if (!typed) {
-        if (note) note.hidden = false;
+        if (note) { note.textContent = 'اكتب اسمك الأول عشان تنزّل الشهادة'; note.hidden = false; }
         try { inp.focus(); } catch (e) { /* ignore */ }
         return;
       }
@@ -2406,4 +2406,19 @@
   else boot();
 
   /* مدخل اختبار الأسئلة الآلي (قراءة فقط، مفيش واجهة): qa-questions.mjs */
+
+  /* مدخل الفحص الآلي للأسئلة (قراءة فقط، مفيش واجهة): qa-questions.mjs */
+  window.hifzQA = {
+    ready: function () { return ensureQuran(); },
+    setJ: function (j) { exJuz = j; exPoolC = null; exTwinC = null; return exJuz; },
+    gen: function (i) { return [null, exGen1, exGen2, exGen3, exGen4, exGen5][i](); },
+    quick: function () { return quickGen(); },
+    rev: function (list) { ctx.revList = list; return buildReviewQuestions(list.length); },
+    les: function (list) { ctx.list = list; return buildQuestions(5); },
+    txt: function (s, a) { return ayahText(s, a, false); },
+    norm: norm, cnt: countOf, name: suraName, juzOf: juzOf, words: exWords,
+    isBsm: isBsmPart, pool: exPool, juzTot: juzTotal,
+    dup: function (s, a) { return !!exDupTexts()[norm(ayahText(s, a, false))]; },
+    juzNow: function () { return exJuzNow(); }
+  };
 })();
