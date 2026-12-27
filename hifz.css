@@ -290,3 +290,8 @@ html[data-mode="dark"] .hfz-replay{color:var(--accent)}
 /* كارت الشهادة في حالة الفتح */
 .hfz-certready{margin:0 0 10px;font-size:15px;font-weight:800;line-height:1.8;color:var(--ink);text-align:center}
 .hfz-box .hfz-go + .hfz-go{margin-top:8px}
+
+/* رسالة فشل الصوت */
+.hfz-audioerr{margin:10px 0 0;padding:12px 14px;border:1.5px solid var(--panel-line);border-radius:14px;background:var(--surface);text-align:center}
+.hfz-audioerr p{margin:0 0 10px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.hfz-audioerr .hfz-ghost{margin-top:0}
