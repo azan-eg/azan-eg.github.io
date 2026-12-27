@@ -1317,13 +1317,13 @@
     green: '#123a20', gold: '#8a6a1e', goldLt: '#c8a24c', goldName: '#e7cd86', orn: '#b08a2e', bronze: '#6b4a10', maxW: 700,
     ayah: { src: 'cert-ayah.png', w: 780, top: 492 },
     bsm: { src: 'cert-bsm.png', w: 150, y: 236 },
-    seal: { x: 214, y: 800, r: 60 },
+    seal: { x: 212, y: 804, r: 76 },
     plate: { x1: 226, x2: 854, y1: 344, y2: 438 },
     lines: [
       { id: 'bsm', y: 236, size: 25, font: 'Amiri', weight: 400, color: 'green' },
       { id: 'title', y: 286, size: 34, font: 'Cairo', weight: 800, color: 'green', maxW: 800 },
       { id: 'grant', y: 322, size: 20, font: 'Cairo', weight: 600, color: 'gold' },
-      { id: 'name', y: 391, size: 58, font: 'Rakkas', weight: 400, color: 'bronze', fb: '"Cairo", sans-serif', maxW: 500 },
+      { id: 'name', y: 391, size: 58, font: 'Rakkas', weight: 400, color: 'bronze', fb: '"Cairo", sans-serif', maxW: 440 },
       { id: 'honor', y: 476, size: 22, font: 'Cairo', weight: 700, color: 'green', maxW: 820 },
       { id: 'dua', y: 718, size: 23, font: 'Amiri', weight: 400, color: 'green' },
       { id: 'date', y: 766, size: 20, font: 'Cairo', weight: 700, color: 'gold' }
@@ -1466,21 +1466,73 @@
     plateOrn(ctx, x + w - 36, cy, -1);
     ctx.restore();
   }
-  /* الختم: دائرة ذهبية رفيعة، «حفظني» فوق و«موقع آذان» تحت ونجمة ثمانية في النص */
-  function drawSeal(ctx) {
-    var cx = CERT.seal.x, cy = CERT.seal.y, r = 60;
+  /* الختم: شارة ذهبية بحواف مزركشة، مصحف مفتوح، «حفظني» فوق و«موقع آذان» تحت */
+  function mushafIcon(ctx, cx, cy, s, col) {
     ctx.save();
-    ctx.strokeStyle = CERT.gold; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.arc(cx, cy, r - 7, 0, Math.PI * 2); ctx.stroke();
-    star8(ctx, cx, cy, 13, 9);
-    ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke();
-    ctx.fillStyle = CERT.gold; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
-    ctx.font = '700 18px "Cairo", sans-serif';
-    ctx.fillText('حفظني', cx, cy - 31);
+    ctx.strokeStyle = col; ctx.fillStyle = col;
+    ctx.lineWidth = Math.max(1.7, s * 0.1);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    var i, sg;
+    for (i = 0; i < 2; i++) {
+      sg = i === 0 ? -1 : 1;
+      /* صفحة مفتوحة: حد علوي مايل من الكعب للطرف، وحد سفلي راجع */
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s * 0.28);
+      ctx.bezierCurveTo(cx + sg * s * 0.35, cy - s * 0.55, cx + sg * s * 0.75, cy - s * 0.6, cx + sg * s, cy - s * 0.45);
+      ctx.lineTo(cx + sg * s, cy + s * 0.22);
+      ctx.bezierCurveTo(cx + sg * s * 0.7, cy + s * 0.02, cx + sg * s * 0.35, cy + s * 0.1, cx, cy + s * 0.38);
+      ctx.closePath();
+      ctx.stroke();
+      /* ساق متصالبة تحت المصحف */
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + s * 0.38);
+      ctx.lineTo(cx + sg * s * 0.5, cy + s * 0.92);
+      ctx.stroke();
+    }
+    /* نجمة صغيرة فوق الكعب */
+    star8(ctx, cx, cy - s * 0.78, s * 0.16, s * 0.08);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawSeal(ctx) {
+    var s = CERT.seal, cx = s.x, cy = s.y, r = s.r;
+    var ink = '#243310';
+    ctx.save();
+    var lobes = 34, amp = 2.6, i, a2, rr, x, y;
+    ctx.beginPath();
+    for (i = 0; i <= 360; i++) {
+      a2 = i * Math.PI / 180;
+      rr = r - amp + amp * Math.cos(a2 * lobes);
+      x = cx + rr * Math.cos(a2); y = cy + rr * Math.sin(a2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    var g = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.38, r * 0.06, cx, cy, r * 1.02);
+    g.addColorStop(0, '#fdf3d6'); g.addColorStop(0.42, '#ecd79c'); g.addColorStop(1, '#c4a350');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = '#a5852c'; ctx.lineWidth = 1.2; ctx.stroke();
+    /* حلقتين + شريط نقط بينهم */
+    ctx.strokeStyle = '#8a6a1e'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.87, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.80, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#8a6a1e';
+    for (i = 0; i < 60; i++) {
+      a2 = i * Math.PI * 2 / 60;
+      ctx.beginPath();
+      ctx.arc(cx + r * 0.835 * Math.cos(a2), cy + r * 0.835 * Math.sin(a2), 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    /* المحتوى */
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    ctx.fillStyle = ink;
+    ctx.font = '400 22px "Rakkas", "Cairo", sans-serif';
+    ctx.fillText('حفظني', cx, cy - r * 0.42);
+    mushafIcon(ctx, cx, cy + r * 0.02, r * 0.30, ink);
+    star8(ctx, cx - r * 0.54, cy - r * 0.02, r * 0.055, r * 0.028); ctx.fill();
+    star8(ctx, cx + r * 0.54, cy - r * 0.02, r * 0.055, r * 0.028); ctx.fill();
+    ctx.fillStyle = ink;
     ctx.font = '700 14px "Cairo", sans-serif';
-    ctx.fillText('موقع آذان', cx, cy + 32);
+    ctx.fillText('موقع آذان', cx, cy + r * 0.55);
     ctx.restore();
   }
   /* زخرفة جانبية بسيطة على جنب الآية */
