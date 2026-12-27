@@ -416,7 +416,7 @@
         '<div class="hfz-now"><b>جزء ' + juzLabel(juzOf(s.cur.s, s.cur.a)) + ' · ' + esc(suraName(s.cur.s)) + ' · آية ' + ar(s.cur.a) + '</b>' +
         '<button type="button" class="hfz-link" id="hfz-change">غيّر</button></div>' +
       '</div>' +
-      '<button type="button" class="hfz-go" id="hfz-start">' + (doneToday ? 'راجع درس النهارده' : 'ابدأ درس النهارده') + '</button>' +
+      '<button type="button" class="hfz-go hfz-shine" id="hfz-start">' + (doneToday ? 'راجع درس النهارده' : 'ابدأ درس النهارده') + '</button>' +
       /* ٢ — الاختبار */
       '<div class="hfz-box">' +
         '<p class="hfz-lab">الاختبار</p>' +

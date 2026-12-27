@@ -37,6 +37,16 @@
 .hfz-seg{display:flex;gap:8px;margin-top:10px}
 .hfz-go{width:100%;min-height:50px;margin-top:4px;border:0;border-radius:14px;background:var(--brand-ink);color:#fff;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer}
 .hfz-go:disabled{opacity:.5}
+/* لمعة ذهبية رقيقة بتعدي على زر «ابدأ درس النهارده» */
+/* في الوضع الغامق الزر ذهبي فاتح — النص يبقى غامق عشان يتقرا */
+html[data-mode="dark"] .hfz-go{color:#2a1f06}
+.hfz-go.hfz-shine{position:relative;overflow:hidden}
+.hfz-go.hfz-shine::after{content:'';position:absolute;top:-12%;bottom:-12%;left:-45%;width:36%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,246,214,.30) 42%,rgba(255,255,255,.46) 50%,rgba(255,246,214,.30) 58%,transparent);
+  transform:skewX(-16deg);animation:hfz-shine 6s ease-in-out 1.4s infinite}
+@keyframes hfz-shine{0%,74%{left:-45%}100%{left:126%}}
+html[data-mode="dark"] .hfz-go.hfz-shine::after{background:linear-gradient(100deg,transparent,rgba(255,236,190,.14) 42%,rgba(255,255,255,.22) 50%,rgba(255,236,190,.14) 58%,transparent)}
+@media (prefers-reduced-motion: reduce){.hfz-go.hfz-shine::after{animation:none;opacity:0}}
 .hfz-ghost{width:100%;min-height:46px;margin-top:8px;border:1.5px solid var(--panel-line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 
 /* الدرس */
