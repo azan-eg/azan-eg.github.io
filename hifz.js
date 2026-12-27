@@ -702,8 +702,8 @@
       playAyah();
     });
     body.querySelector('#hfz-next').addEventListener('click', function () { stopAudio(); advance(); });
-    /* مفيش تشغيل تلقائي أول ما الشاشة تفتح — الأول دوسة «سمّعني»، وبعدها التكرار يكمّل لوحده */
-    if (ctx.audioOn) playAyah(); else paintPlay();
+    /* تشغيل تلقائي أول ما الدرس يفتح (الفتح نفسه إيماءة مستخدم) — ولو المتصفح رفضه «سمّعني» بديل */
+    playAyah();
   }
   /* خلصت المصحف */
   function renderEndQuran() {
@@ -760,8 +760,10 @@
       });
     } catch (e) { /* ignore */ }
   }
-  function audioFail(it, key, my) {
+  function audioFail(it, key, my, err) {
     if (my !== playToken) return;
+    /* المتصفح رفض التشغيل التلقائي؟ مش مشكلة نت — نسيب «سمّعني» بديل من غير رسالة خطأ */
+    if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) { playing = false; paintPlay(); return; }
     var n = (srcTry[key] || 0) + 1;
     if (n < srcList(it.s, it.a).length) { srcTry[key] = n; playAyah(); return; }
     playing = false; paintPlay(); showAudioErr();
@@ -779,7 +781,7 @@
       au.playbackRate = st.slow ? 0.75 : 1;
       au.src = url(it.s, it.a);
       var p = au.play();
-      if (p && p.catch) p.catch(function () { audioFail(it, key, my); });
+      if (p && p.catch) p.catch(function (e) { audioFail(it, key, my, e); });
     } catch (e) { audioFail(it, key, my); }
     var nx = ctx.i + 1 < ctx.list.length ? ctx.list[ctx.i + 1] : null;
     if (nx) preload(nx.s, nx.a);
