@@ -383,7 +383,6 @@
     if (screen === 'ex4') return renderEx4();
     if (screen === 'ex5') return renderEx5();
     if (screen === 'exres') return renderExRes();
-    if (screen === 'full') return renderFull();
     if (screen === 'cert') return renderCert(ctx.certJ || 30);
   }
 
@@ -647,20 +646,15 @@
       '<div class="hfz-bar"><i id="hfz-bar"></i></div>' +
       '<button type="button" class="hfz-go" id="hfz-play">سمّعني</button>' +
       '<button type="button" class="hfz-ghost" id="hfz-next">الآية اللي بعدها</button>' +
-      '<button type="button" class="hfz-ghost" id="hfz-full">اعرض الدرس كامل</button></div>';
+      '</div>';
     paintBar();
-    var fbtn = body.querySelector('#hfz-full');
-    if (fbtn) fbtn.addEventListener('click', function () {
-      stopAudio();
-      try { screen = 'full'; render(); } catch (e) { screen = 'lesson'; render(); }
-    });
     body.querySelector('#hfz-play').addEventListener('click', function () {
       if (playing) { stopAudio(); return; }
       if (ctx.rep >= state().rep) ctx.rep = 0;
       playAyah();
     });
     body.querySelector('#hfz-next').addEventListener('click', function () { stopAudio(); advance(); });
-    if (ctx.noPlay) { ctx.noPlay = false; paintPlay(); } else playAyah();
+    playAyah();
   }
   /* آية بشكل المصحف: النص + الرقم المزخرف ﴿٤﴾ في نفس السطر (الكلمة الأخيرة والرقم مبيتفصلوش) */
   function ayahHtml(s, a) {
@@ -669,24 +663,6 @@
     var head = i > 0 ? t.slice(0, i + 1) : '';
     var tail = i > 0 ? t.slice(i + 1) : t;
     return esc(head) + '<span class="hfz-endwrap">' + esc(tail) + ' <span class="hfz-end">﴿' + ar(a) + '﴾</span></span>';
-  }
-  /* الدرس كامل — قراءة بس بنفس شكل الآية */
-  function renderFull() {
-    setTitle('درس النهارده كامل');
-    var list = (ctx.list && ctx.list.length) ? ctx.list : portion();
-    var out = '<button type="button" class="hfz-back2" id="hfz-fullback">رجوع للدرس</button>';
-    for (var i = 0; i < list.length; i++) {
-      var it = list[i];
-      out += '<div class="hfz-fullrow">' +
-        (hasBsm(it.s, it.a) ? '<p class="hfz-bsm-line">' + esc(Q.b) + '</p>' : '') +
-        '<div class="hfz-ayah">' + ayahHtml(it.s, it.a) + '</div>' +
-        '<p class="hfz-fullmeta">' + esc(suraName(it.s)) + ' — ' + ar(it.a) + '</p></div>';
-    }
-    body.innerHTML = out;
-    body.querySelector('#hfz-fullback').addEventListener('click', function () {
-      ctx.noPlay = true;
-      screen = 'lesson'; render();
-    });
   }
   function paintPlay() {
     var b = document.getElementById('hfz-play');
