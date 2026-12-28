@@ -35,7 +35,7 @@
   /* ---------- التخزين ---------- */
   function def() {
     return {
-      v: 1, cur: { s: 1, a: 1 }, daily: 3, rep: 3, slow: false, rec: REC,
+      v: 1, cur: { s: 1, a: 1 }, daily: 5, rep: 3, slow: false, rec: REC,
       items: {}, juz: {}, log: {}, name: '', certs: {}, exam: {}, exj: 30, exjSet: false
     };
   }
@@ -504,7 +504,7 @@
         '</div>' +
         '<p class="hfz-lab" style="margin-top:14px">كل آية تتكرر كام مرة؟</p>' +
         '<div class="hfz-chips" id="hfz-rep">' +
-          [3, 5, 7].map(function (n) { return '<button type="button" class="hfz-chip' + (s.rep === n ? ' on' : '') + '" data-n="' + n + '">' + ar(n) + '</button>'; }).join('') +
+          [3, 5, 10, 20].map(function (n) { return '<button type="button" class="hfz-chip' + (s.rep === n ? ' on' : '') + '" data-n="' + n + '">' + ar(n) + '</button>'; }).join('') +
         '</div>' +
         '<p class="hfz-lab" style="margin-top:14px">سرعة الصوت</p>' +
         '<div class="hfz-chips" id="hfz-speed">' +
