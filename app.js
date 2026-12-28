@@ -2095,7 +2095,7 @@ window.__APPV = 150;
     /* الأصوات في sounds.json: أحمد الافتراضي، وبعده نسخ من archive.org بأسماء
        مؤكدة من ميتاداتا الملف نفسه. التحميل lazy: الرابط بيتحط على مشغّل الأذان
        وقت الاختيار أو السمع بس، مش مع تحميل الصفحة. */
-    var SOUNDS_URL = 'sounds.json?v=1';
+    var SOUNDS_URL = 'sounds.json?v=2';
     var SOUND_KEY = 'adhan.sound.v1';
     var soundsCache = null, soundsLoading = null, previewEl = null, previewId = null;
 
@@ -2120,6 +2120,8 @@ window.__APPV = 150;
     }
     function applySound(list) {
         var s = soundById(list, soundChoice());
+        /* لو الاختيار المخزّن بقى مش موجود في القائمة، نرجّعه للافتراضي */
+        if (s && s.id !== soundChoice()) { try { localStorage.setItem(SOUND_KEY, s.id); } catch (e) { /* ignore */ } }
         if (s && adhanEl && adhanEl.getAttribute('data-src') !== s.src) {
             adhanEl.setAttribute('data-src', s.src);
             adhanEl.src = s.src;

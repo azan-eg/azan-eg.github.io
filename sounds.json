@@ -28,13 +28,6 @@
   "license": "archive.org (LiveAdhan)"
  },
  {
-  "id": "ahmed-koja",
-  "name": "أحمد بن يونس خوجة",
-  "src": "https://archive.org/download/LiveAdhan/Sheikh%20Ahmed%20Bin%20Yunus%20Koja.mp3",
-  "size": 3040000,
-  "license": "archive.org (LiveAdhan)"
- },
- {
   "id": "saud-bukhari",
   "name": "سعود بخاري",
   "src": "https://archive.org/download/LiveAdhan/Sheikh%20Saud%20Abdul%20Aziz%20Bukhari.mp3",
@@ -42,38 +35,10 @@
   "license": "archive.org (LiveAdhan)"
  },
  {
-  "id": "muhammad-adhaan",
-  "name": "محمد معروف",
-  "src": "https://archive.org/download/LiveAdhan/Sheikh%20Muhammad%20Maaroof%20Ishaa%20Adhaan.mp3",
-  "size": 2000000,
-  "license": "archive.org (LiveAdhan)"
- },
- {
   "id": "majid-adhan",
   "name": "ماجد عباس",
   "src": "https://archive.org/download/LiveAdhan/Sheikh%20Majid%20Bin%20Ibraheem%20Abbas%20Fajr%20Adhan.mp3",
   "size": 2300000,
-  "license": "archive.org (LiveAdhan)"
- },
- {
-  "id": "farooq-hadhrawi",
-  "name": "فاروق حضراوي",
-  "src": "https://archive.org/download/LiveAdhan/Sheikh%20Farooq%20Bin%20Abdul%20Rahman%20Hadhrawi.mp3",
-  "size": 3250000,
-  "license": "archive.org (LiveAdhan)"
- },
- {
-  "id": "esam-khan",
-  "name": "عصام علي خان",
-  "src": "https://archive.org/download/LiveAdhan/Sheikh%20Esam%20Bin%20Ali%20Khan.mp3",
-  "size": 3560000,
-  "license": "archive.org (LiveAdhan)"
- },
- {
-  "id": "shaker",
-  "name": "محمد علي شاكر",
-  "src": "https://archive.org/download/LiveAdhan/Sheikh%20Muhammad%20Bin%20Ali%20Shaker.mp3",
-  "size": 1780000,
   "license": "archive.org (LiveAdhan)"
  },
  {
