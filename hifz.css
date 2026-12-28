@@ -295,3 +295,26 @@ html[data-mode="dark"] .hfz-replay{color:var(--accent)}
 .hfz-audioerr{margin:10px 0 0;padding:12px 14px;border:1.5px solid var(--panel-line);border-radius:14px;background:var(--surface);text-align:center}
 .hfz-audioerr p{margin:0 0 10px;font-size:13.5px;font-weight:700;color:var(--ink)}
 .hfz-audioerr .hfz-ghost{margin-top:0}
+
+/* ——— درس النهارده: نقط الآيات، خط الجزء، والأزرار تحت الآية ——— */
+.hfz-stage.hfz-lstage{min-height:0;justify-content:flex-start;padding-top:4px}
+.hfz-body.hfz-body-lesson{display:flex;flex-direction:column;justify-content:center}
+.hfz-body.hfz-body-lesson>*{width:100%}
+.hfz-dots{display:flex;gap:7px;justify-content:center;margin:2px 0 8px}
+.hfz-dots i{width:9px;height:9px;border-radius:50%;background:var(--panel-line);transition:background .25s ease}
+.hfz-dots i.on{background:var(--brand-1)}
+html[data-mode="dark"] .hfz-dots i.on{background:var(--accent)}
+.hfz-juzline{margin:0 0 10px;text-align:center;font-size:12px;font-weight:700;color:var(--ink-2)}
+.hfz-ctrls{margin:12px 0 4px}
+.hfz-ctrls .hfz-go{margin-top:0}
+.hfz-reveal{margin:4px 0 10px;border-radius:16px;padding:12px 12px 4px;border:1.5px solid var(--panel-line);background:var(--panel)}
+.hfz-reveal.ok{border-color:#1e7a3f}
+.hfz-reveal.bad{border-color:#b32d1f}
+.hfz-reveal .hfz-lab{margin:0 0 6px}
+.hfz-reveal .hfz-ayah{margin:0 0 8px}
+html[data-mode="dark"] .hfz-reveal.ok{border-color:#4cc47c}
+html[data-mode="dark"] .hfz-reveal.bad{border-color:#e2685a}
+
+/* وضع التسميع في المراجعة: الآية مخفية لحد ما تكشف الاختيارات */
+.hfz-hidestem{margin:0 0 10px;padding:18px 14px;border-radius:16px;border:1.5px dashed var(--panel-line);background:var(--soft);text-align:center}
+.hfz-hidestem .hfz-lab{margin:0;color:var(--ink-2)}
