@@ -288,8 +288,32 @@ window.__APPV = 150;
 
     var CITIES = [];
     CITY_GROUPS.forEach(function (g) {
-        g.cities.forEach(function (c) { CITIES.push(c); });
+        g.cities.forEach(function (c) { c.gov = g.label; CITIES.push(c); });
     });
+
+    /* ---------- إزاحة دقائق لمدن معينة ----------
+       بعض الجوامع بتأذن بعد الوقت المحسوب بكام دقيقة (احتياط أو عُرف البلد).
+       المفتاح: 'المحافظة|المدينة'. القيمة: دقائق تتضاف على الصلوات الخمس بس
+       (الشروق مش أذان، فمش بيتأثر).
+       المطرية الدقهلية +٤: جامع البلد بيأذن بعد الحساب بـ٤ دقايق.
+       عشان تضيف مدينة: سطر واحد هنا وخلاص — مفيش أي مكان تاني بيتغير. */
+    var CITY_SHIFT = { 'الدقهلية|المطرية': 4 };
+    function shiftOf(c) { return (c && CITY_SHIFT[c.gov + '|' + c.name]) || 0; }
+    function addMins(hhmm, m) {
+        if (!m) return hhmm;
+        var str = String(hhmm), p = str.split(':');
+        var t = (Number(p[0]) * 60 + Number(p[1]) + m + 1440) % 1440;
+        return pad(Math.floor(t / 60)) + ':' + pad(t % 60) + str.slice(5);
+    }
+    function shiftDay(d, m) {
+        if (!d || !m) return d;
+        var o = { timings: {}, hijri: d.hijri, hp: d.hp };
+        for (var k in d.timings) o.timings[k] = d.timings[k];
+        ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(function (k) {
+            if (o.timings[k]) o.timings[k] = addMins(o.timings[k], m);
+        });
+        return o;
+    }
 
     var PRAYERS = [
         { key: 'Fajr', name: 'الفجر' },
@@ -812,7 +836,7 @@ window.__APPV = 150;
             d.setDate(d.getDate() + i);
             i++;
             fetchDay(cc, d).then(function (dd) {
-                if (city === cc && window.__nativeTimes && dd) window.__nativeTimes(cc, [[stampOf(d), dd]]);
+                if (city === cc && window.__nativeTimes && dd) window.__nativeTimes(cc, [[stampOf(d), shiftDay(dd, shiftOf(cc))]]);
             }).catch(function () { /* ignore */ });
             setTimeout(step, 700);
         })();
@@ -833,13 +857,15 @@ window.__APPV = 150;
         next.setDate(next.getDate() + 1);
 
         Promise.all([fetchDay(city, day), fetchDay(city, next)]).then(function (res) {
-            state.today = res[0];
-            state.tomorrow = res[1];
+            var sh = shiftOf(city);
+            state.today = shiftDay(res[0], sh);
+            state.tomorrow = shiftDay(res[1], sh);
+            /* الكاش بيتخزن خام (من غير إزاحة) عشان لو الإزاحة اتغيرت ما تتضاعفش */
             store('timings.v1', {
                 stamp: stampOf(day),
                 city: ckey(),
-                today: state.today,
-                tomorrow: state.tomorrow
+                today: res[0],
+                tomorrow: res[1]
             });
             setStatus('');
             render();
@@ -853,8 +879,9 @@ window.__APPV = 150;
             }
             var cached = read('timings.v1', null);
             if (cached && cached.city === ckey() && cached.stamp === stampOf(new Date()) && cached.today) {
-                state.today = cached.today;
-                state.tomorrow = cached.tomorrow;
+                var shc = shiftOf(city);
+                state.today = shiftDay(cached.today, shc);
+                state.tomorrow = shiftDay(cached.tomorrow, shc);
                 setStatus('النت واقف، ودي آخر مواقيت محفوظة للنهاردة.', 'warn');
                 render();
             } else {
