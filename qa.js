@@ -9,7 +9,7 @@
     var NET_MSG = "مفيش اتصال بالخدمة دلوقتي. جرّب تاني بعد شوية.";
     var ERR_MSG = "حصلت مشكلة مؤقتة. جرّب تاني بعد شوية.";
 
-    var fab, box, back, closeBtn, list, form, input, send, count;
+    var fab, box, back, closeBtn, list, form, input, send, count, hist;
     var busy = false;
     var lastFocus = null;
 
@@ -22,7 +22,10 @@
             '<div class="qa-back" id="qa-back"></div>' +
             '<div class="qa-sheet" role="dialog" aria-modal="true" aria-label="اسألني في أي حاجة">' +
             '<div class="qa-head"><span class="qa-title">اسألني في أي حاجة</span>' +
+            '<span class="qa-tools"><button type="button" class="qa-tool" id="qa-new">دردشة جديدة</button>' +
+            '<button type="button" class="qa-tool" id="qa-histbtn" aria-label="المحادثات السابقة">السجل</button></span>' +
             '<button type="button" class="qa-x" id="qa-x" aria-label="إغلاق">&times;</button></div>' +
+            '<div class="qa-hist" id="qa-hist" hidden></div>' +
             '<div class="qa-list" id="qa-list"></div>' +
             '<form class="qa-form" id="qa-form" autocomplete="off">' +
             '<textarea class="qa-input" id="qa-input" rows="1" maxlength="' + MAX + '" placeholder="اكتب سؤالك…" enterkeyhint="send" aria-label="سؤالك"></textarea>' +
@@ -59,6 +62,51 @@
     /* آخر ٣ أسئلة وردودها — في الذاكرة بس، عشان الأسئلة المتابعة تتفهم. */
     var history = [];
     var OPENED_KEY = "qa.opened.v1";
+    var CUR_KEY = "qa.chat.v1", IDX_KEY = "qa.chats.v1", MAX_CHATS = 20, MAX_MSGS = 60;
+    var cur = { id: "", ts: 0, msgs: [] };          /* المحادثة الحالية */
+
+    function nowId() { return "c" + Date.now().toString(36); }
+    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+
+    function loadCur() {
+        try {
+            var raw = safeGet(CUR_KEY);
+            if (!raw) return null;
+            var o = JSON.parse(raw);
+            if (!o || !Array.isArray(o.msgs)) return null;
+            return o;
+        } catch (e) { return null; }
+    }
+    function saveCur() {
+        try { safeSet(CUR_KEY, JSON.stringify(cur)); } catch (e) { /* ignore */ }
+        var idx = listChats();
+        var i = idx.findIndex(function (x) { return x.id === cur.id; });
+        var title = (cur.msgs.find(function (m) { return m.r === "q"; }) || {}).text || "محادثة";
+        var item = { id: cur.id, ts: cur.ts || Date.now(), title: String(title).slice(0, 60) };
+        if (i >= 0) idx[i] = item; else idx.unshift(item);
+        idx = idx.sort(function (a, b) { return b.ts - a.ts; }).slice(0, MAX_CHATS);
+        safeSet(IDX_KEY, JSON.stringify(idx));
+    }
+    function listChats() {
+        try {
+            var raw = safeGet(IDX_KEY);
+            var a = raw ? JSON.parse(raw) : [];
+            return Array.isArray(a) ? a : [];
+        } catch (e) { return []; }
+    }
+    function getChat(id) {
+        if (!id) return null;
+        if (cur.id === id) return cur;
+        try {
+            var raw = safeGet("qa.chat." + id);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+    }
+    function persistArchive() {
+        /* نحفظ المحادثة الحالية في مفتاحها الخاص عشان تفضل في السجل */
+        if (cur.id) safeSet("qa.chat." + cur.id, JSON.stringify(cur));
+    }
 
     function quietPulse() {
         var fab = document.getElementById("qa-fab");
@@ -78,7 +126,21 @@
         var a = String((r && (r.lead || r.message)) || "").replace(/\s+/g, " ").trim().slice(0, 200);
         if (!a) return;
         history.push({ q: String(q).slice(0, 120), a: a });
-        if (history.length > 3) history.shift();
+        if (history.length > 6) history.shift();
+    }
+    /* آخر ٤ أسئلة وردود من المحادثة الحالية — عشان المتابعة («طب ليه؟») تتفهم */
+    function turnHistory() {
+        var out = [], pending = null;
+        for (var i = 0; i < cur.msgs.length; i++) {
+            var m = cur.msgs[i];
+            if (m.r === "q") pending = m.text;
+            else if (pending && m.r === "a") {
+                var a = String((m.data && (m.data.lead || m.data.message)) || m.text || "").replace(/\s+/g, " ").trim().slice(0, 200);
+                if (a) out.push({ q: String(pending).slice(0, 120), a: a });
+                pending = null;
+            }
+        }
+        return out.slice(-4);
     }
 
     function el(tag, cls, text) {
@@ -129,12 +191,13 @@
     }
 
     function addQuestion(text) {
-        var card = el("div", "qa-a");
-        card.appendChild(el("p", "qa-q", text));
+        var card = el("div", "qa-turn");
+        var q = el("div", "qa-q", text);
         var body = el("div", "qa-body");
+        card.appendChild(q);
         card.appendChild(body);
         list.appendChild(card);
-        return { card: card, body: body };
+        return { card: card, body: body, q: q };
     }
 
     /* «معلومة عامة» مش مصدر — دي مجرد علامة من السيرفر إن الرد من غير اقتباس. */
@@ -162,7 +225,7 @@
             if (r.note && !isFakeSource(r.note)) body.appendChild(el("p", "qa-note", r.note));
             return;
         }
-        card.className = "qa-a qa-no";
+        body.className = "qa-body qa-no";
         body.appendChild(el("p", null, (r && r.message) || ERR_MSG));
         if (r && r.link && r.link.url) {
             var a = el("a", null, r.link.label || "المصدر");
@@ -174,7 +237,7 @@
     }
 
     function renderLocal(card, body, msg) {
-        card.className = "qa-a qa-no";
+        body.className = "qa-body qa-no";
         body.textContent = "";
         body.appendChild(el("p", null, msg));
     }
@@ -192,6 +255,10 @@
         var qa = addQuestion(text);
         var card = qa.card;
         var body = qa.body;
+        if (!cur.id) { cur.id = nowId(); cur.ts = Date.now(); }
+        cur.msgs.push({ r: "q", text: text });
+        if (cur.msgs.length > MAX_MSGS) cur.msgs = cur.msgs.slice(-MAX_MSGS);
+        saveCur(); persistArchive();
         body.appendChild(typingDots());
         input.value = "";
         updateCount();
@@ -207,7 +274,7 @@
         fetch(ENDPOINT, {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ q: text, city: where.city, cc: where.cc, h: history }),
+            body: JSON.stringify({ q: text, city: where.city, cc: where.cc, h: turnHistory() }),
             signal: ctrl ? ctrl.signal : undefined
         })
             .then(function (res) {
@@ -215,14 +282,21 @@
                 return res.json();
             })
             .then(function (r) {
-                if (r && r.kind === "limit") renderLocal(card, body, LIMIT_MSG);
-                else {
+                if (r && r.kind === "limit") {
+                    renderLocal(card, body, LIMIT_MSG);
+                    cur.msgs.push({ r: "a", text: LIMIT_MSG });
+                } else {
                     renderAnswer(card, body, r);
                     remember(text, r);
+                    cur.msgs.push({ r: "a", data: r });
                 }
+                if (cur.msgs.length > MAX_MSGS) cur.msgs = cur.msgs.slice(-MAX_MSGS);
+                saveCur(); persistArchive();
             })
             .catch(function () {
                 renderLocal(card, body, NET_MSG);
+                cur.msgs.push({ r: "a", text: NET_MSG });
+                saveCur(); persistArchive();
             })
             .then(function () {
                 if (timer) clearTimeout(timer);
@@ -232,6 +306,53 @@
             });
     }
 
+    function turnFor(m) {
+        var t = addQuestion(m.r === "q" ? m.text : "");
+        return t;
+    }
+    function restoreMsgs() {
+        list.textContent = "";
+        for (var i = 0; i < cur.msgs.length; i++) {
+            var m = cur.msgs[i];
+            if (m.r === "q") {
+                var q = el("div", "qa-turn");
+                q.appendChild(el("div", "qa-q", m.text));
+                list.appendChild(q);
+            } else if (m.r === "a") {
+                var last = list.lastElementChild;
+                var body = el("div", "qa-body");
+                if (!last || last.className.indexOf("qa-turn") < 0) { last = el("div", "qa-turn"); list.appendChild(last); }
+                last.appendChild(body);
+                if (m.data) renderAnswer(last, body, m.data);
+                else { body.className = "qa-body qa-no"; body.appendChild(el("p", null, m.text || "")); }
+            }
+        }
+        var end = document.createElement("div");
+        list.appendChild(end);
+        end.scrollIntoView({ block: "end" });
+    }
+    function renderHist() {
+        hist.textContent = "";
+        var idx = listChats();
+        if (!idx.length) { hist.appendChild(el("p", "qa-hempty", "مفيش محادثات قديمة.")); return; }
+        idx.forEach(function (c) {
+            var b = el("button", "qa-hitem");
+            b.type = "button";
+            b.appendChild(el("span", "qa-htitle", c.title || "محادثة"));
+            var d = new Date(c.ts || Date.now());
+            b.appendChild(el("span", "qa-hdate", d.toLocaleDateString("ar-EG", { day: "numeric", month: "short" })));
+            b.addEventListener("click", function () {
+                var o = getChat(c.id);
+                if (!o || !o.msgs) return;
+                persistArchive();
+                cur = o;
+                safeSet(CUR_KEY, JSON.stringify(cur));
+                restoreMsgs();
+                hist.hidden = true;
+            });
+            hist.appendChild(b);
+        });
+    }
     function build() {
         var wrap = document.createElement("div");
         wrap.innerHTML = markup();
@@ -246,6 +367,29 @@
         input = document.getElementById("qa-input");
         send = document.getElementById("qa-send");
         count = document.getElementById("qa-count");
+        hist = document.getElementById("qa-hist");
+
+        /* استرجاع المحادثة المحفوظة على الجهاز */
+        var saved = loadCur();
+        if (saved && saved.msgs && saved.msgs.length) {
+            cur = saved;
+            restoreMsgs();
+        } else {
+            cur = { id: "", ts: 0, msgs: [] };
+        }
+
+        var newBtn = document.getElementById("qa-new");
+        if (newBtn) newBtn.addEventListener("click", function () {
+            if (busy) return;
+            persistArchive();
+            cur = { id: "", ts: 0, msgs: [] };
+            safeSet(CUR_KEY, JSON.stringify(cur));
+            list.textContent = "";
+            hist.hidden = true;
+            try { input.focus(); } catch (e) {}
+        });
+        var hb = document.getElementById("qa-histbtn");
+        if (hb) hb.addEventListener("click", function () { renderHist(); hist.hidden = !hist.hidden; });
 
         if (wasOpened()) quietPulse();
         fab.addEventListener("click", open);
