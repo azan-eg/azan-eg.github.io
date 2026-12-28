@@ -869,12 +869,10 @@
       var it = list[k], key = it.s + ':' + it.a;
       if (used[key]) continue;
       /* نص السؤال = الآية اللي قبلها، والإجابة = الآية نفسها — مش نفس النص */
-      var stemS = it.s, stem, correct;
-      if (it.a > 1) { stem = it.a - 1; correct = it.a; }
-      else {                                   /* أول آية في السورة: نبدأ من آخر آية في السورة اللي قبلها */
-        if (it.s <= 1) continue;
-        stemS = it.s - 1; stem = countOf(stemS); correct = 1;
-      }
+      /* «إيه الآية اللي بعدها» جوه نفس السورة بس: أول آية ملها سؤال،
+         وآخر آية في السورة أو في المصحف ميتسألش عنها «اللي بعدها» خالص. */
+      if (it.a <= 1) continue;
+      var stemS = it.s, stem = it.a - 1, correct = it.a;
       if (correct > countOf(it.s)) continue;
       if (!usableAyah(stemS, stem, 2)) continue;
       if (!usableAyah(it.s, correct, 3)) continue;
@@ -893,6 +891,7 @@
     (ban || []).forEach(function (x) { seen[x] = 1; });
     var cand = shuffle((function () { var a = []; for (var v = 1; v <= n; v++) if (!seen[v]) a.push(v); return a; })());
     for (var i = 0; i < cand.length && out.length < count - 1; i++) {
+      if (exWords(sura, cand[i]).length < 2) continue;
       var t = norm(ayahText(sura, cand[i], false));
       if (!t || t === ctext) continue;
       var dup = false;
@@ -900,7 +899,7 @@
       if (dup) continue;
       out.push(cand[i]);
     }
-    if (out.length < count - 1) return null;
+    if (!out.length) return null;              /* خيار غلط واحد على الأقل */
     return shuffle([correct].concat(out));
   }
   /* مراجعة بمعايير مخففة: «إيه الآية اللي بعدها» على نفس الآيات */
@@ -909,11 +908,11 @@
     for (var k = 0; k < list.length && qs.length < want; k++) {
       var it = list[k], key = it.s + ':' + it.a;
       if (used[key]) continue;
-      var stemS = it.s, stem, correct;
-      if (it.a > 1) { stem = it.a - 1; correct = it.a; }
-      else { if (it.s <= 1) continue; stemS = it.s - 1; stem = countOf(stemS); correct = 1; }
+      if (it.a <= 1) continue;                 /* مفيش «اللي بعدها» لأول آية في السورة */
+      var stemS = it.s, stem = it.a - 1, correct = it.a;
       if (correct > countOf(it.s)) continue;
       if (isBsmPart(stemS, stem) || isBsmPart(it.s, correct)) continue;
+      if (exWords(stemS, stem).length < 2 || exWords(it.s, correct).length < 2) continue;
       var opts = numOptsLoose(correct, it.s, 3, [stemS === it.s ? stem : 0]);
       if (!opts) continue;
       used[key] = 1;
@@ -1356,7 +1355,7 @@
       if (dup) continue;
       out.push(v2);
     }
-    if (out.length < count - 1) return null;
+    if (!out.length) return null;              /* خيار غلط واحد على الأقل */
     return shuffle([correct].concat(out));
   }
   /* اختيارات من أي سورة — بترجع كائنات {s,a} */
