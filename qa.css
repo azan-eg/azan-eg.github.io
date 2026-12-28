@@ -9,18 +9,19 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 42px;
-    padding: 0 16px 0 13px;
-    border: 1px solid var(--on-brand-line, rgba(255, 255, 255, 0.3));
+    min-height: 48px;
+    height: 48px;
+    padding: 0 18px 0 15px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 999px;
-    /* نفس تدرّج الهوية بتاع الموقع، بيتغيّر مع الثيم والأكسنت */
-    background: linear-gradient(180deg, var(--brand-2, #146451) 0%, var(--brand-1, #0d3a2e) 100%);
-    color: var(--on-brand, #ffffff);
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.28);
+    /* لون ثابت مميّز للزرار: برتقالي دافئ، مش بيتغيّر مع الثيم ولا الأكسنت */
+    background: #e07a1f;
+    color: #ffffff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
     font: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    box-shadow: 0 6px 18px var(--shadow, rgba(0, 0, 0, 0.28));
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 }
