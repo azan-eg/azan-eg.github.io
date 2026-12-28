@@ -52,7 +52,8 @@ body {
     background: var(--surface);
     padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 32px;
     min-height: 100vh;
-    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    /* مساحة تحت كفاية إن زرار «اسألني» العائم والتوست ميتغطوش على آخر صف في أي بانل طويل */
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
     transition: background 0.25s ease;
 }
 
@@ -2299,3 +2300,40 @@ html[data-mode-opt="auto"] .look-btn::after {
     opacity: 0.75;
 }
 .look-btn { position: relative; }
+
+/* صوت الأذان — قائمة أصوات */
+.sound-pick {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: 13.5px; font-weight: 700;
+    min-height: 44px; padding: 0 14px;
+    border: 1px solid var(--panel-line); border-radius: 12px;
+    background: var(--surface); color: var(--brand-ink); cursor: pointer;
+}
+.sound-pick .sound-chev { transform: rotate(90deg); transition: transform .2s ease; opacity: .6; }
+.sound-pick[aria-expanded="true"] .sound-chev { transform: rotate(-90deg); }
+.sound-list { margin-top: 8px; border: 1px solid var(--panel-line); border-radius: 12px; overflow: hidden; }
+.sound-list[hidden] { display: none; }
+.sound-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; min-height: 48px;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface); cursor: pointer;
+}
+.sound-item:last-child { border-bottom: 0; }
+.sound-item.is-on { background: var(--soft-2); }
+.sound-name { font-size: 14px; color: var(--ink); flex: 1; }
+.sound-item.is-on .sound-name { font-weight: 700; color: var(--brand-ink); }
+.sound-item.is-on .sound-name::after { content: " ✓"; color: var(--brand-2); font-weight: 800; }
+.sound-play {
+    font: inherit; font-size: 12.5px; font-weight: 700;
+    min-height: 36px; padding: 0 12px;
+    border: 1px solid var(--panel-line); border-radius: 10px;
+    background: var(--panel); color: var(--brand-ink); cursor: pointer;
+}
+.sound-play.is-on { background: var(--brand-1); color: var(--on-brand); border-color: transparent; }
+
+/* مساحة جوه بانل التنبيهات عشان آخر سطر والزرار يطلعوا فوق الزرار العائم */
+#alerts .panel { padding-bottom: 28px; }
+
+/* تحية الفتح بتختفي والقائمة المفتوحة، عشان متغطيش نص أو زرار في البانل */
+html.qa-hide .greet { display: none !important; }

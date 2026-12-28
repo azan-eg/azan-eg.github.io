@@ -2028,6 +2028,116 @@ window.__APPV = 150;
     }
 
 
+    /* ---------- أصوات الأذان ---------- */
+    /* الأصوات في sounds.json: أحمد الافتراضي، وبعده نسخ من archive.org بأسماء
+       مؤكدة من ميتاداتا الملف نفسه. التحميل lazy: الرابط بيتحط على مشغّل الأذان
+       وقت الاختيار أو السمع بس، مش مع تحميل الصفحة. */
+    var SOUNDS_URL = 'sounds.json?v=1';
+    var SOUND_KEY = 'adhan.sound.v1';
+    var soundsCache = null, soundsLoading = null, previewEl = null, previewId = null;
+
+    function soundChoice() {
+        try { return localStorage.getItem(SOUND_KEY) || 'default'; } catch (e) { return 'default'; }
+    }
+    function soundById(list, id) {
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+        return list[0] || null;
+    }
+    function loadSounds() {
+        if (soundsCache) return Promise.resolve(soundsCache);
+        if (soundsLoading) return soundsLoading;
+        soundsLoading = fetch(SOUNDS_URL, { cache: 'force-cache' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (d) {
+            soundsCache = Array.isArray(d) ? d : [];
+            return soundsCache;
+        }).catch(function () { soundsLoading = null; return []; });
+        return soundsLoading;
+    }
+    function applySound(list) {
+        var s = soundById(list, soundChoice());
+        if (s && adhanEl && adhanEl.getAttribute('data-src') !== s.src) {
+            adhanEl.setAttribute('data-src', s.src);
+            adhanEl.src = s.src;
+        }
+        var t = $('sound-pick-t');
+        if (t && s) t.textContent = s.name;
+        return s;
+    }
+    function stopPreview() {
+        if (previewEl) {
+            try { previewEl.pause(); previewEl.currentTime = 0; } catch (e) { /* ignore */ }
+            previewEl = null;
+        }
+        previewId = null;
+        var list = $('sound-list');
+        if (list) Array.prototype.forEach.call(list.querySelectorAll('.sound-play'), function (b) {
+            b.textContent = 'اسمع'; b.classList.remove('is-on');
+        });
+    }
+    function previewSound(s, btn) {
+        if (previewId === s.id) { stopPreview(); return; }
+        stopPreview();
+        previewEl = new Audio(s.src);
+        previewEl.preload = 'auto';
+        previewId = s.id;
+        if (btn) { btn.textContent = 'وقف'; btn.classList.add('is-on'); }
+        previewEl.addEventListener('ended', stopPreview);
+        previewEl.play().catch(function () { stopPreview(); });
+    }
+    function renderSounds(list) {
+        var box = $('sound-list');
+        if (!box) return;
+        box.innerHTML = '';
+        var cur = soundChoice();
+        list.forEach(function (s) {
+            var row = document.createElement('div');
+            row.className = 'sound-item' + (s.id === cur ? ' is-on' : '');
+            row.setAttribute('role', 'button');
+            row.setAttribute('tabindex', '0');
+            var n = document.createElement('span');
+            n.className = 'sound-name';
+            n.textContent = s.name;
+            var play = document.createElement('button');
+            play.type = 'button';
+            play.className = 'sound-play';
+            play.textContent = 'اسمع';
+            play.addEventListener('click', function (e) {
+                e.stopPropagation();
+                previewSound(s, play);
+            });
+            row.appendChild(n);
+            row.appendChild(play);
+            function pick() {
+                try { localStorage.setItem(SOUND_KEY, s.id); } catch (e) { /* ignore */ }
+                stopPreview();
+                applySound(list);
+                renderSounds(list);
+            }
+            row.addEventListener('click', pick);
+            row.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+            });
+            box.appendChild(row);
+        });
+    }
+    (function initSounds() {
+        var pickBtn = $('sound-pick'), box = $('sound-list');
+        if (!pickBtn || !box) return;
+        pickBtn.addEventListener('click', function () {
+            var open = box.hidden;
+            box.hidden = !open;
+            pickBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            /* زرار «اسألني» العائم بيتخبى والقائمة مفتوحة، عشان ميتغطاش أي صف
+               أو زرار في البانل وانت بتختار الصوت. */
+            try { document.documentElement.classList.toggle('qa-hide', open); } catch (e) { /* ignore */ }
+            if (!open) { stopPreview(); return; }
+            loadSounds().then(function (list) { renderSounds(list); });
+        });
+        loadSounds().then(function (list) { applySound(list); });
+    })();
+
     /* ---------- زرار تحميل التطبيق ---------- */
     function loadAppVersion() {
         var label = $('getapp-ver');
