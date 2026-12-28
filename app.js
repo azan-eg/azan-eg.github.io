@@ -2095,7 +2095,7 @@ window.__APPV = 150;
     /* الأصوات في sounds.json: أحمد الافتراضي، وبعده نسخ من archive.org بأسماء
        مؤكدة من ميتاداتا الملف نفسه. التحميل lazy: الرابط بيتحط على مشغّل الأذان
        وقت الاختيار أو السمع بس، مش مع تحميل الصفحة. */
-    var SOUNDS_URL = 'sounds.json?v=2';
+    var SOUNDS_URL = 'sounds.json?v=3';
     var SOUND_KEY = 'adhan.sound.v1';
     var soundsCache = null, soundsLoading = null, previewEl = null, previewId = null;
 

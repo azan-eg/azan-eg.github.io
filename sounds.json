@@ -7,6 +7,20 @@
   "license": "خاص بالموقع"
  },
  {
+  "id": "afasy",
+  "name": "مشاري راشد العفاسي",
+  "src": "https://archive.org/download/adhanclock-qurancube/Adhan%20Clock%20-%20Quran%20Cube%20-%20Final/Adhan%203%20-%20Mishary%20Al%20Afasy.mp3",
+  "size": 3040000,
+  "license": "QuranCube.com"
+ },
+ {
+  "id": "majid-hakim",
+  "name": "ماجد حكم",
+  "src": "https://archive.org/download/adhan_by_sheikh_muhammad_bin_majid_hakim_fajr/adhan_by_sheikh_muhammad_bin_majid_hakim_fajr.mp3",
+  "size": 1050000,
+  "license": "archive.org"
+ },
+ {
   "id": "ali-mullah",
   "name": "علي أحمد ملا",
   "src": "https://archive.org/download/LiveAdhan/Sheikh%20Ali%20Bin%20Ahmed%20Mullah.mp3",
@@ -40,19 +54,5 @@
   "src": "https://archive.org/download/LiveAdhan/Sheikh%20Majid%20Bin%20Ibraheem%20Abbas%20Fajr%20Adhan.mp3",
   "size": 2300000,
   "license": "archive.org (LiveAdhan)"
- },
- {
-  "id": "majid-hakim",
-  "name": "ماجد حكم",
-  "src": "https://archive.org/download/adhan_by_sheikh_muhammad_bin_majid_hakim_fajr/adhan_by_sheikh_muhammad_bin_majid_hakim_fajr.mp3",
-  "size": 1050000,
-  "license": "archive.org"
- },
- {
-  "id": "afasy",
-  "name": "مشاري راشد العفاسي",
-  "src": "https://archive.org/download/adhanclock-qurancube/Adhan%20Clock%20-%20Quran%20Cube%20-%20Final/Adhan%203%20-%20Mishary%20Al%20Afasy.mp3",
-  "size": 3040000,
-  "license": "QuranCube.com"
  }
 ]
