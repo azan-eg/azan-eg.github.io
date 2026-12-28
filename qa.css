@@ -293,3 +293,71 @@ html:not(.has-tabbar) .page { padding-bottom: calc(84px + env(safe-area-inset-bo
     text-align: left;
     padding: 2px 2px 0;
 }
+
+/* ---------- فقاعات زي واتساب: السؤال يمين والإجابة شمال ---------- */
+.qa-list { gap: 14px; }
+.qa-turn { display: flex; flex-direction: column; gap: 6px; }
+.qa-turn .qa-q {
+    align-self: flex-start;              /* في RTL: ناحية اليمين */
+    max-width: 84%;
+    margin: 0;
+    padding: 10px 13px;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--brand-ink, #1f6f4a);
+    color: var(--on-brand, #fff);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.7;
+    box-shadow: 0 1px 0 rgba(0,0,0,.04);
+    word-break: break-word;
+}
+.qa-turn .qa-body {
+    align-self: flex-end;                /* في RTL: ناحية الشمال */
+    max-width: 90%;
+    padding: 10px 13px;
+    border-radius: 16px 16px 16px 4px;
+    background: var(--panel, #fff);
+    border: 1px solid var(--hairline, rgba(0,0,0,.12));
+    word-break: break-word;
+}
+.qa-turn .qa-body.qa-no { background: var(--soft, rgba(0,0,0,.04)); }
+.qa-turn .qa-body > :first-child { margin-top: 0; }
+.qa-turn .qa-body > :last-child { margin-bottom: 0; }
+
+/* أدوات الهيدر */
+.qa-tools { display: inline-flex; gap: 6px; margin-inline-start: auto; margin-inline-end: 6px; }
+.qa-tool {
+    font: inherit; font-size: 12px; font-weight: 700;
+    min-height: 32px; padding: 0 10px;
+    border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--hairline, rgba(0,0,0,.14));
+    background: var(--soft, rgba(0,0,0,.04));
+    color: var(--brand-ink, #1f6f4a);
+}
+.qa-tool:active { transform: scale(.97); }
+
+/* لوحة المحادثات القديمة */
+.qa-hist {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 45vh; overflow-y: auto;
+    padding: 8px 14px 10px;
+    border-bottom: 1px solid var(--hairline, rgba(0,0,0,.1));
+    background: var(--surface, #fff);
+}
+.qa-hist[hidden] { display: none; }
+.qa-hitem {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; min-height: 44px; padding: 8px 12px;
+    border-radius: 12px; cursor: pointer; font: inherit; text-align: start;
+    border: 1px solid var(--hairline, rgba(0,0,0,.12));
+    background: var(--panel, #fff); color: var(--ink);
+}
+.qa-htitle { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qa-hdate { font-size: 11px; color: var(--ink-2); flex: none; }
+.qa-hempty { margin: 6px 2px; font-size: 12.5px; color: var(--ink-2); }
+
+@media (max-width: 380px) {
+    .qa-turn .qa-q { max-width: 88%; font-size: 13.5px; }
+    .qa-turn .qa-body { max-width: 94%; }
+    .qa-tools .qa-tool { padding: 0 8px; font-size: 11.5px; }
+}
