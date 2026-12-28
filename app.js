@@ -695,8 +695,72 @@ window.__APPV = 150;
         });
     }
 
+/* ---------- جدول الهيئة المصرية العامة للمساحة (eg/) ---------- */
+    var EG_IDX = null, EG_TAB = {};
+    function egSlug(n) { return String(n).replace(/ /g, '-'); }
+    function isoDay(day) { return day.getFullYear() + '-' + pad(day.getMonth() + 1) + '-' + pad(day.getDate()); }
+    function egIndex() {
+        if (!EG_IDX) {
+            EG_IDX = fetch('eg/index.json?v=' + SA_V).then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }).then(function (j) {
+                return { years: (j && j.years) || [], cities: (j && j.cities) || [] };
+            }).catch(function (e) {
+                EG_IDX = null; throw e;
+            });
+        }
+        return EG_IDX;
+    }
+    function egTable(name, year) {
+        var k = name + '|' + year;
+        if (EG_TAB[k]) return EG_TAB[k];
+        EG_TAB[k] = fetch('eg/t-' + egSlug(name) + '-' + year + '.json?v=' + SA_V).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (rows) {
+            var map = {};
+            rows.forEach(function (row) { map[row[0]] = row; });
+            return map;
+        }).catch(function (e) { delete EG_TAB[k]; throw e; });
+        return EG_TAB[k];
+    }
+    var HIJRI_BY_NAME = {
+        'المحرم': 1, 'صفر': 2, 'ربيعالأول': 3, 'ربيعالثانى': 4, 'جمادالأول': 5, 'جمادأخر': 6,
+        'رجب': 7, 'شعبان': 8, 'رمضان': 9, 'شوال': 10, 'ذوالقعدة': 11, 'ذوالحجة': 12
+    };
+    function egHijri(row, day) {
+        var raw = String(row[7] || '').replace(/[\u0640\u064B-\u0652]/g, '').replace(/\s+/g, ' ').trim();
+        var parts = raw.split(' ');
+        var d = Number(parts[0]), y = Number(parts[parts.length - 1]);
+        var mName = parts.slice(1, parts.length - 1).join('').replace(/\s/g, '');
+        var m = HIJRI_BY_NAME[mName] || 0;
+        var wd = saWk.format(new Date(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())));
+        return { hijri: wd + ' ' + raw + ' هـ', hp: (d && m && y) ? { d: d, m: m, y: y } : null };
+    }
+    function egDay(c, day) {
+        return egIndex().then(function (ix) {
+            if (ix.years.indexOf(day.getFullYear()) < 0) return null;
+            if (ix.cities.indexOf(c.name) < 0) return null;
+            return egTable(c.name, day.getFullYear()).then(function (map) {
+                var row = map[isoDay(day)];
+                if (!row) return null;
+                var h = egHijri(row, day);
+                return {
+                    timings: { Fajr: row[1], Sunrise: row[2], Dhuhr: row[3], Asr: row[4], Maghrib: row[5], Isha: row[6] },
+                    hijri: h.hijri,
+                    hp: h.hp
+                };
+            });
+        }).catch(function () { return null; });
+    }
+
     function fetchDay(c, day) {
         if (c.cc && OFFC[c.cc]) return saDay(c, day);
+        return egDay(c, day).then(function (off) { return off || aladhanDay(c, day); });
+    }
+
+    function aladhanDay(c, day) {
         var url = 'https://api.aladhan.com/v1/timings/' + stampOf(day) +
             '?latitude=' + c.lat + '&longitude=' + c.lng + '&method=5';
         return new Promise(function (resolve, reject) {
@@ -732,6 +796,8 @@ window.__APPV = 150;
         });
     }
 
+    
+
     /* بعد أول تحميل ناجح: نخزن مواقيت الأسبوع الجاي وشهر هجري، علشان الموقع يفتح من غير نت. */
     function prefetchOffline(day) {
         if (city.cc && OFFC[city.cc]) return;
@@ -745,11 +811,8 @@ window.__APPV = 150;
             var d = new Date(day.getTime());
             d.setDate(d.getDate() + i);
             i++;
-            fetch('https://api.aladhan.com/v1/timings/' + stampOf(d) +
-                '?latitude=' + cc.lat + '&longitude=' + cc.lng + '&method=5').then(function (r) {
-                return r.json();
-            }).then(function (j) {
-                if (city === cc && window.__nativeTimes && j && j.data) window.__nativeTimes(cc, [[stampOf(d), { timings: j.data.timings }]]);
+            fetchDay(cc, d).then(function (dd) {
+                if (city === cc && window.__nativeTimes && dd) window.__nativeTimes(cc, [[stampOf(d), dd]]);
             }).catch(function () { /* ignore */ });
             setTimeout(step, 700);
         })();

@@ -26,6 +26,21 @@ def links(items):
     return "<ul>" + "".join('<li><a href="%s">%s</a></li>' % (E(h), E(t)) for h, t in items) + "</ul>"
 def rel(*parts): return "/" + "/".join(urllib.parse.quote(p) for p in parts) + "/"
 TIMES = json.load(open("scripts/seo_times.json", encoding="utf-8"))
+
+# المواقيت الرسمية للهيئة المصرية (eg/) بتاخد الأولوية على المحسوبة في جدول الصفحة
+EG = {}
+try:
+    _egi = json.load(open("eg/index.json", encoding="utf-8"))
+    for _c in _egi.get("cities", []):
+        for _y in _egi.get("years", []):
+            _f = "eg/t-%s-%d.json" % (_c.replace(" ", "-"), _y)
+            if not os.path.exists(_f): continue
+            for _r in json.load(open(_f, encoding="utf-8")):
+                EG.setdefault(_r[0][:7] + "|" + _c, []).append([_r[0][8:10]] + _r[1:7])
+except Exception:
+    EG = {}
+def rows_for(c, ym):
+    return EG.get(ym + "|" + c) or TIMES.get(ym + "|" + c)
 MONTHS = {"2026-12": "ديسمبر 2026", "2027-01": "يناير 2027", "2027-02": "فبراير 2027"}
 STYLE += """<style>.seo details{margin:10px 0;border:1px solid rgba(128,128,128,.28);border-radius:12px;padding:0 12px}.seo summary{cursor:pointer;padding:10px 0;font-size:14px;color:var(--ink-2,#b9c7c1)}.seo table{width:100%;border-collapse:collapse;font-size:13px;text-align:center;margin:6px 0 12px}.seo th,.seo td{white-space:nowrap;padding:5px 1px;font-size:12px;border-bottom:1px solid rgba(128,128,128,.2)}.seo p{margin:6px 0}</style>"""
 def t12(x):
@@ -34,7 +49,7 @@ def t12(x):
 def city_blocks(g, c):
     out = ""
     for ym, mn in MONTHS.items():
-        rows = TIMES.get(ym + "|" + c)
+        rows = rows_for(c, ym)
         if not rows: continue
         fj = [r[1] for r in rows]; ish = [r[6] for r in rows]; dh = [r[3] for r in rows]
         txt = "في %s يبدأ أذان الفجر في %s حوالي %s أول الشهر وحوالي %s في آخره، ويتراوح أذان الظهر من %s إلى %s، والعشاء من %s إلى %s. المواعيد حسب الهيئة المصرية العامة للمساحة وبالتوقيت المحلي." % (
