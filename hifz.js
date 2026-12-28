@@ -962,7 +962,7 @@
     } catch (e3) { /* ignore */ }
     due = list;
     ctx.mode = 'review';
-    ctx.reveal = false; ctx.hideStem = false;
+    ctx.reveal = false;
     ctx.revList = due;
     ctx.list = due;
     try {   /* نحفظ قائمة اليوم من أول المراجعة عشان «راجع تاني» تشتغل حتى لو خرج في النص */
@@ -1009,12 +1009,10 @@
     /* في المراجعة: السؤال يبدأ من غير اختيارات — تسمّع الأول وبعدين تكشف */
     var recite = ctx.mode === 'review' && !ctx.reveal;
     var out = '<div class="hfz-stage"><div class="hfz-meta"><span>سؤال ' + ar(ctx.qi + 1) + ' من ' + ar(ctx.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
-      (ctx.hideStem ? '<div class="hfz-hidestem"><p class="hfz-lab">الآية مخفية — سمّع من دماغك</p></div>'
-        : '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + ayahHtml(stemS, stem) + '</div></div>') +
+      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + ayahHtml(stemS, stem) + '</div></div>' +
       '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
     if (recite) {
-      out += '<button type="button" class="hfz-go" id="hfz-hide">سمّع من غير ما أشوف</button>' +
-             '<button type="button" class="hfz-ghost" id="hfz-show">ورّيني الاختيارات</button>';
+      out += '<button type="button" class="hfz-ghost" id="hfz-show">ورّيني الاختيارات</button>';
     } else {
       for (var i = 0; i < q.opts.length; i++) {
         var a = q.opts[i];
@@ -1023,8 +1021,6 @@
     }
     out += '<p class="hfz-fb" id="hfz-fb" hidden></p><button type="button" class="hfz-go" id="hfz-qnext" hidden>السؤال اللي بعده</button></div>';
     body.innerHTML = out;
-    var hideBtn = body.querySelector('#hfz-hide');
-    if (hideBtn) hideBtn.addEventListener('click', function () { ctx.hideStem = true; renderTest(); });
     var showBtn = body.querySelector('#hfz-show');
     if (showBtn) showBtn.addEventListener('click', function () { ctx.reveal = true; renderTest(); });
     var fb = body.querySelector('#hfz-fb'), nx = body.querySelector('#hfz-qnext');
@@ -1055,7 +1051,7 @@
       });
     });
     nx.addEventListener('click', function () {
-      ctx.qi++; ctx.reveal = false; ctx.hideStem = false;
+      ctx.qi++; ctx.reveal = false;
       if (ctx.qi < ctx.qs.length) render();
       else if (ctx.mode === 'review') finishReview();
       else finish();

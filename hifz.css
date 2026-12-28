@@ -315,6 +315,3 @@ html[data-mode="dark"] .hfz-dots i.on{background:var(--accent)}
 html[data-mode="dark"] .hfz-reveal.ok{border-color:#4cc47c}
 html[data-mode="dark"] .hfz-reveal.bad{border-color:#e2685a}
 
-/* وضع التسميع في المراجعة: الآية مخفية لحد ما تكشف الاختيارات */
-.hfz-hidestem{margin:0 0 10px;padding:18px 14px;border-radius:16px;border:1.5px dashed var(--panel-line);background:var(--soft);text-align:center}
-.hfz-hidestem .hfz-lab{margin:0;color:var(--ink-2)}
