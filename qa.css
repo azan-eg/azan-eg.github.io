@@ -308,10 +308,10 @@ html:not(.has-tabbar) .page { padding-bottom: calc(84px + env(safe-area-inset-bo
     margin: 0;
     padding: 10px 13px;
     border-radius: 16px 16px 4px 16px;
-    /* لون ثابت للفقاعة في كل ألوان الموقع والوضعين */
-    background: #1f2937;
-    color: #ffffff;
-    border: 1px solid rgba(255,255,255,.16);
+    /* السؤال: أخضر الموقع الغامق — لون ثابت ومميّز في الوضعين */
+    background: var(--brand-1, #0b5d4b);
+    color: var(--on-brand, #ffffff);
+    border: 1px solid var(--on-brand-soft, rgba(255,255,255,.16));
     font-size: 14px;
     font-weight: 700;
     line-height: 1.7;
@@ -323,10 +323,15 @@ html:not(.has-tabbar) .page { padding-bottom: calc(84px + env(safe-area-inset-bo
     max-width: 90%;
     padding: 10px 13px;
     border-radius: 16px 16px 16px 4px;
-    background: var(--panel, #fff);
-    border: 1px solid var(--hairline, rgba(0,0,0,.12));
+    /* الإجابة: أخضر فاتح من عائلة الموقع، ومختلفة بوضوح عن فقاعة السؤال */
+    background: var(--soft-2, #eef6f2);
+    color: var(--ink, #251f21);
+    border: 1px solid var(--panel-line, #dceee7);
     word-break: break-word;
 }
+/* في الوضع الغامق: تدرّج أخضر أظهر عشان الفقاعة تبان على الخلفية الغامقة */
+html[data-mode="dark"] .qa-turn .qa-q { background: var(--brand-2, #146451); }
+html[data-mode="dark"] .qa-turn .qa-body { background: var(--soft, #1b3a31); border-color: var(--panel-line, #24352e); }
 .qa-turn .qa-body.qa-no { background: var(--soft, rgba(0,0,0,.04)); }
 .qa-turn .qa-body > :first-child { margin-top: 0; }
 .qa-turn .qa-body > :last-child { margin-bottom: 0; }

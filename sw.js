@@ -1,5 +1,5 @@
 /* Service worker: offline shell + cached prayer timings */
-var CACHE = 'prayer-v287';
+var CACHE = 'prayer-v288';
 var SHELL = [
     './',
     'index.html',
@@ -23,8 +23,8 @@ var SHELL = [
     'fonts/cairo-latin.woff2',
     'fonts/amiri-arabic.woff2',
     'fonts/amiri-latin.woff2',
-    'qa.css?v=20',
-    'qa.js?v=20',
+    'qa.css?v=21',
+    'qa.js?v=21',
  'post-prayer.css?v=7',
  'adhkar-post.js?v=6',
  'post-prayer.js?v=8',
