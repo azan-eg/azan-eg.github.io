@@ -201,6 +201,11 @@
     }
 
     /* «معلومة عامة» مش مصدر — دي مجرد علامة من السيرفر إن الرد من غير اقتباس. */
+    /* لينكات المصدر: http/https بس — أي scheme تاني بيترفض */
+    function safeHref(u) {
+        var s = String(u || "").trim();
+        return /^https?:\/\//i.test(s) ? s : "";
+    }
     function isFakeSource(s) {
         var t = String(s || "").replace(/\s+/g, " ").trim();
         return !t || /^معلومة عامة$/.test(t) || /^معلومات عامة$/.test(t);
@@ -222,6 +227,17 @@
                 if (source) src.appendChild(document.createTextNode(source));
                 body.appendChild(src);
             }
+            /* رد من النت: لينك المصدر ظاهر تحت الرد. */
+            if (r.sourceUrl) {
+                var wl = el("div", "qa-src");
+                wl.appendChild(document.createTextNode("من " + (r.sourceTitle || r.sourceHost || "المصدر") + ": "));
+                var wa = el("a", null, r.sourceHost || "المصدر");
+                wa.href = safeHref(r.sourceUrl);
+                wa.target = "_blank";
+                wa.rel = "noopener";
+                wl.appendChild(wa);
+                body.appendChild(wl);
+            }
             if (r.note && !isFakeSource(r.note)) body.appendChild(el("p", "qa-note", r.note));
             return;
         }
@@ -229,7 +245,7 @@
         body.appendChild(el("p", null, (r && r.message) || ERR_MSG));
         if (r && r.link && r.link.url) {
             var a = el("a", null, r.link.label || "المصدر");
-            a.href = r.link.url;
+            a.href = safeHref(r.link.url);
             a.target = "_blank";
             a.rel = "noopener";
             body.appendChild(a);
