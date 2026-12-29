@@ -1,0 +1,20 @@
+name: hifz-questions
+
+on:
+  push:
+    paths:
+      - 'hifz.js'
+      - 'quran.js'
+      - 'scripts/check-hifz-questions.mjs'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: فحص مولّد أسئلة حفظني على المصحف كله
+        run: node scripts/check-hifz-questions.mjs
