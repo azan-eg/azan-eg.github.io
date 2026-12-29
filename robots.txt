@@ -4,3 +4,4 @@ Disallow: /stats.html
 Disallow: /cert-test.html
 
 Sitemap: https://azan-eg.github.io/sitemap.xml
+Sitemap: https://azan-eg.github.io/sitemap-index.xml
