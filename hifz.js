@@ -451,7 +451,7 @@
     if (ctx.revMsg) {
       revCard = '<div class="hfz-box"><p class="hfz-lab">مراجعة النهارده</p>' +
         '<p class="hfz-note" style="margin:0 0 10px">' + esc(ctx.revMsg) + '</p><div class="hfz-now">' +
-        (due.length ? '<button type="button" class="hfz-link" id="hfz-rev-due">راجع المستحق</button>' : '') +
+        (due.length ? '<button type="button" class="hfz-link" id="hfz-rev-due">راجع آيات النهارده</button>' : '') +
         '<button type="button" class="hfz-link" id="hfz-rev-ok">تمام</button></div></div>';
     } else if (revDoneToday() && revListToday().length) {
       var rp = (s.log[today()] || {}).rvPart || null;
@@ -573,7 +573,7 @@
     var rd = body.querySelector('#hfz-rev-due');
     if (rd) rd.addEventListener('click', function () {
       var dl = dueList();
-      if (!dl.length) { ctx.revMsg = 'مفيش آيات مستحقة النهارده.'; render(); return; }
+      if (!dl.length) { ctx.revMsg = 'مفيش آيات للمراجعة النهارده.'; render(); return; }
       startReview(dl);
     });
     body.querySelector('#hfz-daily').addEventListener('click', function (e) {
@@ -1090,9 +1090,9 @@
         '<p class="hfz-lab">مراجعة النهارده</p>' +
         '<p class="hfz-score">' + ar(sc) + ' من ' + ar(n) + '</p>' +
         '<p>' + esc(msg) + '</p>' +
-        '<button type="button" class="hfz-go" id="hfz-fin">تم</button>' +
+        '<button type="button" class="hfz-go" id="hfz-fin">تمت المراجعة</button>' +
       '</div>';
-    body.querySelector('#hfz-fin').addEventListener('click', function () { screen = 'home'; render(); });
+    body.querySelector('#hfz-fin').addEventListener('click', function () { save(); screen = 'home'; render(); });
   }
 
   function finish() {
