@@ -1847,7 +1847,8 @@
     var out = '<div class="hfz-box"><div class="hfx-juzrow"><p class="hfz-lab" style="margin:0">اختبار إتمام ' + juzPart(exJuz) + '</p>' +
       '<button type="button" class="hfz-link" id="hfx-juz">غيّر الجزء</button></div>' +
       '<div class="hfx-prog"><i style="width:' + Math.round(done / EXN * 100) + '%"></i></div>' +
-      '<p class="hfx-sub">خلصت ' + ar(done) + ' من ' + ar(EXN) + ' مراحل</p></div>';
+      '<p class="hfx-sub">خلصت ' + ar(done) + ' من ' + ar(EXN) + ' مراحل</p></div>' +
+      (ctx.exMsg ? '<p class="hfz-note" id="hfx-lockmsg">' + esc(ctx.exMsg) + '</p>' : '');
     for (var i = 1; i <= EXN; i++) {
       var o = e.st[i], open = exOpen(i);
       var dn = exDoneAt(e, i);
@@ -1864,6 +1865,7 @@
     }
     out += '<button type="button" class="hfz-ghost" id="hfx-back">رجوع</button>';
     body.innerHTML = out;
+    ctx.exMsg = '';
     body.querySelectorAll('.hfx-row').forEach(function (b) {
       b.addEventListener('click', function () { if (b.disabled) return; exStart(+b.dataset.i); });
     });
@@ -1876,6 +1878,12 @@
 
   function exStart(i) {
     if (!exUnlocked(exJuz)) return;
+    if (!exOpen(i)) {          /* القفل الحقيقي: لازم ٧٠٪ في اللي قبلها */
+      ctx.exMsg = 'المرحلة دي مقفولة — لازم تجيب ' + ar(EXPASS) + '٪ في اللي قبلها.';
+      screen = 'exam'; render();
+      return;
+    }
+    ctx.exMsg = '';
     stopAudio();
     ctx.ex = { i: i, i2: 0, score: 0, ok: 0, total: 0 };
     if (i === 1) ctx.ex.qs = exGen1();
@@ -2133,7 +2141,8 @@
     var g = exGrade(r.score), hi = r.score >= EXPASS;
     setTitle(hi ? g.name : 'خلصت المرحلة');
     var open = exPassedFor(exJuz);
-    var msg = (r.i < EXN) ? 'المرحلة اللي بعدها اتفتحت.'
+    var msg = (r.i < EXN)
+      ? (hi ? 'المرحلة اللي بعدها اتفتحت.' : ('محتاج ' + pct(EXPASS) + ' تفتح اللي بعدها.'))
       : (open ? 'خلّصت الخمس مراحل — الشهادة اتفتحت.' : 'خلّصت الخمس مراحل.');
     var out = '<div class="hfz-done">' +
       '<p class="hfz-lab">' + exTitle(r.i) + '</p>' +
@@ -2144,7 +2153,7 @@
       (open ? '' : '<p class="hfz-note hfz-sum">' + certSumText() + '</p>') +
       (r.i === EXN && !open && hi ? '<p class="hfx-gate">تقدر تعيد أي مرحلة ترفع مجموعك.</p>' : '') +
       exBadHtml(r.bad);
-    if (r.i < EXN) out += '<button type="button" class="hfz-go" id="hfx-next">المرحلة ' + ar(r.i + 1) + ' — ' + exTitle(r.i + 1) + '</button>';
+    if (r.i < EXN && hi) out += '<button type="button" class="hfz-go" id="hfx-next">المرحلة ' + ar(r.i + 1) + ' — ' + exTitle(r.i + 1) + '</button>';
     if (r.i === EXN && open) out += '<button type="button" class="hfz-go" id="hfx-cert">افتح الشهادة</button>';
     out += '<button type="button" class="hfz-ghost" id="hfx-retry">أعد المرحلة</button>';
     out += '<button type="button" class="hfz-ghost" id="hfx-hub">رجوع للاختبار</button></div>';
@@ -2794,6 +2803,7 @@
     audio: function () { return { src: au.src, paused: au.paused, ct: au.currentTime, rs: au.readyState, err: au.error ? au.error.code : 0, tries: srcTry }; },
     juzList: function (j) { return juzAyatList(j); },
     left: function () { return juzLeft(exJuz); },
-    res: function (i, sc) { ctx.exRes = { i: i, score: sc, ok: 0, total: 0, bad: [] }; screen = 'exres'; render(); return true; }
+    res: function (i, sc) { ctx.exRes = { i: i, score: sc, ok: 0, total: 0, bad: [] }; screen = 'exres'; render(); return true; },
+    start: function (i) { exStart(i); return screen; }
   };
 })();
