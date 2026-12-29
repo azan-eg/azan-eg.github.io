@@ -885,7 +885,8 @@
     for (c = 0; c < cands.length; c++) {
       stem = cands[c][0]; correct = cands[c][1];
       if (correct > n || correct < 1) continue;
-      if (isBsmPart(it.s, stem) || isBsmPart(it.s, correct)) continue;
+      /* البسملة تنفع نص سؤال، لكن ما تكونش هي الإجابة */
+      if (isBsmPart(it.s, correct)) continue;
       if (exWords(it.s, correct).length < 2) continue;
       opts = loose
         ? (numOptsLoose(correct, it.s, 3, [stem]) || numOptsLoose(correct, it.s, 2, [stem]))
