@@ -50,7 +50,7 @@
         if (o && typeof o === 'object') {
           if (o.cur && o.cur.s >= 1 && o.cur.s <= 114) S.cur = { s: o.cur.s | 0, a: Math.max(1, o.cur.a | 0) };
           if (o.daily >= 1 && o.daily <= 30) S.daily = o.daily | 0;
-          if (o.rep === 3 || o.rep === 5 || o.rep === 7) S.rep = o.rep;
+          if (o.rep === 3 || o.rep === 5 || o.rep === 7 || o.rep === 10 || o.rep === 20) S.rep = o.rep;
           S.slow = !!o.slow;
           if (o.items && typeof o.items === 'object') S.items = o.items;
           if (o.juz && typeof o.juz === 'object') S.juz = o.juz;
@@ -154,7 +154,7 @@
           S.v = meta.v || 1;
           if (meta.cur) S.cur = meta.cur;
           if (meta.daily) S.daily = meta.daily;
-          if (meta.rep) S.rep = meta.rep;
+          if (meta.rep === 3 || meta.rep === 5 || meta.rep === 7 || meta.rep === 10 || meta.rep === 20) S.rep = meta.rep;
           S.slow = !!meta.slow;
           S.name = meta.name || '';
           S.certs = meta.certs || {};
@@ -319,13 +319,21 @@
     card.addEventListener('click', function () { open('home'); });
     paintCard();
   }
+  /* صيغة العدد الصح: ١ آية، ٢ آيتين، ٣–١٠ آيات، ١١+ آية */
+  function ayWord(n) {
+    n = +n || 0;
+    if (n === 1) return ' آية';
+    if (n === 2) return ' آيتين';
+    if (n >= 3 && n <= 10) return ' آيات';
+    return ' آية';
+  }
   function paintCard() {
     if (!line) return;
     if (!Q || !Q.n || !Q.a) { line.textContent = 'آية كل يوم: سماع، وتكرار، واختبار قصير'; return; }
     var s = state();
     var doneToday = s.log[today()] && s.log[today()].done;
     line.textContent = 'واقف عند ' + suraName(s.cur.s) + ' — آية ' + ar(s.cur.a) +
-      ' · ' + ar(s.daily) + (s.daily <= 10 ? ' آيات' : ' آية') + ' في اليوم' + (doneToday ? ' · خلصت النهارده' : '');
+      ' · ' + ar(s.daily) + ayWord(s.daily) + ' في اليوم' + (doneToday ? ' · خلصت النهارده' : '');
   }
 
   /* ---------- الشيت ---------- */
@@ -444,7 +452,7 @@
     setTitle('حفظني');
     var doneToday = s.log[today()] && s.log[today()].done;
     var due = dueList();
-    var dueTxt = due.length ? (ar(due.length) + (due.length <= 10 ? ' آيات' : ' آية')) : '';
+    var dueTxt = due.length ? (ar(due.length) + ayWord(due.length)) : '';
     var cd = certDue();
     /* كارت المراجعة: رسالة أولًا، وبعدها «تمت المراجعة»، وبعدها المستحق، وأخيرًا سطر «لسه محفظتش» */
     var revCard = '';
@@ -849,37 +857,52 @@
   }
 
   function buildQuestions(count) {
-    var list = ctx.list.slice(), qs = [], used = {}, want = count || 5;
+    var list = ctx.list.slice(), qs = [], used = {}, inLesson = {}, want;
+    var li;
+    for (li = 0; li < list.length; li++) inLesson[list[li].s + ':' + list[li].a] = 1;
+    want = Math.max(1, Math.min(count || 5, list.length));
     for (var k = 0; k < list.length && qs.length < want; k++) {
       var it = list[k], key = it.s + ':' + it.a;
       if (used[key]) continue;
       if (it.a + 1 > countOf(it.s)) continue;
+      /* السؤال جوه الدرس بس: الإجابة لازم تكون آية من آيات الدرس */
+      if (!inLesson[it.s + ':' + (it.a + 1)]) continue;
       if (!usableAyah(it.s, it.a, 2)) continue;          /* البسملة مش آية، ومش سؤال */
       if (!usableAyah(it.s, it.a + 1, 3)) continue;
-      var opts = numOpts(it.a + 1, it.s, 3, [it.a]);     /* الخيار الصح مش هو نص السؤال */
+      var opts = numOpts(it.a + 1, it.s, 3, [it.a]) || numOpts(it.a + 1, it.s, 2, [it.a]);
       if (!opts) continue;
       used[key] = 1;
       qs.push({ s: it.s, a: it.a, correct: it.a + 1, opts: opts, pick: 0, answered: false });
     }
     return qs;
   }
+  /* سؤال مراجعة لآية واحدة: «إيه اللي بعدها». لو الآية أول السورة أو اللي
+     قبلها مش صالحة (بسملة/قصيرة)، السؤال يبدأ من الآية نفسها والإجابة اللي بعدها. */
+  function reviewQ(it, loose) {
+    var n = countOf(it.s), cands = [], c, stem, correct, opts;
+    if (it.a > 1) cands.push([it.a - 1, it.a]);
+    if (it.a < n) cands.push([it.a, it.a + 1]);
+    for (c = 0; c < cands.length; c++) {
+      stem = cands[c][0]; correct = cands[c][1];
+      if (correct > n || correct < 1) continue;
+      if (isBsmPart(it.s, stem) || isBsmPart(it.s, correct)) continue;
+      if (exWords(it.s, correct).length < 2) continue;
+      opts = loose
+        ? (numOptsLoose(correct, it.s, 3, [stem]) || numOptsLoose(correct, it.s, 2, [stem]))
+        : (numOpts(correct, it.s, 3, [stem]) || numOpts(correct, it.s, 2, [stem]));
+      if (!opts) continue;
+      return { s: it.s, a: it.a, stem: stem, stemS: it.s, correct: correct, opts: opts, answered: false };
+    }
+    return null;
+  }
   function buildReviewQuestions(count) {
-    var list = ctx.revList || [], qs = [], used = {}, want = count || 5;
+    var list = ctx.revList || [], qs = [], used = {}, want = count || 5, q;
     for (var k = 0; k < list.length && qs.length < want; k++) {
       var it = list[k], key = it.s + ':' + it.a;
       if (used[key]) continue;
-      /* نص السؤال = الآية اللي قبلها، والإجابة = الآية نفسها — مش نفس النص */
-      /* «إيه الآية اللي بعدها» جوه نفس السورة بس: أول آية ملها سؤال،
-         وآخر آية في السورة أو في المصحف ميتسألش عنها «اللي بعدها» خالص. */
-      if (it.a <= 1) continue;
-      var stemS = it.s, stem = it.a - 1, correct = it.a;
-      if (correct > countOf(it.s)) continue;
-      if (!usableAyah(stemS, stem, 2)) continue;
-      if (!usableAyah(it.s, correct, 3)) continue;
-      var opts = numOpts(correct, it.s, 3, [stemS === it.s ? stem : 0]);
-      if (!opts) continue;
-      used[key] = 1;
-      qs.push({ s: it.s, a: it.a, stem: stem, stemS: stemS, correct: correct, opts: opts, answered: false });
+      q = reviewQ(it, false);
+      if (!q) continue;
+      used[key] = 1; qs.push(q);
     }
     return qs;
   }
@@ -902,21 +925,15 @@
     if (!out.length) return null;              /* خيار غلط واحد على الأقل */
     return shuffle([correct].concat(out));
   }
-  /* مراجعة بمعايير مخففة: «إيه الآية اللي بعدها» على نفس الآيات */
+  /* مراجعة بمعايير مخففة: نفس السؤال على آيات قصيرة */
   function buildReviewLoose(list, count) {
-    var qs = [], used = {}, want = count || 5;
+    var qs = [], used = {}, want = count || 5, q;
     for (var k = 0; k < list.length && qs.length < want; k++) {
       var it = list[k], key = it.s + ':' + it.a;
       if (used[key]) continue;
-      if (it.a <= 1) continue;                 /* مفيش «اللي بعدها» لأول آية في السورة */
-      var stemS = it.s, stem = it.a - 1, correct = it.a;
-      if (correct > countOf(it.s)) continue;
-      if (isBsmPart(stemS, stem) || isBsmPart(it.s, correct)) continue;
-      if (exWords(stemS, stem).length < 2 || exWords(it.s, correct).length < 2) continue;
-      var opts = numOptsLoose(correct, it.s, 3, [stemS === it.s ? stem : 0]);
-      if (!opts) continue;
-      used[key] = 1;
-      qs.push({ s: it.s, a: it.a, stem: stem, stemS: stemS, correct: correct, opts: opts, answered: false });
+      q = reviewQ(it, true);
+      if (!q) continue;
+      used[key] = 1; qs.push(q);
     }
     return qs;
   }
@@ -929,10 +946,10 @@
   function startTest() {
     stopAudio();
     ctx.mode = 'lesson';
-    ctx.qs = buildQuestions(5);
+    ctx.qs = buildQuestions(Math.min(10, ctx.list.length));
     ctx.qi = 0; ctx.score = 0;
     if (!ctx.qs.length) {
-      ctx.revMsg = 'الآيات دي قصيرة مفيش عليها أسئلة — كمّل درس بكرة';
+      ctx.revMsg = 'مفيش أسئلة على الآيات دي — راجعها بالسماع، وكمّل بكرة';
       screen = 'home'; render();
       return;
     }
@@ -991,7 +1008,7 @@
       stl.log[dl] = lg2; save();
     } catch (e) { /* ignore */ }
     if (!ctx.qs.length) {
-      ctx.revMsg = 'الآيات دي قصيرة مفيش عليها أسئلة — كمّل درس بكرة';
+      ctx.revMsg = 'مفيش أسئلة على الآيات دي — راجعها بالسماع، وكمّل بكرة';
       screen = 'home'; render();
       return;
     }
@@ -1061,9 +1078,14 @@
   function finishReview() {
     stopAudio();
     var st = state(), day = today();
-    for (var i = 0; !ctx.revNoDue && i < ctx.qs.length; i++) {
+    var prev = st.log[day] || {};
+    /* الجدولة مرة واحدة في اليوم، وللآيات المستحقة فعلًا بس:
+       «راجع تاني» أو مراجعة درس النهارده ما ترفعش صندوق ولا تأجّل موعد. */
+    var alreadyRv = !!(prev.rv);
+    for (var i = 0; !ctx.revNoDue && !alreadyRv && i < ctx.qs.length; i++) {
       var q = ctx.qs[i], k = q.s + ':' + q.a, it = st.items[k];
       if (!it) continue;
+      if (!it.due || it.due > day) continue;
       if (q.ok) {
         var box = Math.min((it.box || 1) + 1, 5);
         st.items[k] = { box: box, due: addDays(IVL[box - 1]), at: it.at || day, miss: it.miss || 0 };
@@ -1071,8 +1093,8 @@
         st.items[k] = { box: 1, due: tomorrow(), at: it.at || day, miss: (it.miss || 0) + 1 };
       }
     }
-    var prev = st.log[day] || {};
-    st.log[day] = { s: prev.s || 0, from: prev.from || 0, to: prev.to || 0, score: prev.score || 0, total: prev.total || 0, done: !!prev.done, rv: ctx.qs.length, rvScore: ctx.score || 0,
+    st.log[day] = { s: prev.s || 0, from: prev.from || 0, to: prev.to || 0, score: prev.score || 0, total: prev.total || 0, done: !!prev.done,
+      rv: alreadyRv ? (prev.rv || 0) : ctx.qs.length, rvScore: alreadyRv ? (prev.rvScore || 0) : (ctx.score || 0),
       rvList: ctx.qs.map(function (q) { return { s: q.s, a: q.a }; }).slice(0, 20),
       rvPart: prev.rvPart || null, lsList: prev.lsList || null, rvNoDue: ctx.revNoDue ? 1 : 0 };
     save();
@@ -1109,7 +1131,7 @@
     var total = ctx.qs ? ctx.qs.length : 0;
     var prevLog = st.log[day] || {};
     st.log[day] = {
-      s: first.s, from: first.a, to: last.a, score: ctx.score || 0, total: total, done: true,
+      s: first.s, from: first.a, to: last.a, score: ctx.score || 0, total: total, done: true, lsN: ctx.list.length,
       rv: prevLog.rv || 0, rvScore: prevLog.rvScore || 0, rvList: prevLog.rvList || null,
       lsList: ctx.list.map(function (x) { return { s: x.s, a: x.a }; })   /* آيات درس النهارده للمراجعة نفس اليوم */
     };
@@ -1250,7 +1272,7 @@
   function exSave(i, score) {
     var e = exState(), o = e.st[i];
     if (score > o.best) o.best = score;
-    o.pass = true; o.at = today();   /* الإتمام بيفتح اللي بعده، والدرجة بترفع المجموع */
+    o.pass = score >= EXPASS; o.at = today();   /* المرحلة تتفتح بـ٧٠٪ زي نص الشهادة */
     save();
   }
   function exTitle(i) {
@@ -1808,7 +1830,7 @@
     for (var i = 1; i <= EXN; i++) {
       var o = e.st[i], open = exOpen(i);
       var dn = exDoneAt(e, i);
-      var stat = dn ? 'خلصت' + (o.best ? ' · ' + pct(o.best) : '') : (open ? (o.best ? 'حاولت · ' + pct(o.best) : 'مفتوحة') : 'مقفولة');
+      var stat = dn ? ('خلصت · ' + pct(o.best)) : (open ? (o.at ? ('حاولت · ' + pct(o.best)) : 'مفتوحة') : 'مقفولة');
       out += '<button type="button" class="hfx-row' + (dn ? ' ok' : '') + (open ? '' : ' lock') + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '>' +
         '<span class="hfx-num">' + ar(i) + '</span>' +
         '<span class="hfx-tx"><b>' + exTitle(i) + '</b><span>' + exHint(i) + '</span></span>' +
@@ -2691,7 +2713,8 @@
     body.innerHTML =
       '<div class="hfz-done">' +
         (total ? '<p class="hfz-lab">نتيجة الاختبار</p>' +
-        '<p class="hfz-score">' + ar(score) + ' من ' + ar(total) + '</p>' :
+        '<p class="hfz-score">' + ar(score) + ' من ' + ar(total) + '</p>' +
+        (d.lsN && d.lsN > total ? '<p class="hfz-lab">الدرس كان ' + ar(d.lsN) + ayWord(d.lsN) + ' — اتسألت عن ' + ar(total) + '</p>' : '') :
         '<p class="hfz-lab">خلصت آيات النهارده</p>') +
         '<p>' + esc(msg) + '</p>' +
         '<p class="hfz-lab">بكرة تكمل من ' + esc(suraName(st.cur.s)) + ' — آية ' + ar(st.cur.a) + '</p>' +
