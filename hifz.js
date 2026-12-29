@@ -864,6 +864,13 @@
     for (var k = 0; k < list.length && qs.length < want; k++) {
       var it = list[k], key = it.s + ':' + it.a;
       if (used[key]) continue;
+      if (it.a <= 1 || isBsmPart(it.s, it.a - 1)) {
+        if (inLesson[it.s + ':1']) {
+          var fopts = numOpts(1, it.s, 3, []) || numOpts(1, it.s, 2, []);
+          if (fopts) { used[key] = 1; qs.push({ s: it.s, a: it.a, type: 'first', correct: 1, opts: fopts, answered: false }); }
+        }
+        continue;
+      }
       if (it.a + 1 > countOf(it.s)) continue;
       /* السؤال جوه الدرس بس: الإجابة لازم تكون آية من آيات الدرس */
       if (!inLesson[it.s + ':' + (it.a + 1)]) continue;
@@ -880,13 +887,19 @@
      قبلها مش صالحة (بسملة/قصيرة)، السؤال يبدأ من الآية نفسها والإجابة اللي بعدها. */
   function reviewQ(it, loose) {
     var n = countOf(it.s), cands = [], c, stem, correct, opts;
-    if (it.a > 1) cands.push([it.a - 1, it.a]);
+    /* أول آية في السورة: البسملة ملتبسة كنص سؤال (أي سورة؟) → سؤال «إيه أول آية فيها؟» */
+    if (it.a <= 1) {
+      opts = loose ? (numOptsLoose(1, it.s, 3, []) || numOptsLoose(1, it.s, 2, []))
+                   : (numOpts(1, it.s, 3, []) || numOpts(1, it.s, 2, []));
+      if (!opts) return null;
+      return { s: it.s, a: it.a, type: 'first', correct: 1, opts: opts, answered: false };
+    }
+    if (!isBsmPart(it.s, it.a - 1)) cands.push([it.a - 1, it.a]);
     if (it.a < n) cands.push([it.a, it.a + 1]);
     for (c = 0; c < cands.length; c++) {
       stem = cands[c][0]; correct = cands[c][1];
       if (correct > n || correct < 1) continue;
-      /* البسملة تنفع نص سؤال، لكن ما تكونش هي الإجابة */
-      if (isBsmPart(it.s, correct)) continue;
+      if (isBsmPart(it.s, stem) || isBsmPart(it.s, correct)) continue;   /* البسملة مش سؤال ومش إجابة */
       if (exWords(it.s, correct).length < 2) continue;
       opts = loose
         ? (numOptsLoose(correct, it.s, 3, [stem]) || numOptsLoose(correct, it.s, 2, [stem]))
@@ -1026,8 +1039,11 @@
     /* في المراجعة: السؤال يبدأ من غير اختيارات — تسمّع الأول وبعدين تكشف */
     var recite = ctx.mode === 'review' && !ctx.reveal;
     var out = '<div class="hfz-stage"><div class="hfz-meta"><span>سؤال ' + ar(ctx.qi + 1) + ' من ' + ar(ctx.qs.length) + '</span><span>' + esc(suraName(q.s)) + '</span></div>' +
-      '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + ayahHtml(stemS, stem) + '</div></div>' +
-      '<p class="hfz-q">إيه الآية اللي بعدها؟</p>';
+      (q.type === 'first'
+        ? '<div class="hfz-box"><p class="hfz-lab">السورة</p><div class="hfz-ayah">' + esc(suraName(q.s)) + '</div></div>' +
+          '<p class="hfz-q">إيه أول آية فيها؟</p>'
+        : '<div class="hfz-box"><p class="hfz-lab">الآية</p><div class="hfz-ayah">' + ayahHtml(stemS, stem) + '</div></div>' +
+          '<p class="hfz-q">إيه الآية اللي بعدها؟</p>');
     if (recite) {
       out += '<button type="button" class="hfz-ghost" id="hfz-show">ورّيني الاختيارات</button>';
     } else {
