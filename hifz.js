@@ -2142,7 +2142,7 @@
     setTitle(hi ? g.name : 'خلصت المرحلة');
     var open = exPassedFor(exJuz);
     var msg = (r.i < EXN)
-      ? (hi ? 'المرحلة اللي بعدها اتفتحت.' : ('محتاج ' + pct(EXPASS) + ' تفتح اللي بعدها.'))
+      ? (hi ? 'المرحلة اللي بعدها اتفتحت.' : ('محتاج ' + ar(EXPASS) + '٪ تفتح اللي بعدها.'))
       : (open ? 'خلّصت الخمس مراحل — الشهادة اتفتحت.' : 'خلّصت الخمس مراحل.');
     var out = '<div class="hfz-done">' +
       '<p class="hfz-lab">' + exTitle(r.i) + '</p>' +
