@@ -931,6 +931,7 @@
       if (exWords(sura, cand[i]).length < 2) continue;
       var t = norm(ayahText(sura, cand[i], false));
       if (!t || t === ctext) continue;
+      if (t.indexOf(ctext) >= 0 || ctext.indexOf(t) >= 0) continue;   /* خيار جواه الإجابة */
       var dup = false;
       for (var j = 0; j < out.length; j++) if (norm(ayahText(sura, out[j], false)) === t) { dup = true; break; }
       if (dup) continue;
@@ -1389,6 +1390,9 @@
       if (!usableAyah(sura, v2, 2)) continue;
       var t = ayahText(sura, v2, false);
       if (nearText(t, ctext)) continue;
+      /* خيار جواه نص الإجابة أو جزء منها = إجابة تانية صح → مرفوض */
+      var nt = norm(t), nc = norm(ctext);
+      if (nt && nc && (nt.indexOf(nc) >= 0 || nc.indexOf(nt) >= 0)) continue;
       var dup = false;
       for (var j = 0; j < out.length; j++) { if (nearText(t, ayahText(sura, out[j], false))) { dup = true; break; } }
       if (dup) continue;
