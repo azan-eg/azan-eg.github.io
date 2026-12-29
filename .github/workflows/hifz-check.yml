@@ -6,6 +6,7 @@ on:
       - 'hifz.js'
       - 'quran.js'
       - 'scripts/check-hifz-questions.mjs'
+      - '.github/workflows/hifz-check.yml'
   workflow_dispatch:
 
 jobs:
