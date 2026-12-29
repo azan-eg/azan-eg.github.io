@@ -259,7 +259,7 @@
     var have = juzMem(j), all = juzTotal(j);
     /* الأرقام في span أعرض وأكبر عشان «٥» ما تتلخبطش مع الكلام حواليها */
     return 'الاختبار بيفتح لما تخلّص حفظ الجزء · حفظت <b class="hfz-cnt">' + ar(have) +
-      '</b> آية من <b class="hfz-cnt">' + ar(all) + '</b>';
+      '</b>' + ayWord(have) + ' من <b class="hfz-cnt">' + ar(all) + '</b>';
   }
   /* معيار واحد للشهادة: تخلّص المراحل الخمسة (exPassedFor) — زي كارت الشهادة */
   function certDue() {
@@ -476,7 +476,7 @@
     } else if (lessonListToday().length) {
       var lt = lessonListToday();
       revCard = '<div class="hfz-box"><p class="hfz-lab">مراجعة النهارده</p>' +
-        '<div class="hfz-now"><b>راجع آيات درس النهارده — ' + ar(lt.length) + (lt.length === 1 ? ' آية' : ' آيات') + '</b>' +
+        '<div class="hfz-now"><b>راجع آيات درس النهارده — ' + ar(lt.length) + ayWord(lt.length) + '</b>' +
         '<button type="button" class="hfz-link" id="hfz-rev-today">راجع</button></div></div>';
     } else if (!hasAnyItems()) {
       revCard = '<p class="hfz-empty">لسه محفظتش — ابدأ درس النهارده</p>';
@@ -1656,7 +1656,7 @@
     setTitle('آيات الجزء');
     body.innerHTML = '<button type="button" class="hfz-back2" id="hfz-jaback">رجوع</button>' +
       '<div class="hfz-aysum">' +
-        '<p class="hfz-aysum1">حفظت <span class="hfz-cnt">' + ar(haveAll) + '</span> آية من <span class="hfz-cnt">' + ar(all.length) + '</span></p>' +
+        '<p class="hfz-aysum1">حفظت <span class="hfz-cnt">' + ar(haveAll) + '</span>' + ayWord(haveAll) + ' من <span class="hfz-cnt">' + ar(all.length) + '</span></p>' +
         '<p class="hfz-aysum2">سور كاملة: <span class="hfz-cnt">' + ar(fullSuras) + '</span> من <span class="hfz-cnt">' + ar(bySura.length) + '</span></p>' +
       '</div>' +
       (haveAll ? '<button type="button" class="hfz-go hfz-revjuz" id="hfz-revjuz">راجع آيات الجزء المحفوظة</button>' : '') +
