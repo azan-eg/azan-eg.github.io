@@ -79,6 +79,86 @@ self.addEventListener('fetch', function (event) {
     if (req.mode !== 'navigate' && !known) return;
 
     // Page loads: network first so updates land, offline falls back to the shell.
+var CACHE = 'prayer-v305';
+var SHELL = [
+    './',
+    'index.html',
+    'app.css?v=112',
+    'app-bridge.js?v=2',
+    'app-173.js?v=173',
+    'data.js?v=7',
+    'hadith.js?v=1',
+    'hadiths.js?v=4',
+    'hadiths.css?v=2',
+    'quran.js?v=1',
+    'manifest.webmanifest',
+    'icons/icon-192-v3.png',
+    'icons/icon-512-v3.png',
+    'icons/apple-touch-icon-v3.png',
+    'icons/favicon-32-v3.png',
+    'icons/favicon-96-v3.png',
+    'audio/adhan.mp3?v=4',
+    'audio/cover-quran.jpg?v=1',
+    'fonts/cairo-arabic.woff2',
+    'fonts/cairo-latin.woff2',
+    'fonts/amiri-arabic.woff2',
+    'fonts/amiri-latin.woff2',
+    'qa.css?v=22',
+    'qa.js?v=22',
+ 'post-prayer.css?v=7',
+ 'adhkar-post.js?v=6',
+ 'post-prayer.js?v=8',
+ 'cert-design.jpg',
+ 'hifz.css?v=63',
+ 'hifz.js?v=71'
+];
+
+self.addEventListener('install', function (event) {
+    event.waitUntil(
+        caches.open(CACHE).then(function (cache) {
+            return cache.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+        }).then(function () { return self.skipWaiting(); })
+    );
+});
+
+self.addEventListener('activate', function (event) {
+    event.waitUntil(
+        caches.keys().then(function (keys) {
+            return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('prayer-') === 0; }).map(function (k) {
+                return caches.delete(k);
+            }));
+        }).then(function () { return self.clients.claim(); })
+    );
+});
+
+self.addEventListener('fetch', function (event) {
+    var req = event.request;
+    if (req.method !== 'GET') return;
+
+    var url = new URL(req.url);
+
+    // Prayer timings: network first, fall back to the last response we saw.
+    if (url.hostname === 'api.aladhan.com') {
+        event.respondWith(
+            fetch(req).then(function (res) {
+                var copy = res.clone();
+                caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+                return res;
+            }).catch(function () {
+                return caches.match(req);
+            })
+        );
+        return;
+    }
+
+    if (url.origin !== self.location.origin) return;
+    if (/(stats(\.json|\.html)|versions\.json)$/.test(url.pathname)) return;
+    // Only precached or versioned files go in the cache. Cache-busting probes pass through, so the cache cannot grow without limit.
+    var rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+    var known = url.search.indexOf('v=') > -1 || rel === '' || SHELL.some(function (p) { return p.split('?')[0] === rel; });
+    if (req.mode !== 'navigate' && !known) return;
+
+    // Page loads: network first so updates land, offline falls back to the shell.
     if (req.mode === 'navigate') {
         event.respondWith(
             fetch(req, { cache: 'no-cache' }).catch(function () {
