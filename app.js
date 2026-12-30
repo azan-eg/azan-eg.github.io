@@ -474,11 +474,20 @@ state.today = null; state.tomorrow = null;
 applyCountryUI(); paintCityBtn();
 load(); renderQibla();
 }
+/* نص المصدر اللي تحت العنوان: من ٢٠٢٧ مواقيت الأردن محسوبة (مفيش جدول رسمي)،
+       وبنقولها صريحة بدل ما ندّعي إنها رسمية. */
+function countryNote() {
+if (!OFFC[COUNTRY]) return 'المواقيت حسب الهيئة المصرية العامة للمساحة';
+if (COUNTRY === 'JO' && new Date().getFullYear() >= 2027) {
+return 'محسوبة على طريقة وزارة الأوقاف الأردنية (مطابقة لجدولهم الرسمي ٢٠٢٦ في حدود دقيقتين) (مش جدول رسمي)';
+}
+return OFFC[COUNTRY].note;
+}
 function applyCountryUI() {
 var hn = document.querySelector('.hero-note'), h1 = document.querySelector('header h1');
 var sa = !!OFFC[COUNTRY];
 if (hn) {
-var base = sa ? OFFC[COUNTRY].note : 'المواقيت حسب الهيئة المصرية العامة للمساحة';
+var base = countryNote();
 if (sa && -new Date().getTimezoneOffset() !== OFFC[COUNTRY].off) base += '، ومعروضة بتوقيت جهازك';
 hn.textContent = base;
 }
@@ -877,8 +886,8 @@ try { window.__nativeTimes && window.__nativeTimes(city, [[stampOf(day), state.t
 try { prefetchOffline(day); } catch (e) { /* ignore */ }
 try { window.__pushSaveTimes && window.__pushSaveTimes([[stampOf(day), state.today], [stampOf(next), state.tomorrow]]); } catch (e) { /* ignore */ }
 }).catch(function () {
-if (city.cc === 'JO' && next.getFullYear() >= 2027) {
-setStatus('مواقيت الأردن الرسمية متاحة لحد آخر 2026 بس. مستنيين التقويم الجديد من وزارة الأوقاف الأردنية وهنضيفه أول ما ينزل.', 'warn');
+if (city.cc === 'JO' && next.getFullYear() >= 2028) {
+setStatus('مواقيت الأردن محسوبة لحد آخر 2027. مستنيين التقويم الرسمي الجديد من وزارة الأوقاف الأردنية وهنضيفه أول ما ينزل.', 'warn');
 return;
 }
 var cached = read('timings.v1', null);
