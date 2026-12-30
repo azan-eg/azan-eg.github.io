@@ -14,7 +14,7 @@ def url(*parts): return ROOT + "/" + "/".join(urllib.parse.quote(p) for p in par
 gslug = lambda g: "محافظة-" + slug(g)
 E = html.escape
 idx = open("index.html", encoding="utf-8").read()
-APPV = re.search(r'app\.js\?v=(\d+)', idx).group(1)
+APPV = re.search(r'app(?:-\d+)?\.js\?v=(\d+)', idx).group(1)
 STYLE = """<style>
 .seo{max-width:720px;margin:28px auto 96px;padding:0 16px;color:var(--ink-2,#b9c7c1);font-size:15px;line-height:1.9}
 .seo h2{font-size:17px;margin:18px 0 8px;color:var(--ink,#eef4f1)}
