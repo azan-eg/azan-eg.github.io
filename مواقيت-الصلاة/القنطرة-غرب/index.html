@@ -74,11 +74,11 @@
 })();
 </script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('zoom.v1'));if(z>=0.8&&z<=1.4)document.documentElement.style.zoom=z;}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=111" />
-<link rel="stylesheet" href="qa.css?v=14" />
+<link rel="stylesheet" href="app.css?v=112" />
+<link rel="stylesheet" href="qa.css?v=22" />
 <link rel="stylesheet" href="post-prayer.css?v=7" />
 <link rel="stylesheet" href="hadiths.css?v=2" />
-<link rel="stylesheet" href="hifz.css?v=2" />
+<link rel="stylesheet" href="hifz.css?v=63" />
 </head>
 <body>
 <main class="page">
@@ -463,6 +463,7 @@
     <div class="more-list">
       <button type="button" class="more-row more-feat" data-open="jannah"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 21.5c.3-4 .4-7.5.1-10.5"/><path d="M12.3 11C10 8.6 6.6 8.6 3.8 10.8"/><path d="M12.3 11C10.6 7.6 8 6.2 4.8 6.6"/><path d="M12.3 11c2.3-2.4 5.7-2.4 8.5-.2"/><path d="M12.3 11c1.7-3.4 4.3-4.8 7.5-4.4"/><path d="M12.3 11c0-3 0-5.3 0-7.6"/></svg></span><span class="more-txt"><span class="more-t">ابنِ جنتك<span class="more-new">جديد</span></span><span class="more-s">أذكار بفضلها ومصدرها، وعدّاد لكل ذكر</span></span></button>
       <a class="more-row" href="library.html" style="text-decoration:none"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span><span class="more-txt"><span class="more-t">المكتبة</span></span></a>
+      <button type="button" class="more-row" data-open="hadith"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="more-txt"><span class="more-t">الأحاديث</span></span></button>
       <button type="button" class="more-row" id="st-row" data-open="stories"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-1.8-1.3-4.2-1.8-7-1.5v12c2.8-.3 5.2.2 7 1.5 1.8-1.3 4.2-1.8 7-1.5V5c-2.8-.3-5.2.2-7 1.5z"/><path d="M12 6.5V19"/></svg></span><span class="more-txt"><span class="more-t">قصص القرآن<span class="more-new">جديد</span></span></span></button>
       <button type="button" class="more-row" data-open="qibla"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span class="more-txt"><span class="more-t">اتجاه القبلة</span><span class="more-s">بوصلة بتوريك اتجاه الكعبة</span></span></button>
       <button type="button" class="more-row" data-open="alerts"><span class="more-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="more-txt"><span class="more-t">تنبيه وقت الصلاة</span><span class="more-s">الأذان والتنبيهات</span></span></button>
@@ -594,6 +595,14 @@
         <span class="switch-label" id="fast-switch-label">تذكير صيام الاثنين والخميس والأيام البيض</span>
         <button type="button" class="switch" id="fast-toggle" role="switch" aria-checked="false" aria-labelledby="fast-switch-label"><span class="switch-knob"></span></button>
       </div>
+      <div class="switch-row" id="sound-row">
+        <span class="switch-label">صوت الأذان</span>
+        <button type="button" class="sound-pick" id="sound-pick" aria-expanded="false">
+          <span id="sound-pick-t">الأذان الافتراضي</span>
+          <span class="sound-chev" aria-hidden="true">&#8249;</span>
+        </button>
+      </div>
+      <div class="sound-list" id="sound-list" hidden></div>
       <p class="panel-text" id="alert-text"></p>
       <div class="panel-actions">
         <button type="button" class="btn" id="alert-sound" hidden>فعّل الصوت</button>
@@ -865,15 +874,15 @@
   </div>
 </div>
 <script>window.__CITY="القنطرة غرب";</script>
-<script defer src="data.js?v=5"></script>
+<script defer src="data.js?v=7"></script>
 <script defer src="hadith.js?v=1"></script>
 <script defer src="app-bridge.js?v=2"></script>
-<script defer src="app.js?v=173"></script>
-<script defer src="qa.js?v=14"></script>
+<script defer src="app-173.js?v=173"></script>
+<script defer src="qa.js?v=22"></script>
 <script defer src="adhkar-post.js?v=6"></script>
 <script defer src="post-prayer.js?v=8"></script>
-<script defer src="hadiths.js?v=3"></script>
-<script defer src="hifz.js?v=2"></script>
+<script defer src="hadiths.js?v=4"></script>
+<script defer src="hifz.js?v=71"></script>
 <script>
 /* If app.js did not load in its current version (stale cache), clear the caches and reload once. */
 window.addEventListener('load', function () {
