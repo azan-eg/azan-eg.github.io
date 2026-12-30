@@ -1,0 +1,44 @@
+name: bump city page app cache
+# تحديث بارامتر الكاش في صفحات المدن فقط (?v=156 → ?v=173).
+# السكربت بيتحقق إن كل صفحة اتغيّر فيها سطر واحد بس، وأي صفحة فيها فرق تاني بتفشّل التشغيل.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/bump-trigger.txt'
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bump ?v on city pages
+        run: |
+          python3 - <<'PY'
+          import glob
+          changed = []
+          for p in sorted(glob.glob('مواقيت-الصلاة/*/index.html')):
+              s = open(p, encoding='utf-8').read()
+              if 'app.js?v=156' not in s:
+                  continue
+              assert s.count('app.js?v=156') == 1, p
+              n = s.replace('app.js?v=156', 'app.js?v=173')
+              a, b = s.split('\n'), n.split('\n')
+              assert len(a) == len(b), p
+              diff = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+              assert len(diff) == 1, (p, len(diff))
+              i = diff[0]
+              assert a[i].replace('app.js?v=156', 'app.js?v=173') == b[i], p
+              open(p, 'w', encoding='utf-8').write(n)
+              changed.append(p)
+          print('changed', len(changed))
+          assert len(changed) == 142, len(changed)
+          PY
+      - name: commit
+        run: |
+          git config user.name "azan-eg"
+          git config user.email "ahmedmohamedgamal1o1@gmail.com"
+          git add -A "مواقيت-الصلاة"
+          git commit -m "صفحات المدن: تحديث كاش app.js من v=156 لـ v=173 (بارامتر الكاش بس)"
+          git push
