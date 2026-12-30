@@ -30,7 +30,7 @@ var SHELL = [
  'post-prayer.js?v=8',
  'cert-design.jpg',
  'hifz.css?v=63',
- 'hifz.js?v=71'
+ 'hifz-73.js?v=73'
 ];
 
 self.addEventListener('install', function (event) {
