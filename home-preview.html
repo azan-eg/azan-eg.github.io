@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة الرئيسية الجديدة — آذان</title>
+<link rel="stylesheet" href="app.css?v=112">
+<style>
+  body { margin: 0; background: var(--page-bg); color: var(--ink); }
+  .pv-wrap { max-width: 560px; margin: 0 auto; min-height: 100vh; padding-bottom: 96px; }
+
+  /* هيدر بسيط */
+  .pv-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px 8px; }
+  .pv-logo { width: 34px; height: 34px; border-radius: 10px; box-shadow: 0 2px 8px var(--shadow); }
+  .pv-name { font-weight: 800; font-size: 17px; color: var(--brand-ink); }
+  .pv-acts { margin-inline-start: auto; display: flex; gap: 6px; }
+  .pv-ic { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--hairline);
+           background: var(--surface); border-radius: 12px; color: var(--ink-2); }
+  .pv-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9;
+               stroke-linecap: round; stroke-linejoin: round; }
+
+  /* كارت الصلاة الجاية (ثابت فوق) */
+  .pv-next { margin: 6px 16px 0; border-radius: 20px; padding: 16px 18px 14px; color: var(--on-brand);
+             background: linear-gradient(160deg, var(--brand-2), var(--brand-1));
+             box-shadow: 0 10px 26px rgba(11, 93, 75, 0.24); }
+  .pv-next-k { font-size: 12px; opacity: .82; }
+  .pv-next-row { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+  .pv-next-n { font-size: 26px; font-weight: 800; }
+  .pv-next-t { font-size: 15px; opacity: .92; }
+  .pv-count { margin-top: 10px; display: flex; align-items: center; justify-content: space-between;
+              background: var(--on-brand-soft); border: 1px solid var(--on-brand-line); border-radius: 14px;
+              padding: 8px 12px; }
+  .pv-count-l { font-size: 12px; opacity: .9; }
+  .pv-count-v { font-size: 22px; font-weight: 800; letter-spacing: .5px; direction: ltr; }
+  .pv-row5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
+  .pv-p5 { text-align: center; background: var(--on-brand-soft); border: 1px solid var(--on-brand-line);
+           border-radius: 12px; padding: 7px 2px; }
+  .pv-p5 b { display: block; font-size: 12px; opacity: .85; font-weight: 600; }
+  .pv-p5 span { font-size: 14px; font-weight: 700; direction: ltr; }
+
+  /* كارت اسأل */
+  .pv-ask { margin: 14px 16px 0; display: flex; align-items: center; gap: 12px; width: calc(100% - 32px);
+            text-align: start; border: 1px solid var(--panel-line); background: var(--panel);
+            border-radius: 18px; padding: 14px 16px; color: var(--ink); }
+  .pv-ask-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+               background: var(--brand-1); color: #fff; flex: none; }
+  .pv-ask-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;
+                   stroke-linecap: round; stroke-linejoin: round; }
+  .pv-ask-t { font-weight: 800; font-size: 15px; }
+  .pv-ask-s { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+  .pv-ask-tx { flex: 1; min-width: 0; display: block; }
+  .pv-ask-t { display: block; }
+  .pv-ask-s { display: block; }
+  .pv-ask-go { color: var(--brand-ink); font-weight: 800; font-size: 16px; flex: none; }
+
+  /* اختصارات اليوم */
+  .pv-h { margin: 18px 16px 8px; font-size: 15px; font-weight: 800; color: var(--ink); }
+  .pv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 16px; }
+  .pv-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px;
+             padding: 12px 12px 13px; display: flex; flex-direction: column; gap: 8px;
+             box-shadow: 0 2px 10px var(--shadow); }
+  .pv-card-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+                background: var(--soft); color: var(--brand-1); }
+  .pv-card-ic svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8;
+                    stroke-linecap: round; stroke-linejoin: round; }
+  .pv-card-t { font-size: 13.5px; font-weight: 700; }
+  .pv-card-s { font-size: 11.5px; color: var(--ink-2); margin-top: -4px; }
+
+  /* التبويبات السفلية */
+  .pv-tabs { position: fixed; inset-inline: 0; bottom: 0; display: flex; justify-content: center;
+             background: var(--surface); border-top: 1px solid var(--hairline); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .pv-tabs-in { display: flex; width: 100%; max-width: 560px; }
+  .pv-tab { flex: 1; display: grid; justify-items: center; gap: 3px; border: 0; background: none;
+            color: var(--ink-2); font: inherit; font-size: 10.5px; padding: 6px 2px; min-height: 44px; }
+  .pv-tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9;
+                stroke-linecap: round; stroke-linejoin: round; }
+  .pv-tab.on { color: var(--brand-1); font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="pv-wrap">
+
+  <!-- هيدر بسيط: لوجو + إشعارات + بحث -->
+  <header class="pv-top">
+    <img class="pv-logo" src="icons/icon-192-v3.png" alt="آذان">
+    <span class="pv-name">آذان</span>
+    <span class="pv-acts">
+      <button type="button" class="pv-ic" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24"><path d="M12 4a5 5 0 0 0-5 5v3.2l-1.6 2.6a1 1 0 0 0 .85 1.5h11.5a1 1 0 0 0 .85-1.5L17 12.2V9a5 5 0 0 0-5-5z"/><path d="M9.8 19a2.2 2.2 0 0 0 4.4 0"/></svg>
+      </button>
+      <button type="button" class="pv-ic" aria-label="بحث">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      </button>
+    </span>
+  </header>
+
+  <!-- كارت المواقيت: ثابت فوق -->
+  <section class="pv-next">
+    <div class="pv-next-k">الصلاة الجاية</div>
+    <div class="pv-next-row">
+      <span class="pv-next-n">العصر</span>
+      <span class="pv-next-t">٤:٤٧ م · المنصورة</span>
+    </div>
+    <div class="pv-count">
+      <span class="pv-count-l">الوقت المتبقي</span>
+      <span class="pv-count-v">01:23:45</span>
+    </div>
+    <div class="pv-row5">
+      <div class="pv-p5"><b>الفجر</b><span>5:12</span></div>
+      <div class="pv-p5"><b>الشروق</b><span>6:34</span></div>
+      <div class="pv-p5"><b>الظهر</b><span>12:01</span></div>
+      <div class="pv-p5"><b>العصر</b><span>14:47</span></div>
+      <div class="pv-p5"><b>المغرب</b><span>17:02</span></div>
+    </div>
+  </section>
+
+  <!-- كارت اسأل -->
+  <button type="button" class="pv-ask">
+    <span class="pv-ask-ic">
+      <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+    </span>
+    <span class="pv-ask-tx">
+      <span class="pv-ask-t">اسأل عن آية أو حديث</span>
+      <span class="pv-ask-s">إجابة من محتوى الموقع بمصدرها</span>
+    </span>
+    <span class="pv-ask-go" aria-hidden="true">‹</span>
+  </button>
+
+  <!-- اختصارات اليوم -->
+  <h2 class="pv-h">اختصارات اليوم</h2>
+  <div class="pv-grid">
+    <button type="button" class="pv-card">
+      <span class="pv-card-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg></span>
+      <span class="pv-card-t">ورد الصباح</span>
+      <span class="pv-card-s">أذكار الصباح كاملة</span>
+    </button>
+    <button type="button" class="pv-card">
+      <span class="pv-card-ic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
+      <span class="pv-card-t">ورد المساء</span>
+      <span class="pv-card-s">أذكار المساء كاملة</span>
+    </button>
+    <button type="button" class="pv-card">
+      <span class="pv-card-ic"><svg viewBox="0 0 24 24"><path d="M12 6.5c-1.8-1.3-4.2-1.8-7-1.5v12c2.8-.3 5.2.2 7 1.5 1.8-1.3 4.2-1.8 7-1.5V5c-2.8-.3-5.2.2-7 1.5zM12 6.5v12"/></svg></span>
+      <span class="pv-card-t">المصحف</span>
+      <span class="pv-card-s">اقرأ من آخر وقفة</span>
+    </button>
+    <button type="button" class="pv-card">
+      <span class="pv-card-ic"><svg viewBox="0 0 24 24"><path d="M6 4h9a3 3 0 0 1 3 3v13H9a3 3 0 0 0-3 3z"/><path d="M6 4v16"/></svg></span>
+      <span class="pv-card-t">ورد اليوم</span>
+      <span class="pv-card-s">حزبك من القرآن</span>
+    </button>
+  </div>
+
+</div>
+
+<nav class="pv-tabs" aria-label="التنقل">
+  <div class="pv-tabs-in">
+    <button type="button" class="pv-tab on"><svg viewBox="0 0 24 24"><path d="M12 3.5c-.2 2-2.8 3-2.8 5.5h5.6c0-2.5-2.6-3.5-2.8-5.5z"/><path d="M6 20v-6.5a2.5 2.5 0 0 1 2.5-2.5h7a2.5 2.5 0 0 1 2.5 2.5V20M4 20h16"/></svg><span>الصلاة</span></button>
+    <button type="button" class="pv-tab"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>الأذكار</span></button>
+    <button type="button" class="pv-tab"><svg viewBox="0 0 24 24"><path d="M12 6.5c-1.8-1.3-4.2-1.8-7-1.5v12c2.8-.3 5.2.2 7 1.5 1.8-1.3 4.2-1.8 7-1.5V5c-2.8-.3-5.2.2-7 1.5zM12 6.5v12"/></svg><span>القرآن</span></button>
+    <button type="button" class="pv-tab"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v3.5M15.5 3.5v3.5"/></svg><span>التقويم</span></button>
+    <button type="button" class="pv-tab"><svg viewBox="0 0 24 24"><path d="M8 4h8v5.5a4 4 0 0 1-8 0zM8 6H5.5v1.5A3 3 0 0 0 8.5 10.5M16 6h2.5v1.5a3 3 0 0 1-3 3M12 13.5V17M8.5 20h7M10 17h4"/></svg><span>إنجازاتك</span></button>
+    <button type="button" class="pv-tab"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg><span>المزيد</span></button>
+  </div>
+</nav>
+</body>
+</html>
