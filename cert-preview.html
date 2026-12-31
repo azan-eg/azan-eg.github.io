@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>شهادة الجزء الأول — معاينة</title>
+<link rel="stylesheet" href="app.css?v=112">
+<link rel="stylesheet" href="hifz.css?v=63">
+<style>
+  body { margin: 0; background: var(--bg, #f6f3ea); min-height: 100vh; }
+  .certwrap { max-width: 560px; margin: 0 auto; padding: 16px 14px 40px; }
+</style>
+</head>
+<body>
+<div class="certwrap">
+  <div class="hfz-cert">
+    <canvas id="hfz-cert-cv" class="hfz-cert-cv"></canvas>
+    <p class="hfz-congrats">ألف مبروك 🤍</p>
+    <p class="hfz-dua">ولا تنسونا من صالح دعائكم</p>
+    <label class="hfz-lab" for="hfz-cert-name" style="margin-top:12px">اسمك على الشهادة</label>
+    <input id="hfz-cert-name" class="hfz-inp" type="text" maxlength="40" value="أحمد جمال" placeholder="اكتب اسمك" autocomplete="off" />
+    <button type="button" class="hfz-go" id="hfz-cert-dl">نزّل الشهادة</button>
+    <button type="button" class="hfz-ghost" id="hfz-cert-print">اطبع الشهادة</button>
+  </div>
+</div>
+<script>
+(function () {
+  var JUZ_PREVIEW = 1;
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  var EXJUZ = 30;
+  function exPassedFor() { return false; }  /* معاينة: الجزء مش مكتمل، فالشهادة شهادة جزء */
+  var CERT = {
+    src: 'cert-design.jpg', w: 1080, h: 1080,
+    green: '#123a20', gold: '#8a6a1e', goldLt: '#c8a24c', goldName: '#e7cd86', orn: '#b08a2e',
+    bronze: '#6b4a10', ink: '#5f4f2c', maxW: 700,
+    /* اللوحة والآية والختم جوه صورة التصميم نفسها — إحنا بنكتب ٤ عناصر بس */
+    plateImg: { cy: 396, nameMaxW: 467 },
+    lines: [
+      { id: 'title', y: 288, size: 24, font: 'Cairo', weight: 800, color: 'ink', maxW: 760 },
+      { id: 'name', y: 396, size: 54, font: 'Aref Ruqaa', weight: 700, color: 'bronze', fb: '"Cairo", sans-serif', maxW: 467 },
+      { id: 'honor', y: 471, size: 21, font: 'Cairo', weight: 700, color: 'ink', maxW: 780 },
+      { id: 'date', y: 754, size: 20, font: 'Cairo', weight: 700, color: 'ink' }
+    ]
+  };
+  var certImg = null;
+  function loadImg(src) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { rej(new Error(src)); };
+      im.src = src;
+    });
+  }
+  function loadCert() {
+    if (certImg) return Promise.resolve(certImg);
+    return loadImg(CERT.src).then(function (im) { certImg = im; return im; });
+  }
+  function juzLabel(j) {
+    if (j === 30) return 'عمّ';
+    if (j === 29) return 'تبارك';
+    return ar(j);
+  }
+  function siteStamp() {
+    var d = new Date();
+    return ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear();
+  }
+  function hijriToday() {
+    try {
+      var o = JSON.parse(localStorage.getItem('timings.v1') || 'null');
+      if (o && o.stamp === siteStamp() && o.today && o.today.hijri) {
+        var t = String(o.today.hijri).replace(/[\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
+        t = t.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
+        t = t.replace(/\s*هـ\s*$/, '');
+        var w = t.split(' ');
+        if (w.length > 1 && /^(السبت|الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه)$/.test(w[0])) w.shift();
+        t = w.join(' ').replace(/\d/g, function (d) { return AR[+d]; });
+        if (t) return t;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      var f = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
+      return f.format(new Date()).replace('هـ', '').trim();
+    } catch (e2) { return ''; }
+  }
+  function gregToday() {
+    try {
+      var f = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+      return f.format(new Date());
+    } catch (e) { return ''; }
+  }
+  function fontOf(spec, size) {
+    return spec.weight + ' ' + size + 'px "' + spec.font + '", ' + (spec.fb || 'sans-serif');
+  }
+  function fitText(ctx, text, spec, maxW) {
+    var size = spec.size;
+    ctx.font = fontOf(spec, size);
+    while (size > 12 && ctx.measureText(text).width > maxW) {
+      size -= 1;
+      ctx.font = fontOf(spec, size);
+    }
+    return size;
+  }
+  /* ---------- أسماء الأجزاء ---------- */
+  var JUZ_ORD = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرين',
+    'الحادي والعشرين', 'الثاني والعشرين', 'الثالث والعشرين', 'الرابع والعشرين', 'الخامس والعشرين', 'السادس والعشرين', 'السابع والعشرين', 'الثامن والعشرين', 'التاسع والعشرين', 'الثلاثين'];
+  function juzOrd(j) { return JUZ_ORD[j] || ar(j); }
+  function allJuzDone() {
+    for (var j = 1; j <= EXJUZ; j++) if (!exPassedFor(j)) return false;
+    return true;
+  }
+  function juzPart(j) { return 'الجزء ' + juzOrd(j) + (j === 30 ? ' (عمّ)' : ''); }
+  function certTitle(j) {
+    return allJuzDone() ? 'شهادة إتمام حفظ القرآن الكريم' : 'شهادة إتمام حفظ ' + juzPart(j);
+  }
+  function certHonor(j) {
+    return allJuzDone() ? 'تكريمًا لإتمام حفظ كتاب الله تعالى' : 'تكريمًا لإتمام حفظ ' + juzPart(j);
+  }
+  /* ---------- رسومات الشهادة ---------- */
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function star8(ctx, cx, cy, ro, ri) {
+    ctx.beginPath();
+    for (var i = 0; i < 16; i++) {
+      var rr2 = (i % 2 === 0) ? ro : ri;
+      var a = -Math.PI / 2 + i * Math.PI / 8;
+      var px = cx + rr2 * Math.cos(a), py = cy + rr2 * Math.sin(a);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+  /* نقشة نباتية صغيرة في نهاية لوحة الاسم */
+  function leafShape(ctx, x, y, ang, len, wid) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.45, -wid, len, 0);
+    ctx.quadraticCurveTo(len * 0.45, wid, 0, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  /* أرابيسك القوصلة: عقدة في النص، لفتين فوق وتحت، وورق على الفروع */
+  function plateOrn(ctx, cx, cy, dir, sc) {
+    sc = sc || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(dir * sc, sc);
+    ctx.strokeStyle = CERT.orn; ctx.fillStyle = CERT.orn;
+    ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    var sg, k;
+    ctx.fillRect(1, -8, 6, 16);
+    for (k = 0; k < 2; k++) {
+      sg = k ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(10, sg * 6);
+      ctx.bezierCurveTo(-4, sg * 14, -8, sg * 24, 3, sg * 28);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(7, sg * 29, 6.5, Math.PI * 0.85, Math.PI * 2.45, sg < 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(6, sg * 9);
+      ctx.quadraticCurveTo(-12, sg * 18, -28, sg * 13);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(2, sg * 20);
+      ctx.quadraticCurveTo(-12, sg * 28, -24, sg * 24);
+      ctx.stroke();
+      leafShape(ctx, -7, sg * 15, -0.55 * sg, 15, 5.2);
+      leafShape(ctx, -21, sg * 12, -0.15 * sg, 12, 4.4);
+      leafShape(ctx, -4, sg * 24, -1.15 * sg, 12, 4.2);
+      leafShape(ctx, -23, sg * 26, -0.9 * sg, 11, 3.8);
+      ctx.beginPath(); ctx.arc(1, sg * 34, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    leafShape(ctx, -30, 0, 0, 15, 4.8);
+    ctx.restore();
+  }
+  /* لوحة الاسم: مستطيل عاجي بإطار ذهبي رفيع، وفي الطرفين قوصلة خضراء مزخرفة */
+  function endCap(ctx, xE, cy, dir, hh, ih) {
+    var tip = 96;
+    ctx.beginPath();
+    ctx.moveTo(xE, cy - ih);
+    ctx.bezierCurveTo(xE + dir * 30, cy - hh - 1, xE + dir * 60, cy - hh + 3, xE + dir * 76, cy - 18);
+    ctx.bezierCurveTo(xE + dir * 87, cy - 8, xE + dir * 93, cy - 2, xE + dir * tip, cy);
+    ctx.bezierCurveTo(xE + dir * 93, cy + 2, xE + dir * 87, cy + 8, xE + dir * 76, cy + 18);
+    ctx.bezierCurveTo(xE + dir * 60, cy + hh - 3, xE + dir * 30, cy + hh + 1, xE, cy + ih);
+    ctx.closePath();
+    ctx.fillStyle = '#1d4a26'; ctx.fill();
+    ctx.strokeStyle = CERT.orn; ctx.lineWidth = 2.1; ctx.stroke();
+    ctx.save();
+    ctx.translate(xE + dir * 52, cy);
+    plateOrn(ctx, 0, 0, dir, 1.32);
+    ctx.restore();
+  }
+  function drawPlate(ctx) {
+    var p = CERT.plate, x = p.x1, y = p.y1, w = p.x2 - p.x1, h = p.y2 - p.y1, cy = y + h / 2;
+    var hh = h / 2, ih = hh - 11, cap = 96;
+    var xL = x + cap, xR = x + w - cap;
+    ctx.save();
+    /* المستطيل العاجي */
+    ctx.beginPath();
+    ctx.rect(xL - 2, cy - ih, (xR - xL) + 4, ih * 2);
+    ctx.fillStyle = '#fbf6e7'; ctx.fill();
+    ctx.strokeStyle = CERT.orn; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.beginPath();
+    ctx.rect(xL + 5, cy - ih + 5, (xR - xL) - 10, (ih - 5) * 2);
+    ctx.lineWidth = 0.9; ctx.stroke();
+    /* القوصلتين الخضراء */
+    endCap(ctx, xL, cy, -1, hh, ih);
+    endCap(ctx, xR, cy, 1, hh, ih);
+    ctx.restore();
+  }
+  /* الختم: شارة ذهبية بحواف مزركشة، مصحف مفتوح، «حفظني» فوق و«موقع آذان» تحت */
+  function mushafIcon(ctx, cx, cy, s, col) {
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col;
+    ctx.lineWidth = Math.max(1.7, s * 0.1);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    var i, sg;
+    for (i = 0; i < 2; i++) {
+      sg = i === 0 ? -1 : 1;
+      /* صفحة مفتوحة: حد علوي مايل من الكعب للطرف، وحد سفلي راجع */
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s * 0.28);
+      ctx.bezierCurveTo(cx + sg * s * 0.35, cy - s * 0.55, cx + sg * s * 0.75, cy - s * 0.6, cx + sg * s, cy - s * 0.45);
+      ctx.lineTo(cx + sg * s, cy + s * 0.22);
+      ctx.bezierCurveTo(cx + sg * s * 0.7, cy + s * 0.02, cx + sg * s * 0.35, cy + s * 0.1, cx, cy + s * 0.38);
+      ctx.closePath();
+      ctx.stroke();
+      /* ساق متصالبة تحت المصحف */
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + s * 0.38);
+      ctx.lineTo(cx + sg * s * 0.5, cy + s * 0.92);
+      ctx.stroke();
+    }
+    /* نجمة صغيرة فوق الكعب */
+    star8(ctx, cx, cy - s * 0.78, s * 0.16, s * 0.08);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawSeal(ctx) {
+    var s = CERT.seal, cx = s.x, cy = s.y, r = s.r;
+    var ink = '#243310';
+    ctx.save();
+    var lobes = 34, amp = 2.6, i, a2, rr, x, y;
+    ctx.beginPath();
+    for (i = 0; i <= 360; i++) {
+      a2 = i * Math.PI / 180;
+      rr = r - amp + amp * Math.cos(a2 * lobes);
+      x = cx + rr * Math.cos(a2); y = cy + rr * Math.sin(a2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    var g = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.38, r * 0.06, cx, cy, r * 1.02);
+    g.addColorStop(0, '#fdf3d6'); g.addColorStop(0.42, '#ecd79c'); g.addColorStop(1, '#c4a350');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = '#a5852c'; ctx.lineWidth = 1.2; ctx.stroke();
+    /* حلقتين + شريط نقط بينهم */
+    ctx.strokeStyle = '#8a6a1e'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.87, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.80, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#8a6a1e';
+    for (i = 0; i < 60; i++) {
+      a2 = i * Math.PI * 2 / 60;
+      ctx.beginPath();
+      ctx.arc(cx + r * 0.835 * Math.cos(a2), cy + r * 0.835 * Math.sin(a2), 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    /* المحتوى */
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    ctx.fillStyle = ink;
+    ctx.font = '400 22px "Rakkas", "Cairo", sans-serif';
+    ctx.fillText('حفظني', cx, cy - r * 0.42);
+    mushafIcon(ctx, cx, cy + r * 0.02, r * 0.30, ink);
+    star8(ctx, cx - r * 0.54, cy - r * 0.02, r * 0.055, r * 0.028); ctx.fill();
+    star8(ctx, cx + r * 0.54, cy - r * 0.02, r * 0.055, r * 0.028); ctx.fill();
+    ctx.fillStyle = ink;
+    ctx.font = '700 14px "Cairo", sans-serif';
+    ctx.fillText('موقع آذان', cx, cy + r * 0.55);
+    ctx.restore();
+  }
+  /* زخرفة جانبية بسيطة على جنب الآية */
+  function ayahOrn(ctx, cx, cy) {
+    ctx.save();
+    ctx.strokeStyle = CERT.goldLt; ctx.fillStyle = CERT.goldLt; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, cy - 58); ctx.lineTo(cx, cy - 12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy + 12); ctx.lineTo(cx, cy + 58); ctx.stroke();
+    star8(ctx, cx, cy, 9, 4.6); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy - 58, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy + 58, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function ensureFonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load('400 25px Amiri'), document.fonts.load('400 23px Amiri'),
+      document.fonts.load('800 62px Cairo'), document.fonts.load('800 34px Cairo'),
+      document.fonts.load('700 23px Cairo'), document.fonts.load('600 22px Cairo'),
+      document.fonts.load('600 20px Cairo'), document.fonts.load('600 18px Cairo'),
+      document.fonts.load('700 17px Cairo'), document.fonts.load('700 12px Cairo'),
+      document.fonts.load('400 54px "Rakkas"'), document.fonts.load('700 54px "Aref Ruqaa"'),
+      document.fonts.load('700 54px "Amiri Cert"'), document.fonts.load('700 54px "El Messiri"'),
+      document.fonts.load('700 54px "Reem Kufi"'), document.fonts.load('400 54px "Aref Ruqaa Ink"'),
+      document.fonts.load('400 54px "Jomhuria"'), document.fonts.load('400 54px "Lalezar"')
+    ]).catch(function () { });
+  }
+  var certBase = null, certBaseKey = '', nameOff = null;
+  function certNameSpec() {
+    for (var i = 0; i < CERT.lines.length; i++) if (CERT.lines[i].id === 'name') return CERT.lines[i];
+    return null;
+  }
+  function drawCertBase(j) {
+    var cv = document.createElement('canvas');
+    cv.width = CERT.w; cv.height = CERT.h;
+    var ctx = cv.getContext('2d');
+    /* التصميم كامل كخلفية: الإطار والزخارف واللوحة والآية والدعاء والختم */
+    if (certImg) ctx.drawImage(certImg, 0, 0, CERT.w, CERT.h);
+    else { ctx.fillStyle = '#faf3e1'; ctx.fillRect(0, 0, CERT.w, CERT.h); }
+    /* ٤ عناصر بس بتتكتب برمجيًا */
+    var text = {
+      title: certTitle(j),
+      honor: certHonor(j),
+      date: hijriToday() + ' هـ ، ' + gregToday() + ' م'
+    };
+    ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
+    for (var i = 0; i < CERT.lines.length; i++) {
+      var sp = CERT.lines[i], tx = text[sp.id];
+      if (sp.id === 'name' || !tx) continue;
+      var size = fitText(ctx, tx, sp, sp.maxW || CERT.maxW);
+      ctx.font = fontOf(sp, size);
+      ctx.fillStyle = CERT[sp.color];
+      ctx.fillText(tx, CERT.w / 2, sp.y);
+    }
+    return cv;
+  }
+  /* اسم الحافظ ذهبي وسط اللوحة */
+  function drawCertName(ctx, name, shine) {
+    var sp = certNameSpec();
+    if (!sp || !name) return;
+    /* الاسم جوه اللوحة اللي في صورة التصميم */
+    sp = { id: sp.id, y: CERT.plateImg.cy, size: sp.size, font: sp.font,
+           weight: sp.weight, color: sp.color, fb: sp.fb, maxW: CERT.plateImg.nameMaxW };
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.textBaseline = 'alphabetic';
+    var size = fitText(ctx, name, sp, sp.maxW);
+    ctx.font = fontOf(sp, size);
+    var m = ctx.measureText(name);
+    var asc = Math.ceil(m.actualBoundingBoxAscent || size * 0.8);
+    var desc = Math.ceil(m.actualBoundingBoxDescent || size * 0.35);
+    var w = Math.ceil(m.width) + 30;
+    var pad = 6, h = asc + desc + pad * 2;
+    if (!nameOff) nameOff = document.createElement('canvas');
+    var off = nameOff;
+    if (off.width !== w || off.height !== h) { off.width = w; off.height = h; }
+    var o = off.getContext('2d');
+    o.clearRect(0, 0, w, h);
+    o.textAlign = 'center'; o.direction = 'rtl'; o.textBaseline = 'alphabetic';
+    o.font = ctx.font;
+    var metal = (sp.color === 'bronze');
+    if (metal) {
+      /* طبقة غامقة تحتها = عمق، وبعدين تدرّج ذهبي فاتح فوق = معدن */
+      o.fillStyle = '#3d2d0b';
+      o.fillText(name, w / 2, pad + asc + 1.6);
+      var g = o.createLinearGradient(0, pad, 0, pad + asc + desc);
+      g.addColorStop(0, '#e0bd72'); g.addColorStop(0.26, '#b8933a');
+      g.addColorStop(0.66, '#8a6a1e'); g.addColorStop(1, '#543d0f');
+      o.fillStyle = g;
+    } else o.fillStyle = CERT[sp.color];
+    o.fillText(name, w / 2, pad + asc);
+    var baseY = sp.y + (asc - desc) / 2;
+    ctx.drawImage(off, Math.round(CERT.w / 2 - w / 2), Math.round(baseY - (pad + asc)));
+    ctx.restore();
+  }
+  function drawCert(canvas, name, j, shine) {
+    var key = String(j) + '|' + String(allJuzDone());
+    if (!certBase || certBaseKey !== key) { certBase = drawCertBase(j); certBaseKey = key; }
+    var ctx = canvas.getContext('2d');
+    if (canvas.width !== CERT.w || canvas.height !== CERT.h) { canvas.width = CERT.w; canvas.height = CERT.h; }
+    ctx.clearRect(0, 0, CERT.w, CERT.h);
+    ctx.drawImage(certBase, 0, 0);
+    drawCertName(ctx, name, (shine === undefined ? null : shine));
+  }
+
+  /* ---- الصفحة: رسم ثابت + نفس أزرار الشهادة ---- */
+  var cv = document.getElementById('hfz-cert-cv');
+  var inp = document.getElementById('hfz-cert-name');
+  function nm() { return (inp.value || '').trim(); }
+  function paint() { ensureFonts().then(function () { drawCert(cv, nm(), JUZ_PREVIEW); }); }
+  loadCert().then(paint).catch(paint);
+  inp.addEventListener('input', paint);
+  var dl = document.getElementById('hfz-cert-dl');
+  dl.addEventListener('click', function () {
+    var img = '';
+    try { img = cv.toDataURL('image/jpeg', 0.95); } catch (e) { img = ''; }
+    if (!img) return;
+    var a = document.createElement('a');
+    a.download = 'شهادة-الجزء-الأول.jpg';
+    a.href = img;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.remove(); }, 3000);
+  });
+  var pr = document.getElementById('hfz-cert-print');
+  pr.addEventListener('click', function () {
+    var img = '';
+    try { img = cv.toDataURL('image/jpeg', 0.95); } catch (e) { img = ''; }
+    if (!img) return;
+    var w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة</title><style>@page{size:auto;margin:10mm}body{margin:0;display:flex;align-items:center;justify-content:center}img{width:100%;max-width:190mm;height:auto}</style></head><body><img src="' + img + '" onload="window.print()"></body></html>');
+    w.document.close();
+  });
+})();
+</script>
+</body>
+</html>
