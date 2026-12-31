@@ -19,7 +19,7 @@
     <p class="hfz-congrats">ألف مبروك 🤍</p>
     <p class="hfz-dua">ولا تنسونا من صالح دعائكم</p>
     <label class="hfz-lab" for="hfz-cert-name" style="margin-top:12px">اسمك على الشهادة</label>
-    <input id="hfz-cert-name" class="hfz-inp" type="text" maxlength="40" value="أحمد جمال" placeholder="اكتب اسمك" autocomplete="off" />
+    <input id="hfz-cert-name" class="hfz-inp" type="text" maxlength="40" value="" placeholder="اكتب اسمك" autocomplete="off" />
     <button type="button" class="hfz-go" id="hfz-cert-dl">نزّل الشهادة</button>
     <button type="button" class="hfz-ghost" id="hfz-cert-print">اطبع الشهادة</button>
   </div>
@@ -395,7 +395,22 @@
   var cv = document.getElementById('hfz-cert-cv');
   var inp = document.getElementById('hfz-cert-name');
   function nm() { return (inp.value || '').trim(); }
-  function paint() { ensureFonts().then(function () { drawCert(cv, nm(), JUZ_PREVIEW); }); }
+  function paint() {
+    ensureFonts().then(function () {
+      var v = nm();
+      drawCert(cv, v, JUZ_PREVIEW);
+      /* مفيش اسم افتراضي: مكان الاسم بيفضل فاضي، وبنحط سطر خفيف «اكتب اسمك» */
+      if (!v) {
+        var ctx = cv.getContext('2d');
+        ctx.save();
+        ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
+        ctx.font = '700 40px "Aref Ruqaa", "Cairo", sans-serif';
+        ctx.fillStyle = 'rgba(138,106,30,0.42)';
+        ctx.fillText('اكتب اسمك', CERT.w / 2, CERT.plateImg.cy - 6);
+        ctx.restore();
+      }
+    });
+  }
   loadCert().then(paint).catch(paint);
   inp.addEventListener('input', paint);
   var dl = document.getElementById('hfz-cert-dl');
